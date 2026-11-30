@@ -16,7 +16,7 @@ const COSTO_TIEMPO = {
   amigos: 1, socializar: 1, duro: 1, extra: 1, vec_: 1, cena_: 1, cenaFamilia: 1, tiempo: 1, tareas: 1, cuidar: 1, masc: 0,
   jugar: 1, cuento: 1, terapia: 1, chequeo: 0, app: 1, novela: 1, obraMaestra: 1, venderComida: 1, freelance: 1, bares: 1,
   cuadros: 1, articulos: 1, feria: 1, repararAutos: 1, clasesDefensa: 1, clasesCocina: 1, voluntarioEmerg: 1,
-  futEntrenar: 1, futPartido: 1, musComponer: 1, musGira: 2, musSencillo: 1, infJugar: 1, infExplorar: 1, infTravesura: 1, infAmigo: 1,
+  futEntrenar: 1, futPartido: 1, futInicio: 0, futTransfer: 0, musAlbum: 1, musColab: 1, propina: 0, musComponer: 1, musGira: 2, musSencillo: 1, infJugar: 1, infExplorar: 1, infTravesura: 1, infAmigo: 1,
 };
 const Tiempo = {
   costo(clave) {

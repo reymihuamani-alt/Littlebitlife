@@ -39,6 +39,7 @@ const Finanzas = {
     }
     g *= { austero: 0.65, normal: 1, lujoso: 2.8 }[p.estilo];
     if (Habilidades.nivel('jardineria') >= 3) g *= 0.95;
+    const cy = pareja(); if (cy && cy.tipo === 'conyuge' && cy.edad >= 18 && cy.profesion && cy.profesion !== 'Desempleado' && !viveConPadres()) g *= 0.65;
     g += hijos().filter(h => h.edad < 18 && h.viveCon !== 'otro').length * 3500 * e;
     g += p.mascotas.filter(m => m.vivo).length * 500 * e;
     if (p.objetos && p.objetos.seguro) g += 1800 * e;
@@ -52,7 +53,7 @@ const Finanzas = {
     if (ingresoBruto > 0) log(`💵 Ingresos: ${fmt$(ingresoBruto)} · impuestos ${fmt$(ingresoBruto - neto)}.`, 'gris');
     p.dinero += neto;
     // Gastos
-    let g = this.gastosVida();
+    let g = Math.round(this.gastosVida() * dif(0.85, 1, 1.15));
     // Sin ingresos y sin ahorros, se sobrevive con lo mínimo
     if (g && p.dinero < g && ingresoBruto <= 0) {
       g = Math.round(g * 0.4);

@@ -191,3 +191,6 @@ label.campo input,label.campo select{display:block;width:100%;margin-top:4px;pad
 .resumen span{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--sup2)}
 .resumen span.ok{color:var(--ok)} .resumen span.mal{color:var(--mal)}
 .horas{display:inline-block;background:var(--sup);border:1px solid var(--borde);border-radius:999px;padding:0 8px;margin-right:4px;color:var(--txt)}
+
+.ranura{display:flex;gap:6px;margin-bottom:8px}.ranura .btn{margin:0!important}.ranura .btn:first-child{flex:1;text-align:left;justify-content:flex-start;font-size:13.5px}.ranura .btn:last-child{width:auto;flex:none;padding:10px 12px}
+#btn-guia{font-size:20px}

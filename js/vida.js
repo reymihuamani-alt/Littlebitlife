@@ -20,6 +20,8 @@ const Vida = {
     ingreso += Politica.anual();
     ingreso += Realeza.anual();
     ingreso += Negocios.anual();
+    ingreso += Futbol.anual();
+    ingreso += Musica.anual();
     if (p.jubilado && p.pension) ingreso += p.pension;
     if (p.edu.enCurso && p.edu.enCurso.estipendio) ingreso += p.edu.enCurso.estipendio;
     Cine.anual();
@@ -88,7 +90,7 @@ const Vida = {
     }
     const ajuste = 78 - pais().esperanza;
     const factor = st.salud < 20 ? 4 : st.salud < 40 ? 2 : st.salud < 60 ? 1.25 : st.salud > 85 ? 0.6 : 1;
-    let q = Math.exp(-10.6 + 0.095 * (p.edad + ajuste)) * factor * (Rasgos.tiene('longevo') ? 0.6 : 1);
+    let q = Math.exp(-10.6 + 0.095 * (p.edad + ajuste)) * factor * (Rasgos.tiene('longevo') ? 0.6 : 1) * dif(0.6, 1, 1.5);
     if (p.edad < 5) q = 0.0008;
     if (p.adic.alcohol > 70) q *= 1.5;
     if (R.chance(q)) {
@@ -218,7 +220,7 @@ const Vida = {
       opciones: OBJETIVOS.map(o => ({ t: `${o.ic} ${o.nombre}`, fn: () => {
         const clase = parte > 5e6 ? 'rica' : parte > 2e5 ? 'alta' : viejo.clase === 'pobre' && parte < 2e4 ? 'pobre' : 'media';
         const heredados = (viejo.rasgos || []).map(x => x.id).filter(id => HEREDABLES.includes(id) && R.chance(0.4));
-        Estado.nuevaVida({ nombre: h.nombre, apellido: h.apellido, genero: h.genero, pais: viejo.pais, objetivo: o.id, reto: 'ninguno', generacion: viejo.generacion + 1, anio, dinastia, clase, heredados });
+        Estado.nuevaVida({ nombre: h.nombre, apellido: h.apellido, genero: h.genero, pais: viejo.pais, objetivo: o.id, reto: 'ninguno', generacion: viejo.generacion + 1, anio, dinastia, clase, heredados, slot: S.slot, dif: S.dif });
         const p = S.p;
         p.edad = Math.max(0, h.edad); p.clase = clase;
         p.st.apariencia = h.apa; p.st.inteligencia = h.int; p.st.felicidad = clamp(h.cercania - 20); p.st.salud = R.int(60, 100);

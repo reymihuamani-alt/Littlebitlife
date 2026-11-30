@@ -14,13 +14,15 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 
 function miles(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
 function fmt$(n) {
+  const m = typeof Moneda !== 'undefined' ? Moneda.actual() : { s: '$', t: 1 };
+  n = n * m.t;
   const neg = n < 0; n = Math.abs(n);
   let s;
   if (n >= 1e12) s = (n / 1e12).toFixed(2).replace('.', ',') + ' billones';
   else if (n >= 1e9) s = (n / 1e9).toFixed(2).replace('.', ',') + ' mil M';
   else if (n >= 1e6) s = (n / 1e6).toFixed(2).replace('.', ',') + ' M';
   else s = miles(n);
-  return (neg ? '-' : '') + '$' + s;
+  return (neg ? '-' : '') + m.s + s;
 }
 function fmtNum(n) {
   if (n >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',') + ' mil M';

@@ -37,6 +37,8 @@ const Carreras = {
     if (p.edad >= 18) its.push({ ic: '🥊', t: 'Lucha profesional (MMA)', s: e.luchador ? `Récord ${e.luchador.g}-${e.luchador.p} · ranking #${e.luchador.ranking}${e.luchador.campeon ? ' · 🏆 Campeón' : ''}` : 'Entrar a un gimnasio de MMA', fn: () => this.panelLucha(), cls: e.luchador ? 'destacado' : '' });
     if (p.edad >= 21) its.push({ ic: '🏛️', t: 'Política', s: e.politica && e.politica.cargo ? `${CARGOS[e.politica.cargo].n} · aprobación ${e.politica.aprobacion}%` : 'Postular a un cargo', fn: () => Politica.panel(), cls: e.politica && e.politica.cargo ? 'destacado' : '' });
     if (p.edad >= 22) its.push({ ic: '🚀', t: 'Agencia espacial', s: e.astronauta ? `${NIV_ASTRO[e.astronauta.nivel]} · ${e.astronauta.misiones} misiones` : 'Postular como astronauta', fn: () => this.panelAstro(), cls: e.astronauta ? 'destacado' : '' });
+    if (p.edad >= 6) its.push({ ic: '⚽', t: 'Fútbol', s: e.futbol ? `${NIV_FUT[e.futbol.nivel]} · ${e.futbol.club} · ${e.futbol.goles} goles` : 'Escuela de fútbol o prueba en un club', fn: () => Futbol.panel(), cls: e.futbol ? 'destacado' : '' });
+    if (p.edad >= 13) its.push({ ic: '🎤', t: 'Carrera musical', s: e.musica ? `${NIV_MUS[Musica.nivel()]} · ${fmtNum(e.musica.fans)} fans` : 'Lánzate como artista', fn: () => Musica.panel(), cls: e.musica ? 'destacado' : '' });
     if (p.edad >= 13) its.push({ ic: '📱', t: 'Redes sociales', s: e.redes ? `${fmtNum(e.redes.seguidores)} seguidores` : 'Crear una cuenta', fn: () => this.panelRedes(), cls: e.redes && e.redes.seguidores > 10000 ? 'destacado' : '' });
     return its;
   },

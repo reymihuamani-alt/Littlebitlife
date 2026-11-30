@@ -33,3 +33,16 @@ const Ajustes = {
     });
   },
 };
+
+/* ---------- Monedas locales (internamente todo está en dólares) ---------- */
+const MONEDAS = {
+  'Perú': { s: 'S/ ', t: 3.75 }, 'México': { s: 'MX$', t: 18 }, 'Colombia': { s: 'COL$', t: 4000 }, 'Argentina': { s: 'AR$', t: 1000 },
+  'Chile': { s: 'CLP$', t: 950 }, 'España': { s: '€', t: 0.92 }, 'Estados Unidos': { s: '$', t: 1 }, 'Reino Unido': { s: '£', t: 0.79 },
+};
+const Moneda = {
+  actual() { if (!S || !S.p || !Ajustes.get('moneda')) return { s: '$', t: 1 }; return MONEDAS[S.p.pais] || { s: '$', t: 1 }; },
+  tasa() { return this.actual().t; },
+};
+/* ---------- Dificultad: fácil, realista o despiadada ---------- */
+const DIFICULTADES = { facil: '🌤️ Fácil', realista: '⚖️ Realista', despiadada: '💀 Despiadada' };
+function dif(facil, realista, despiadada) { const d = (S && S.dif) || 'realista'; return d === 'facil' ? facil : d === 'despiadada' ? despiadada : realista; }

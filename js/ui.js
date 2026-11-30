@@ -101,6 +101,8 @@ function ocupacionTexto() {
   if (e.director) esp.push('Director de cine');
   if (e.luchador) esp.push('Luchador MMA');
   if (e.astronauta) esp.push(NIV_ASTRO[e.astronauta.nivel]);
+  if (e.futbol) esp.push(`Futbolista (${e.futbol.club})`);
+  if (e.musica) esp.push(`Artista: ${e.musica.nombre}`);
   if (e.org && e.org.activo) esp.push('Negocios turbios');
   if (esp.length) return esp.join(' · ');
   if (p.edu.enCurso) return 'Estudiante de ' + (p.edu.enCurso.nombre);
@@ -190,13 +192,18 @@ const Modal = {
   /* Selector numérico con atajos */
   numero({ titulo, texto, min = 0, max, valor, paso = 1, ic, fn, etiqueta = 'Confirmar' }) {
     max = Math.max(min, Math.floor(max)); valor = clamp(valor ?? min, min, max);
+    const t = Moneda.tasa(), fnUsd = fn, aUsd = v => Math.round(v / t), minU = min, maxU = max;
+    const minL = Math.ceil(min * t), maxL = Math.floor(max * t), valL = Math.round(valor * t);
+    fn = v => fnUsd(clamp(aUsd(v), minU, maxU));
+    [min, max, valor] = [minL, maxL, valL];
+    const fmtL = v => fmt$(v / t);
     this.mostrar({
       ic, titulo, texto,
-      html: `<input type="range" id="m-rng" min="${min}" max="${max}" step="${paso}" value="${valor}"><input type="number" id="m-num" min="${min}" max="${max}" step="${paso}" value="${valor}"><div class="rapidos"><button data-f=".1">10%</button><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f="1">Todo</button></div><div class="nota" id="m-fmt">${fmt$(valor)}</div>`,
+      html: `<input type="range" id="m-rng" min="${min}" max="${max}" step="${paso}" value="${valor}"><input type="number" id="m-num" min="${min}" max="${max}" step="${paso}" value="${valor}"><div class="rapidos"><button data-f=".1">10%</button><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f="1">Todo</button></div><div class="nota" id="m-fmt">${fmtL(valor)}</div>`,
       alAbrir(m) {
         const r = m.querySelector('#m-rng'), n = m.querySelector('#m-num'), f = m.querySelector('#m-fmt');
-        const set = v => { v = clamp(Math.round(+v || 0), min, max); r.value = v; n.value = v; f.textContent = fmt$(v); };
-        r.oninput = () => set(r.value); n.oninput = () => { f.textContent = fmt$(+n.value || 0); };
+        const set = v => { v = clamp(Math.round(+v || 0), min, max); r.value = v; n.value = v; f.textContent = fmtL(v); };
+        r.oninput = () => set(r.value); n.oninput = () => { f.textContent = fmtL(+n.value || 0); };
         n.onchange = () => set(n.value);
         m.querySelectorAll('.rapidos button').forEach(b => b.onclick = () => set(max * +b.dataset.f));
       },

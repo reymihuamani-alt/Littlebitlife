@@ -2,7 +2,6 @@
 /* =========================================================
    ESTADO: creación de vidas, personas, guardado
    ========================================================= */
-const CLAVE_PARTIDA = 'otravida_partida_v1';
 const CLAVE_LOGROS = 'otravida_logros_v1';
 
 const eco = () => PAISES[S.p.pais].eco;
@@ -52,7 +51,7 @@ const Estado = {
       usos: {}, log: [], generacion: cfg.generacion || 1, dios: false, licencia: false, vistos: {}, hilos: [],
       rasgos: Rasgos.generar({ talento: Legado.tiene('talento'), vision: Legado.tiene('vision'), elegido: cfg.rasgo, heredados: cfg.heredados || [] }),
     };
-    S = { v: 1, anio: cfg.anio || 2026, p, eco: { estado: 'normal', anios: 0 }, cine: { tendencias: {} }, dinastia: cfg.dinastia || { millonarios: [] } };
+    S = { v: 3, slot: cfg.slot || null, dif: cfg.dif || 'realista', anio: cfg.anio || 2026, p, eco: { estado: 'normal', anios: 0 }, cine: { tendencias: {} }, dinastia: cfg.dinastia || { millonarios: [] } };
     Cine.nuevasTendencias();
 
     // Familia
@@ -92,13 +91,8 @@ const Estado = {
     return S;
   },
 
-  guardar() {
-    try { localStorage.setItem(CLAVE_PARTIDA, JSON.stringify(S)); } catch (e) { /* almacenamiento no disponible */ }
-  },
-  cargar() {
-    try { const t = localStorage.getItem(CLAVE_PARTIDA); if (!t) return null; const s = JSON.parse(t); return s && s.p ? s : null; } catch (e) { return null; }
-  },
-  borrar() { try { localStorage.removeItem(CLAVE_PARTIDA); } catch (e) {} },
+  guardar() { Partidas.guardar(); },
+  borrar() { Partidas.borrar(); },
   logros() { try { return JSON.parse(localStorage.getItem(CLAVE_LOGROS) || '[]'); } catch (e) { return []; } },
   darLogro(id) {
     if (S.p.dios) return;

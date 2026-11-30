@@ -49,7 +49,7 @@ const Relaciones = {
       const p = S.p;
       if (!r.vivo) return [{ info: `${r.nombre} falleció.` }];
       const its = [{ kv: [['Relación', etiquetaRel(r)], ['Edad', r.edad], ['Profesión', r.edad < 18 ? 'Estudiante' : r.profesion || '—'], ['Dinero', r.edad >= 18 ? fmt$(r.dinero) : '—']] }, { barra: ['Cercanía', r.cercania] }];
-      its.push(...Barras.itemsPersona(r));
+      its.push(...Barras.itemsPersona(r), ...Familia.itemsPersona(r));
       if (r.tipo === 'amigo' && r.chispa > 0 && this.puedeRomance(r)) its.push({ barra: ['💗 Chispa', r.chispa, '#e8508a'] });
       const a = (ic, t, fn, s, dis) => its.push({ ic, t, s, fn, dis });
       const accion = (clave, max, fn) => () => { if (!usar(clave + r.id, max)) return; fn(); };
@@ -393,6 +393,7 @@ const Relaciones = {
     }
     Amorios.anual();
     Crianza.anual();
+    Familia.anual();
     // Soledad en la adultez
     if (p.edad > 25 && !pareja() && !personas('amigo').length) mod({ felicidad: -3 });
   },

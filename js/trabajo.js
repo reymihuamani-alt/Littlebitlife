@@ -10,7 +10,7 @@ const Trabajo = {
   tituloActual() { const t = S.p.trabajo; return t ? this.def(t.id).niveles[t.nivel] : ''; },
   salario(t = S.p.trabajo) {
     const d = this.def(t.id);
-    return Math.round(d.salarios[t.nivel] * eco() * (1 + 0.025 * Math.min(t.anios, 10)) * (t.bono || 1));
+    return Math.round(d.salarios[t.nivel] * eco() * (1 + 0.025 * Math.min(t.anios, 10)) * (t.bono || 1) * dif(1.2, 1, 0.85));
   },
   cumple(d, nivel = 0) {
     const p = S.p, r = d.req, m = [];

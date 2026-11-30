@@ -21,6 +21,8 @@ const Objetivos = {
       case 'familia': return !!(p.rel.some(r => r.tipo === 'conyuge' && r.vivo) && hijos().length >= 3 && p.edad >= 60 && p.st.felicidad >= 70);
       case 'matusalen': return p.edad >= 100;
       case 'superviviente': return !!p.cont.sobrevivioApoc;
+      case 'futbolista': return !!((e.futbol && (e.futbol.nivel >= 4 || e.futbol.mundial)) || (p.cont.futbolista && (p.cont.futbolista.nivel >= 4 || p.cont.futbolista.mundial)));
+      case 'musico': return !!(e.musica && Musica.nivel() >= 3);
       default: return false;
     }
   },
@@ -56,6 +58,8 @@ const Objetivos = {
       case 'campeon': return e.luchador ? `Ranking #${e.luchador.ranking}` : 'Salud 60 y un gimnasio de MMA';
       case 'familia': return `${hijos().length}/3 hijos · ${pareja() && pareja().tipo === 'conyuge' ? 'casad' + gx(p, 'o', 'a') : 'sin casarte'}`;
       case 'matusalen': return `${p.edad}/100 años`;
+      case 'futbolista': return e.futbol ? `${NIV_FUT[e.futbol.nivel]} · nivel de juego ${e.futbol.hab}` : 'Empieza en una escuela de fútbol antes de los 16';
+      case 'musico': return e.musica ? `${NIV_MUS[Musica.nivel()]} · ${fmtNum(e.musica.fans)} fans` : 'Aprende música y lánzate como artista';
       case 'superviviente': return Apocalipsis.activo() ? `Mes ${S.apoc.mes} · ${S.apoc.comida} comida · ${S.apoc.agua} agua` : S.apocProgramado ? 'Algo se acerca… prepárate' : 'Aprende jardinería, mecánica, defensa y primeros auxilios';
       default: return 'Vive a tu manera';
     }
@@ -102,6 +106,8 @@ const Objetivos = {
     if (e.luchador && (e.luchador.campeon || e.luchador.g >= 15)) add('atleta');
     if (e.astronauta && e.astronauta.misiones) add('astronauta');
     if (c.saltos) add('viajero');
+    if ((e.futbol && e.futbol.nivel >= 3) || c.futbolista) add('futbolista');
+    if (e.musica && (Musica.nivel() >= 2 || e.musica.premios)) add('musico');
     if (c.sobrevivioApoc || (S.apoc && S.apoc.mes >= 12)) add('superviviente');
     if (e.modelo && e.modelo.nivel >= 4) add('supermodelo');
     if (p.negocios.some(n => n.valor >= 5e6)) add('empresario');

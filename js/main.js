@@ -12,15 +12,17 @@ const Inicio = {
     S = null;
     $('#app').classList.add('oculto');
     Panel.cerrar();
-    const guardada = Estado.cargar();
+    const ranuras = Partidas.lista();
     const g = R.chance(0.5) ? 'M' : 'F';
     el.innerHTML = `<div class="inicio-caja">
       <div class="logo"><h1>Otra Vida</h1><p>Un simulador de vida real: cada decisión cuenta.</p></div>
-      ${guardada && guardada.p.vivo ? `<button class="btn ok" id="btn-continuar">▶️ Continuar: ${esc(guardada.p.nombre)} ${esc(guardada.p.apellido)} (${guardada.p.edad} años)</button><div style="height:14px"></div>` : ''}
+      <div class="tarjeta"><h3>💾 Tus partidas</h3>${ranuras.map(({ n, s }) => s ? `<div class="ranura"><button class="btn ${s.p.vivo ? 'ok' : 'sec'}" data-cont="${n}" ${s.p.vivo ? '' : 'disabled'}>${s.p.vivo ? '▶️' : '🪦'} ${esc(s.p.nombre)} ${esc(s.p.apellido)} · ${s.p.edad} años ${PAISES[s.p.pais] ? PAISES[s.p.pais].bandera : ''}${s.p.generacion > 1 ? ` · gen. ${s.p.generacion}` : ''}${s.p.vivo ? '' : ' (terminada)'}</button><button class="btn sec" data-del="${n}" aria-label="Borrar ranura ${n}">🗑️</button></div>` : `<p class="nota">Ranura ${n}: vacía</p>`).join('')}<button class="btn sec" id="btn-importar">📥 Importar una partida</button></div>
       <div class="tarjeta"><h3>1. ¿Quién serás?</h3>
         <div class="fila2"><label class="campo">Nombre<input id="i-nombre" maxlength="20" placeholder="Al azar"></label><label class="campo">Apellido<input id="i-apellido" maxlength="24" placeholder="Al azar"></label></div>
         <div class="fila2"><label class="campo">Género<select id="i-genero"><option value="M" ${g === 'M' ? 'selected' : ''}>Masculino</option><option value="F" ${g === 'F' ? 'selected' : ''}>Femenino</option></select></label>
         <label class="campo">País<select id="i-pais">${Object.keys(PAISES).map(k => `<option ${k === 'Perú' ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
+        <div class="fila2"><label class="campo">Dificultad<select id="i-dif">${Object.entries(DIFICULTADES).map(([k, t]) => `<option value="${k}" ${k === 'realista' ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label class="campo">Guardar en<select id="i-slot">${ranuras.map(({ n, s }) => `<option value="${n}" ${n === Partidas.libre() ? 'selected' : ''}>Ranura ${n}${s ? (s.p.vivo ? ' (reemplaza a ' + esc(s.p.nombre) + ')' : ' (terminada)') : ''}</option>`).join('')}</select></label></div>
         <label class="campo">Origen familiar<select id="i-origen">${ORIGENES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
         <label class="chk" id="i-real-fila"><input type="checkbox" id="i-real"> 👑 Nacer en la familia real</label>
         ${Legado.tiene('genes') ? `<label class="campo">🧬 Buenos genes (+20)<select id="i-genes">${['felicidad', 'salud', 'inteligencia', 'apariencia'].map(k => `<option value="${k}">${NOMBRE_STAT[k]}</option>`).join('')}</select></label>` : ''}
@@ -37,7 +39,7 @@ const Inicio = {
       <button class="btn sec" id="btn-azar">🎲 Vida completamente aleatoria</button>
       <button class="btn sec" id="btn-legado-ini">🏛️ Legado: ${Legado.cargar().puntos} puntos · ${Legado.cargar().cintas.length}/${CINTAS.length} cintas</button>
       <button class="btn sec" id="btn-logros-ini">🏆 Logros (${Estado.logros().length}/${LOGROS.length})</button>
-      <p class="nota" style="text-align:center;margin-top:16px">Tu partida se guarda automáticamente en este navegador.</p>
+      <p class="nota" style="text-align:center;margin-top:16px">Tus partidas se guardan solas en este navegador. Exporta las importantes desde el menú para no perderlas.</p>
     </div>`;
     el.classList.remove('oculto'); el.scrollTop = 0;
     const realFila = $('#i-real-fila');
@@ -46,15 +48,17 @@ const Inicio = {
     const consejo = () => { const o = OBJETIVOS.find(x => x.id === this.sel.objetivo); $('#i-consejo').innerHTML = o.stats.length ? `💡 Para esta meta, prioriza: <b>${o.stats.map(s => NOMBRE_STAT[s]).join(', ')}</b>. Prepárate desde la infancia.` : ''; };
     consejo();
     el.querySelectorAll('[data-obj]').forEach(b => b.onclick = () => { el.querySelectorAll('[data-obj]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); this.sel.objetivo = b.dataset.obj; consejo(); });
-    if ($('#btn-continuar')) $('#btn-continuar').onclick = () => { S = guardada; this.entrarJuego(); };
+    el.querySelectorAll('[data-cont]').forEach(b => b.onclick = () => { S = Partidas.leer(+b.dataset.cont); S.slot = +b.dataset.cont; this.entrarJuego(); });
+    el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => Modal.mostrar({ ic: '🗑️', titulo: '¿Borrar esta partida?', texto: '<p>No se puede deshacer. Si quieres conservarla, expórtala antes desde el menú.</p>', opciones: [{ t: 'Borrar', cls: 'peligro', fn: () => { Partidas.borrar(+b.dataset.del); this.mostrar(); } }, { t: 'Cancelar' }] }));
+    $('#btn-importar').onclick = () => Partidas.importar(() => this.mostrar());
     $('#btn-empezar').onclick = () => {
       const genero = $('#i-genero').value, paisN = $('#i-pais').value, origen = $('#i-origen').value;
-      Estado.nuevaVida({ nombre: $('#i-nombre').value.trim() || null, apellido: $('#i-apellido').value.trim() || null, genero, pais: paisN, real: $('#i-real').checked, clase: origen === 'azar' ? null : origen, objetivo: this.sel.objetivo, reto: $('#i-reto').value, genes: $('#i-genes') ? $('#i-genes').value : null, rasgo: $('#i-rasgo') ? $('#i-rasgo').value : null });
+      Estado.nuevaVida({ nombre: $('#i-nombre').value.trim() || null, apellido: $('#i-apellido').value.trim() || null, genero, pais: paisN, real: $('#i-real').checked, clase: origen === 'azar' ? null : origen, objetivo: this.sel.objetivo, reto: $('#i-reto').value, genes: $('#i-genes') ? $('#i-genes').value : null, rasgo: $('#i-rasgo') ? $('#i-rasgo').value : null, dif: $('#i-dif').value, slot: +$('#i-slot').value });
       this.entrarJuego();
     };
     $('#btn-azar').onclick = () => {
       const paisN = R.pick(Object.keys(PAISES));
-      Estado.nuevaVida({ genero: R.chance(0.5) ? 'M' : 'F', pais: paisN, real: PAISES[paisN].monarquia && R.chance(0.04), objetivo: R.pick(OBJETIVOS).id });
+      Estado.nuevaVida({ genero: R.chance(0.5) ? 'M' : 'F', pais: paisN, real: PAISES[paisN].monarquia && R.chance(0.04), objetivo: R.pick(OBJETIVOS).id, dif: $('#i-dif').value, slot: +$('#i-slot').value });
       this.entrarJuego();
     };
     $('#btn-logros-ini').onclick = () => Objetivos.panelLogros();
@@ -88,9 +92,9 @@ const Menu = {
         { ic: '📖', t: 'Guía y estrategia', fn: () => this.guia() },
         { sec: 'Opciones' },
         { ic: '⚡', t: 'Modo Dios', s: p.dios ? 'Activo (los logros están desactivados)' : 'Edita tus estadísticas. Desactiva los logros de esta vida.', fn: () => this.dios() },
-        { ic: '🛸', t: `Modo absurdo: ${Absurdo.activo() ? 'activado' : 'desactivado'}`, s: 'Ciencia loca, abducciones, multiverso… o vida 100% realista', fn: () => { Absurdo.alternar(); toast(Absurdo.activo() ? '🛸 Modo absurdo activado' : '🏙️ Vida 100% realista'); } },
         Legado.tiene('portal') ? { ic: '🌀', t: 'Usar la llave del multiverso', s: p.cont.llaveUsada ? 'Ya la usaste en esta vida' : 'Una vez por vida: abre un portal a otras versiones de ti', dis: p.cont.llaveUsada ? 'Ya la usaste en esta vida.' : p.edad < 16 ? 'Desde los 16 años.' : p.carcel ? 'Estás en prisión.' : false, fn: () => { p.cont.llaveUsada = true; Panel.cerrar(); Multiverso.abrir('Giras la llave en el aire y el espacio se abre como una cortina'); } } : null,
-        { ic: '🌓', t: 'Cambiar tema claro / oscuro', fn: () => { const r = document.documentElement; const oscuro = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = oscuro ? 'light' : 'dark'; try { localStorage.setItem('otravida_tema', r.dataset.theme); } catch (e) {} } },
+        { ic: '⚙️', t: 'Ajustes', s: 'Animaciones, ventanas, sonido, moneda, tema', fn: () => Ajustes.panel() },
+        { ic: '📤', t: 'Exportar partida', s: 'Un código para guardar o pasar a otro dispositivo', fn: () => Partidas.exportar() },
         { ic: '💾', t: 'Guardar partida', fn: () => { Estado.guardar(); toast('💾 Partida guardada'); } },
         { ic: '🆕', t: 'Nueva vida', cls: 'peligro', fn: () => Modal.mostrar({ ic: '🆕', titulo: '¿Empezar de nuevo?', texto: '<p>Se perderá la vida actual.</p>', opciones: [{ t: 'Sí, nueva vida', cls: 'peligro', fn: () => { Estado.borrar(); Inicio.mostrar(); } }, { t: 'Cancelar' }] }) },
       ];
@@ -104,7 +108,7 @@ const Menu = {
     Panel.abrir('Estadísticas', () => {
       const p = S.p, c = p.cont;
       return [
-        { kv: [['Edad', p.edad], ['País', `${PAISES[p.pais].bandera} ${p.pais}`], ['Generación', p.generacion], ['Origen', { pobre: 'Humilde', media: 'Clase media', alta: 'Acomodada', rica: 'Muy rica', real: 'Realeza' }[p.clase]], ['Reputación del apellido', `${Vida.textoReputacion(p.apellidoRep || 0)} (${p.apellidoRep || 0})`], ['Patrimonio neto', fmt$(patrimonio())], ['Patrimonio máximo', fmt$(c.maxPatrimonio)], ['Karma', p.st.karma + '%']] },
+        { kv: [['Edad', p.edad], ['País', `${PAISES[p.pais].bandera} ${p.pais}`], ['Generación', p.generacion], ['Dificultad', DIFICULTADES[S.dif || 'realista']], ['Origen', { pobre: 'Humilde', media: 'Clase media', alta: 'Acomodada', rica: 'Muy rica', real: 'Realeza' }[p.clase]], ['Reputación del apellido', `${Vida.textoReputacion(p.apellidoRep || 0)} (${p.apellidoRep || 0})`], ['Patrimonio neto', fmt$(patrimonio())], ['Patrimonio máximo', fmt$(c.maxPatrimonio)], ['Karma', p.st.karma + '%']] },
         { kv: [['Parejas', c.parejas], ['Matrimonios', c.matrimonios], ['Hijos', c.hijos], ['Viajes', c.viajes], ['Profesiones', c.profesiones.length], ['Películas', c.peliculas], ['Donado', fmt$(c.donado)]] },
         { kv: [['Delitos', c.crimenes], ['Antecedentes', p.antecedentes], ['Años en prisión', c.aniosCarcel], ['Fugas', c.fugas], ['Cirugías estéticas', c.cirugias]] },
         { kv: [['Economía', { normal: 'Estable', recesion: '📉 Recesión', auge: '📈 Auge' }[S.eco.estado]], ['Gastos de vida', fmt$(Finanzas.gastosVida()) + '/año']] },
@@ -155,5 +159,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (n === 'actividades') Actividades.panel();
   });
   $('#btn-menu').onclick = () => Menu.abrir();
+  $('#btn-guia').onclick = () => { if (S && S.p && S.p.vivo && !Modal.activo) { Panel.cerrar(); Guia.panel(); } };
   Inicio.mostrar();
 });

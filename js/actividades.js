@@ -33,6 +33,7 @@ const Actividades = {
       }
       if (S.caso && S.caso.activo) { its.push({ sec: '🚨 Caso abierto' }); a('🔎', S.caso.apodo, `${S.caso.victimas} víctimas · ${S.caso.pistas.length} pistas`, () => Asesino.panelCaso()); }
       its.unshift({ info: '⏳ ' + Tiempo.explicar() });
+      if (e <= 12) { its.push({ sec: '🧒 Cosas de niños' }); Infancia.items(a); }
       its.push({ sec: 'Cuerpo y mente' });
       a('🎓', 'Habilidades', 'Cocina, música, programación, mecánica…', () => Habilidades.panel());
       a('🏋️', 'Gimnasio', '+salud, +apariencia', () => { if (!usar('gym', 3)) return; mod({ salud: R.int(1, 3) + (Rasgos.tiene('atleta') ? 2 : 0), apariencia: R.int(0, 2), estres: -3, felicidad: 1 }); Rasgos.pista('atleta'); if (R.chance(0.02)) { Salud.contraer('Lesión de rodilla'); log('Te lesionaste en el gimnasio.', 'malo'); } else log('Fuiste al gimnasio.'); }, e < 12 ? 'Desde los 12 años.' : false);
