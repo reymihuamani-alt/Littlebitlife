@@ -1,10 +1,10 @@
 /* Service worker de Otra Vida: permite instalar el juego y jugar sin internet.
    Estrategia: responde desde la caché al instante y actualiza en segundo plano.
    Si agregas un archivo .js al juego, agrégalo también aquí (las pruebas lo verifican). */
-const VERSION = 'otravida-v5';
+const VERSION = 'otravida-v6';
 const ARCHIVOS = [
   './', 'index.html', 'manifest.json', 'css/estilos.css', 'iconos/icono.svg', 'iconos/icono-192.png', 'iconos/icono-512.png',
-  'js/util.js', 'js/datos.js', 'js/ui.js', 'js/ajustes.js', 'js/tiempo.js', 'js/efectos.js', 'js/sonido.js', 'js/barras.js',
+  'js/util.js', 'js/datos.js', 'js/ui.js', 'js/ajustes.js', 'js/tiempo.js', 'js/efectos.js', 'js/sonido.js', 'js/barras.js', 'js/avatar.js', 'js/caracter.js',
   'js/estado.js', 'js/partidas.js', 'js/educacion.js', 'js/trabajo.js', 'js/carreras.js', 'js/modelaje.js', 'js/cine.js',
   'js/politica.js', 'js/finanzas.js', 'js/relaciones.js', 'js/salud.js', 'js/crimen.js', 'js/minijuegos.js', 'js/realeza.js',
   'js/eventos.js', 'js/objetivos.js', 'js/actividades.js', 'js/rasgos.js', 'js/legado.js', 'js/historias.js', 'js/coleccion.js',

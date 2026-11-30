@@ -36,12 +36,8 @@ function usosRestantes(clave, max) { return Math.max(0, max - (S.p.usos[clave] |
 
 /* ---------- Render principal ---------- */
 function avatarDe(p) {
-  const e = p.edad, f = p.genero === 'F';
   if (!p.vivo) return '🪦';
-  if (p.esp.realeza && p.esp.realeza.monarca) return f ? '👸' : '🤴';
-  if (e < 3) return '👶'; if (e < 13) return f ? '👧' : '👦';
-  if (e < 20) return '🧑'; if (e < 65) return f ? '👩' : '👨';
-  return f ? '👵' : '👴';
+  return Avatar.svg(p, 48);
 }
 function colorStat(k, v) {
   if (k === 'estres') return v > 66 ? 'var(--mal)' : v > 33 ? 'var(--med)' : 'var(--ok)';
@@ -62,7 +58,7 @@ function resumenAnio(e) {
 function render() {
   if (!S) return;
   const p = S.p;
-  $('#avatar').textContent = avatarDe(p);
+  $('#avatar').innerHTML = avatarDe(p);
   $('#nombre-jugador').textContent = `${p.nombre} ${p.apellido}`;
   $('#sub-jugador').textContent = `${PAISES[p.pais].bandera} ${p.edad} años · ${ocupacionTexto()}`;
   const d = $('#dinero-jugador'); d.textContent = fmt$(p.dinero); d.classList.toggle('neg', p.dinero < 0);

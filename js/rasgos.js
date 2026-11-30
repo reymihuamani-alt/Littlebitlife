@@ -64,7 +64,7 @@ const Rasgos = {
   },
   panel() {
     Panel.abrir('Tus rasgos', () => {
-      const p = S.p, its = [{ info: 'Todos nacemos con talentos y defectos. Algunos los descubrirás con los años o haciendo cosas relacionadas.' }];
+      const p = S.p, its = [{ info: `<div class="retrato-grande">${Avatar.svg(p, 120)}</div>` }, Caracter.info(p), { info: 'Todos nacemos con talentos y defectos. Algunos los descubrirás con los años o haciendo cosas relacionadas.' }];
       for (const x of p.rasgos || []) {
         const r = RASGOS_VIDA[x.id];
         its.push(x.visto ? { ic: r.ic, t: r.n, s: r.d, cls: r.pos ? 'destacado' : '' } : { ic: '❔', t: 'Rasgo oculto', s: 'Aún no lo descubres.' });

@@ -65,6 +65,9 @@ const Estado = {
       papa.dinero = R.int(2e8, 6e8); mama.dinero = R.int(5e6, 3e7);
     }
     p.rel.push(papa, mama);
+    p.id = uid(); Avatar.heredar(p, papa, mama); Caracter.de(p);
+    if (cfg.look) p.look = cfg.look;
+    if (cfg.caracter) p.caracter = cfg.caracter;
     const nHerm = R.peso([[30, 0], [35, 1], [22, 2], [13, 3]]);
     for (let i = 0; i < nHerm; i++) {
       const h = this.persona({ tipo: 'hermano', edad: R.chance(0.6) ? R.int(1, 12) : 0, apellido, paisN, clase });

@@ -141,7 +141,7 @@ const Amorios = {
     if (!pa || !amantes.length) return;
     mod({ estres: 3 * amantes.length });
     for (const am of amantes) {
-      if (R.chance(0.08 + 0.05 * (amantes.length - 1))) return this.descubierto(am);
+      if (R.chance((0.08 + 0.05 * (amantes.length - 1)) * Caracter.ef(pa, 'celos'))) return this.descubierto(am);
       if (am.anios >= 2 && am.cercania > 75 && R.chance(0.12)) return Modal.mostrar({ ic: '😤', titulo: `${am.nombre} está cansad${gx(am, 'o', 'a')}`, texto: `<p>"¿Cuándo vas a dejar a ${pa.nombre}? No quiero seguir escondiéndome."</p>`, opciones: [
         op(`Dejar a ${pa.nombre}`, () => { if (pa.tipo === 'conyuge') Relaciones.divorcio(pa); else Relaciones.terminar(pa); am.tipo = 'pareja'; am.anios = 0; log(`Dejaste a ${pa.nombre} por ${am.nombre}.`, 'raro'); }),
         op('"Pronto, te lo prometo"', () => { am.cercania = clamp(am.cercania - 10); mod({ karma: -2 }); }),

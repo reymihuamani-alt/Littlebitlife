@@ -32,6 +32,7 @@ const Vida = {
     if (p.vivo) Salud.anual();
     if (p.vivo) this.hitos();
     if (p.vivo) Rasgos.anual();
+    if (p.vivo) Caracter.anual();
     if (p.vivo) Coleccion.anual();
     if (p.vivo) Habilidades.anual();
     if (p.vivo) Barrio.anual();
@@ -225,7 +226,7 @@ const Vida = {
       opciones: OBJETIVOS.map(o => ({ t: `${o.ic} ${o.nombre}`, fn: () => {
         const clase = parte > 5e6 ? 'rica' : parte > 2e5 ? 'alta' : viejo.clase === 'pobre' && parte < 2e4 ? 'pobre' : 'media';
         const heredados = (viejo.rasgos || []).map(x => x.id).filter(id => HEREDABLES.includes(id) && R.chance(0.4));
-        Estado.nuevaVida({ nombre: h.nombre, apellido: h.apellido, genero: h.genero, pais: viejo.pais, objetivo: o.id, reto: 'ninguno', generacion: viejo.generacion + 1, anio, dinastia, clase, heredados, slot: S.slot, dif: S.dif });
+        Estado.nuevaVida({ look: h.look, caracter: h.caracter, nombre: h.nombre, apellido: h.apellido, genero: h.genero, pais: viejo.pais, objetivo: o.id, reto: 'ninguno', generacion: viejo.generacion + 1, anio, dinastia, clase, heredados, slot: S.slot, dif: S.dif });
         const p = S.p;
         p.edad = Math.max(0, h.edad); p.clase = clase;
         p.st.apariencia = h.apa; p.st.inteligencia = h.int; p.st.felicidad = clamp(h.cercania - 20); p.st.salud = R.int(60, 100);

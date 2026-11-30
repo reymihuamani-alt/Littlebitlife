@@ -54,6 +54,7 @@ La partida y los logros se guardan automáticamente en el navegador.
 | **Barrio vivo** | Vecinos con personalidad que viven su propia vida (bodas, divorcios, loterías, arrestos, mudanzas), novedades del barrio, fiestas, juntas vecinales, chismes, favores y amistades. |
 | **Modo absurdo** (desactivable) | Ciencia loca en el garaje, un tío abuelo científico con aventuras, abducciones, mascotas que hablan y **portales al multiverso**: saltas a otra versión de tu vida (capo, presidente, monje, monarca…) y tu otro yo puede venir a reclamarla. |
 | **Fin del mundo** | Un brote que empieza como rumor en el noticiero, te deja prepararte (provisiones, refuerzos) y luego cambia las reglas: el tiempo avanza por meses y sobrevives con comida, agua, medicinas, materiales y munición, defendiendo tu refugio con tu grupo frente a hordas, saqueadores, enfermedades e infecciones hasta el rescate. Elige el objetivo "Superviviente" para vivirlo seguro. |
+| **Retratos y carácter** | Cada persona tiene un retrato a color generado (piel, pelo, ojos, peinado, lentes, barba) que cambia con su apariencia, edad, ánimo y salud; los hijos heredan rasgos de sus padres. Todos tienen un carácter aleatorio (amable, gracioso, gruñón, generoso, tacaño, leal, coqueto, celoso, materialista, ambicioso, perezoso, intelectual, romántico, fiestero, dramático, sereno) que afecta conversaciones, préstamos, regalos, fidelidad y celos; el tuyo influye en tu trabajo, estudios y tiempo libre. |
 | **Familia con vida propia** | Tu pareja tiene sueños (ascender, emprender, mudarse, tener hijos…) que traen decisiones; los gastos se comparten. Tus hijos tienen personalidad, viven su infancia y adolescencia, eligen profesión y siguen en tu vida de adultos. |
 | **Infancia jugable** | Jugar en la calle, explorar el barrio, travesuras, amigos del recreo, propinas y momentos de la niñez (primer día de colegio, Ratón Pérez, festival, Navidad). |
 | **Fútbol** | De la escuela del barrio a un club europeo: entrenamiento, partidos con definición ante el arquero, fichajes, títulos, selección y Mundial cada 4 años. |
@@ -103,6 +104,8 @@ js/familia.js       Pareja con metas e hijos con personalidad
 js/infancia.js      Infancia jugable
 js/futbol.js        Carrera de fútbol
 js/musica.js        Carrera musical
+js/avatar.js        Retratos generados
+js/caracter.js      Carácter de cada persona
 js/recuerdo.js      Gráfica de la vida y tarjeta para compartir
 js/sonido.js        Sonidos sintetizados
 sw.js, manifest.json, iconos/   App instalable sin conexión

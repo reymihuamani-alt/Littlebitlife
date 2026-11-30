@@ -39,6 +39,7 @@ const Tiempo = {
     if (p.edad >= 18 && !p.trabajo && !p.edu.enCurso && !p.jubilado) h += 2;
     if (p.edad >= 80) h -= 2;
     if (Rasgos.tiene('ansioso')) h -= 1;
+    h += Caracter.ef(p, 'horas', 0);
     return Math.max(3, h);
   },
   usadas() { return S.p.usos._horas || 0; },

@@ -11,17 +11,11 @@ const MASCOTAS = [
 const NOMBRES_MASCOTA = ['Firulais', 'Luna', 'Max', 'Coco', 'Rocky', 'Nala', 'Toby', 'Kira', 'Simón', 'Pelusa', 'Chispa', 'Lola', 'Bruno', 'Canela'];
 
 const Relaciones = {
-  icono(r) {
-    if (!r.vivo) return '🪦';
-    if (r.real) return r.genero === 'F' ? '👸' : '🤴';
-    if (r.edad < 3) return '👶'; if (r.edad < 13) return r.genero === 'F' ? '👧' : '👦';
-    if (r.edad < 65) return r.genero === 'F' ? '👩' : '👨';
-    return r.genero === 'F' ? '👵' : '👴';
-  },
+  icono(r, tam = 36) { return r.vivo ? Avatar.svg(r, tam) : '🪦'; },
   panel() {
     Panel.abrir('Relaciones', () => {
       const p = S.p, its = [];
-      const grupo = (titulo, lista) => { if (!lista.length) return; its.push({ sec: titulo }); for (const r of lista) its.push({ ic: this.icono(r), t: `${r.nombre} ${r.apellido}${r.titulo ? ' · ' + r.titulo : ''}`, s: `${etiquetaRel(r)} · ${r.vivo ? r.edad + ' años' : 'fallecid' + gx(r, 'o', 'a')}${r.profesion && r.vivo && r.edad >= 18 ? ' · ' + r.profesion : ''}`, der: r.vivo ? `${r.edad >= 18 ? Barras.icono(r.dinero) + ' ' : ''}❤️ ${r.cercania}%` : '', fn: r.vivo ? () => this.persona(r) : null }); };
+      const grupo = (titulo, lista) => { if (!lista.length) return; its.push({ sec: titulo }); for (const r of lista) its.push({ ic: this.icono(r), t: `${r.nombre} ${r.apellido}${r.titulo ? ' · ' + r.titulo : ''}`, s: `${r.vivo ? Caracter.de(r).ic + ' ' : ''}${etiquetaRel(r)} · ${r.vivo ? r.edad + ' años' : 'fallecid' + gx(r, 'o', 'a')}${r.profesion && r.vivo && r.edad >= 18 ? ' · ' + r.profesion : ''}`, der: r.vivo ? `${r.edad >= 18 ? Barras.icono(r.dinero) + ' ' : ''}❤️ ${r.cercania}%` : '', fn: r.vivo ? () => this.persona(r) : null }); };
       grupo('Padres', p.rel.filter(r => r.tipo === 'padre' || r.tipo === 'madre'));
       grupo('Hermanos', p.rel.filter(r => r.tipo === 'hermano' && r.edad >= 0));
       grupo('Pareja', p.rel.filter(r => (r.tipo === 'pareja' || r.tipo === 'conyuge') && r.vivo));
@@ -49,13 +43,14 @@ const Relaciones = {
       const p = S.p;
       if (!r.vivo) return [{ info: `${r.nombre} falleció.` }];
       const its = [{ kv: [['Relación', etiquetaRel(r)], ['Edad', r.edad], ['Profesión', r.edad < 18 ? 'Estudiante' : r.profesion || '—'], ['Dinero', r.edad >= 18 ? fmt$(r.dinero) : '—']] }, { barra: ['Cercanía', r.cercania] }];
-      its.push(...Barras.itemsPersona(r), ...Familia.itemsPersona(r));
+      its.unshift({ info: `<div class="retrato-grande">${Avatar.svg(r, 120)}</div>` });
+      its.push(Caracter.info(r), ...Barras.itemsPersona(r), ...Familia.itemsPersona(r));
       if (r.tipo === 'amigo' && r.chispa > 0 && this.puedeRomance(r)) its.push({ barra: ['💗 Chispa', r.chispa, '#e8508a'] });
       const a = (ic, t, fn, s, dis) => its.push({ ic, t, s, fn, dis });
       const accion = (clave, max, fn) => () => { if (!usar(clave + r.id, max)) return; fn(); };
       if (p.carcel) { a('📞', 'Llamar desde prisión', accion('llamar', 1, () => { r.cercania = clamp(r.cercania + R.int(2, 8)); log(`Llamaste a ${r.nombre} desde prisión.`); })); return its; }
       a('⏳', 'Pasar tiempo juntos', accion('tiempo', 2, () => { r.cercania = clamp(r.cercania + R.int(4, 10)); mod({ felicidad: 3 }); log(`Pasaste tiempo con ${r.nombre}.`); }));
-      a('💬', 'Conversar', accion('conv', 2, () => { const d = R.chance(0.85) ? R.int(2, 6) : -R.int(2, 6); r.cercania = clamp(r.cercania + d); log(d > 0 ? `Tuviste una linda conversación con ${r.nombre}.` : `La conversación con ${r.nombre} terminó en discusión.`, d > 0 ? '' : 'malo'); }));
+      a('💬', 'Conversar', accion('conv', 2, () => { const d = R.chance(Caracter.ef(r, 'conv', 0.85)) ? R.int(2, 6) : -R.int(2, 6); r.cercania = clamp(r.cercania + d); if (d > 0 && Caracter.ef(r, 'fel', 0)) mod({ felicidad: Caracter.ef(r, 'fel', 0) }); log(d > 0 ? `Tuviste una linda conversación con ${r.nombre}.` : `La conversación con ${r.nombre} terminó en discusión.`, d > 0 ? '' : 'malo'); }));
       a('😊', 'Hacer un cumplido', accion('cumplido', 1, () => { r.cercania = clamp(r.cercania + R.int(2, 7)); log(`Le dijiste algo bonito a ${r.nombre}.`); }));
       if (p.edad >= 12) a('🎁', 'Dar un regalo', () => this.regalo(r));
       if (['padre', 'madre'].includes(r.tipo) || (r.tipo === 'conyuge' && r.dinero > 1000) || (r.tipo === 'hijo' && r.edad >= 22)) a('💰', 'Pedir dinero', accion('pedir', 1, () => this.pedirDinero(r)));
@@ -141,13 +136,13 @@ const Relaciones = {
     const p = S.p;
     const ops = [['🍫 Chocolates', 20], ['💐 Flores', 60], ['📱 Un teléfono nuevo', 800], ['⌚ Un reloj caro', 5000], ['🚗 Un auto', 25000]].map(([t, c]) => {
       const costo = Math.round(c * eco());
-      return { t: `${t} — ${fmt$(costo)}`, dis: p.dinero < costo, fn: () => { if (!usar('regalo' + r.id, 2)) return; p.dinero -= costo; r.cercania = clamp(r.cercania + Math.min(25, 3 + Math.round(Math.log10(c) * 4))); log(`Le regalaste ${t.slice(t.indexOf(' ') + 1).toLowerCase()} a ${r.nombre}.`); } };
+      return { t: `${t} — ${fmt$(costo)}`, dis: p.dinero < costo, fn: () => { if (!usar('regalo' + r.id, 2)) return; p.dinero -= costo; r.cercania = clamp(r.cercania + Math.round(Math.min(25, 3 + Math.round(Math.log10(c) * 4)) * Caracter.ef(r, 'regalo'))); log(`Le regalaste ${t.slice(t.indexOf(' ') + 1).toLowerCase()} a ${r.nombre}.`); } };
     });
     Modal.mostrar({ ic: '🎁', titulo: `Regalo para ${r.nombre}`, opciones: [...ops, { t: 'Cancelar' }] });
   },
   pedirDinero(r) {
     const p = S.p;
-    const prob = r.cercania / 120 + (r.dinero > 50000 * eco() ? 0.2 : 0);
+    const prob = (r.cercania / 120 + (r.dinero > 50000 * eco() ? 0.2 : 0)) * Caracter.ef(r, 'dinero');
     if (r.dinero > 100 && R.chance(prob)) {
       const m = Math.max(10, Math.round(Math.min(r.dinero * R.float(0.005, 0.04), (p.edad < 18 ? 200 : 20000) * Math.max(eco(), r.real ? 5 : 0.3))));
       r.dinero -= m; p.dinero += m; r.cercania = clamp(r.cercania - 3);
@@ -193,7 +188,7 @@ const Relaciones = {
     const p = S.p;
     const actual = pareja();
     Rasgos.pista('carisma');
-    let prob = 0.45 + (Rasgos.tiene('carisma') ? 0.12 : 0) + Habilidades.nivel('carisma') * 0.012 + (p.apellidoRep || 0) / 800 + (p.st.apariencia - c.apa) / 120 + p.st.fama / 250 + (patrimonio() > 1e6 ? 0.1 : 0) + (p.st.felicidad - 50) / 300;
+    let prob = 0.45 + Caracter.ef(p, 'citas', 0) + (Rasgos.tiene('carisma') ? 0.12 : 0) + Habilidades.nivel('carisma') * 0.012 + (p.apellidoRep || 0) / 800 + (p.st.apariencia - c.apa) / 120 + p.st.fama / 250 + (patrimonio() > 1e6 ? 0.1 : 0) + (p.st.felicidad - 50) / 300;
     if (c.real) prob -= 0.25 - p.st.fama / 300;
     if (R.chance(clamp(prob * 100, 5, 92) / 100)) {
       if (actual && p.edad >= 18 && c.edad >= 18) {
@@ -299,6 +294,7 @@ const Relaciones = {
     const p = S.p;
     const g = R.chance(0.5) ? 'M' : 'F';
     const h = Estado.persona({ tipo: 'hijo', genero: g, edad, apellido: p.apellido });
+    if (!adoptado) Avatar.heredar(h, p, otro);
     h.cercania = 90; h.profesion = null; h.dinero = 0;
     h.apa = adoptado ? statAleatoria() : clamp(Math.round((p.st.apariencia + (otro ? otro.apa : 50)) / 2 + R.int(-15, 15)));
     h.int = adoptado ? statAleatoria() : clamp(Math.round((p.st.inteligencia + (otro ? otro.int : 50)) / 2 + R.int(-15, 15)));
@@ -368,11 +364,11 @@ const Relaciones = {
       if (r.edad > 0 && R.chance(q)) { this.muerte(r); continue; }
       // Dinámica de pareja
       if (r.tipo === 'pareja') {
-        if (r.cercania < 22 && R.chance(0.45)) { log(`💔 ${r.nombre} terminó contigo.`, 'malo'); r.tipo = 'ex'; mod({ felicidad: -10 }); }
+        if (r.cercania < 22 && R.chance(Math.min(0.9, 0.45 * Caracter.ef(r, 'ruptura')))) { log(`💔 ${r.nombre} terminó contigo.`, 'malo'); r.tipo = 'ex'; mod({ felicidad: -10 }); }
         else if (r.anios >= 2 && r.cercania > 72 && p.edad >= 18 && R.chance(0.15)) this.propuestaDe(r);
       }
       if (r.tipo === 'conyuge') {
-        if (R.chance(0.03 + (r.cercania < 40 ? 0.08 : 0))) { log(`😳 Descubriste que ${r.nombre} te fue infiel.`, 'malo'); r.cercania = clamp(r.cercania - 30); mod({ felicidad: -15 }); }
+        if (R.chance((0.03 + (r.cercania < 40 ? 0.08 : 0)) * Caracter.ef(r, 'infiel'))) { log(`😳 Descubriste que ${r.nombre} te fue infiel.`, 'malo'); r.cercania = clamp(r.cercania - 30); mod({ felicidad: -15 }); }
         if (r.cercania < 12 && R.chance(0.5)) { log(`${r.nombre} pidió el divorcio.`, 'malo'); this.divorcio(r); }
       }
       if (r.tipo === 'amigo' && !pareja() && this.puedeRomance(r) && r.cercania >= 65 && !p.carcel && R.chance(0.025 + (r.chispa || 0) / 500 + (Rasgos.tiene('carisma') ? 0.02 : 0) + (p.st.apariencia - 50) / 2000)) { this.enamorado(r); continue; }

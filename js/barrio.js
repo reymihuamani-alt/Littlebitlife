@@ -111,7 +111,7 @@ const Barrio = {
       const p = S.p, b = this.b(), its = [];
       if (b.novedades.length) { its.push({ sec: 'Novedades' }); its.push({ info: b.novedades.slice(0, 6).join('<br>') }); }
       its.push({ sec: 'Tus vecinos' });
-      for (const v of b.vecinos) its.push({ ic: TIPOS_VECINO[v.tipo].ic, t: `${v.nombre} ${v.apellido}`, s: `${TIPOS_VECINO[v.tipo].n} · ${v.edad} años${v.pareja ? ' · casad' + gx(v, 'o', 'a') : ''}${v.hijos ? ` · ${v.hijos} hijo${v.hijos > 1 ? 's' : ''}` : ''}`, der: `${Barras.icono(this.fortuna(v).dinero)} ❤️ ${v.cercania}%`, fn: () => this.vecinoPanel(v) });
+      for (const v of b.vecinos) its.push({ ic: Avatar.svg(this.fortuna(v), 36), t: `${v.nombre} ${v.apellido}`, s: `${TIPOS_VECINO[v.tipo].ic} ${TIPOS_VECINO[v.tipo].n} · ${Caracter.de(v).ic} ${v.edad} años${v.pareja ? ' · casad' + gx(v, 'o', 'a') : ''}${v.hijos ? ` · ${v.hijos} hijo${v.hijos > 1 ? 's' : ''}` : ''}`, der: `${Barras.icono(this.fortuna(v).dinero)} ❤️ ${v.cercania}%`, fn: () => this.vecinoPanel(v) });
       return its;
     });
   },
@@ -128,6 +128,6 @@ const Barrio = {
     if (v.cercania >= 60 && p.edad >= 12) ops.push(op('🙏 Pedir un favor', () => { if (!usar('favor', 1)) return; const f = R.pick(['te prestó herramientas', 'cuidó tu casa cuando viajaste', 'te recomendó para un trabajo', 'te ayudó con una mudanza']); if (f.includes('trabajo') && p.trabajo) p.trabajo.desempeno = clamp(p.trabajo.desempeno + 5); mod({ felicidad: 2 }); log(`🙏 ${v.nombre} ${f}.`, 'bueno'); }));
     if (v.cercania >= 70 && !p.rel.some(r => r.vecinoId === v.id)) ops.push(op('🤝 Hacerse amigos', () => { const a = Estado.persona({ tipo: 'amigo', genero: v.genero, edad: v.edad, nombre: v.nombre, apellido: v.apellido }); a.cercania = v.cercania; a.vecinoId = v.id; p.rel.push(a); Estado.darLogro('vecino'); log(`🤝 Tu vecin${gx(v, 'o', 'a')} ${v.nombre} ahora es tu amig${gx(v, 'o', 'a')}.`, 'bueno'); }));
     ops.push(op('Cerrar', () => {}));
-    Modal.mostrar({ ic: TIPOS_VECINO[v.tipo].ic, titulo: `${v.nombre} ${v.apellido}`, texto: `<p>${TIPOS_VECINO[v.tipo].n}.</p>${(() => { this.fortuna(v); const q = Barras.riquezaDe(v.dinero); return Barras.html('❤️ Cercanía', v.cercania, colorStat('x', v.cercania)) + Barras.html(`${q.ic} Riqueza: ${q.nombre} (${fmt$(v.dinero)})`, q.pct, 'linear-gradient(90deg,#16a34a,#eab308)') + Barras.html('✨ Apariencia', v.apa, colorStat('apariencia', v.apa)) + Barras.html('🧠 Inteligencia', v.int, colorStat('inteligencia', v.int)); })()}${v.historia.length ? `<p class="nota">${v.historia.slice(-4).join('<br>')}</p>` : ''}`, opciones: ops });
+    Modal.mostrar({ ic: Avatar.svg(this.fortuna(v), 90), titulo: `${v.nombre} ${v.apellido}`, texto: `<p>${TIPOS_VECINO[v.tipo].n}.</p>${(() => { this.fortuna(v); const q = Barras.riquezaDe(v.dinero); return Barras.html('❤️ Cercanía', v.cercania, colorStat('x', v.cercania)) + Barras.html(`${q.ic} Riqueza: ${q.nombre} (${fmt$(v.dinero)})`, q.pct, 'linear-gradient(90deg,#16a34a,#eab308)') + Barras.html('✨ Apariencia', v.apa, colorStat('apariencia', v.apa)) + Barras.html('🧠 Inteligencia', v.int, colorStat('inteligencia', v.int)); })()}${v.historia.length ? `<p class="nota">${v.historia.slice(-4).join('<br>')}</p>` : ''}`, opciones: ops });
   },
 };
