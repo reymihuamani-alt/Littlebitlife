@@ -36,7 +36,7 @@ const Efectos = {
   },
   vibrar(patron = 35) { try { if (Ajustes.get('vibracion') && navigator.vibrate) navigator.vibrate(patron); } catch (e) {} },
   /* Pantalla de espera con puntitos antes de revelar un resultado */
-  suspenso(titulo, fn, ms = 1400, ic = '⏳') { Modal.mostrar({ ic, titulo, espera: { ms, fn } }); },
+  suspenso(titulo, fn, ms = 1400, ic = '⏳') { if (typeof Sonido !== 'undefined') Sonido.tocar('suspenso'); Modal.mostrar({ ic, titulo, espera: { ms: Ajustes.reducido() ? Math.min(ms, 600) : ms, fn } }); },
   /* Gran momento: modal dorado + confeti + vibración */
   celebrar(ic, titulo, texto) {
     this.vibrar([30, 40, 70]);
@@ -47,6 +47,7 @@ const Efectos = {
     Modal.mostrar({ ic, titulo, texto, clase: 'celebra', alAbrir: () => { if (!Ajustes.reducido()) this.confeti(); } });
   },
   confeti(poco) {
+    if (Ajustes.reducido()) return;
     const cont = document.createElement('div'); cont.className = 'confeti';
     const piezas = ['🎉', '✨', '🎊', '⭐', '💫', '🟡', '🟣', '🔵'];
     for (let i = 0; i < (poco ? 10 : 28); i++) {

@@ -11,7 +11,19 @@ Juego de texto en el navegador: naces, creces, estudias, trabajas, te enamoras, 
 
 La partida y los logros se guardan automáticamente en el navegador.
 
-## Sistemas
+## Novedades de diseño y jugabilidad
+
+- **Tiempo libre anual:** cada año tienes un número de horas que todas las actividades comparten (menos si trabajas, estudias o tienes bebés; más si te jubilas). Hay que elegir qué vida vivir.
+- **Rendimientos decrecientes:** las estadísticas altas suben más lento; la fama alta se desgasta y trae estrés.
+- **Resumen de cada año** en el historial (qué subió, qué bajó, cuánto dinero ganaste o perdiste) y menos ventanas emergentes.
+- **💡 ¿Qué hago ahora?**: sugerencias según tu situación y un buscador de acciones.
+- **3 ranuras de partida**, exportar e importar con un código, y partidas antiguas migradas automáticamente.
+- **Ajustes:** animaciones, ventanas, vibración, sonido, moneda local (soles, pesos, euros, libras…), modo absurdo y tema.
+- **Dificultad:** fácil, realista o despiadada.
+- **Gráfica de tu vida** (patrimonio, felicidad y salud) y **tarjeta para compartir** al morir.
+- **App instalable** y jugable sin conexión, con **sonidos** sintetizados opcionales.
+
+
 
 | Área | Qué incluye |
 |---|---|
@@ -42,7 +54,24 @@ La partida y los logros se guardan automáticamente en el navegador.
 | **Barrio vivo** | Vecinos con personalidad que viven su propia vida (bodas, divorcios, loterías, arrestos, mudanzas), novedades del barrio, fiestas, juntas vecinales, chismes, favores y amistades. |
 | **Modo absurdo** (desactivable) | Ciencia loca en el garaje, un tío abuelo científico con aventuras, abducciones, mascotas que hablan y **portales al multiverso**: saltas a otra versión de tu vida (capo, presidente, monje, monarca…) y tu otro yo puede venir a reclamarla. |
 | **Fin del mundo** | Un brote que empieza como rumor en el noticiero, te deja prepararte (provisiones, refuerzos) y luego cambia las reglas: el tiempo avanza por meses y sobrevives con comida, agua, medicinas, materiales y munición, defendiendo tu refugio con tu grupo frente a hordas, saqueadores, enfermedades e infecciones hasta el rescate. Elige el objetivo "Superviviente" para vivirlo seguro. |
+| **Familia con vida propia** | Tu pareja tiene sueños (ascender, emprender, mudarse, tener hijos…) que traen decisiones; los gastos se comparten. Tus hijos tienen personalidad, viven su infancia y adolescencia, eligen profesión y siguen en tu vida de adultos. |
+| **Infancia jugable** | Jugar en la calle, explorar el barrio, travesuras, amigos del recreo, propinas y momentos de la niñez (primer día de colegio, Ratón Pérez, festival, Navidad). |
+| **Fútbol** | De la escuela del barrio a un club europeo: entrenamiento, partidos con definición ante el arquero, fichajes, títulos, selección y Mundial cada 4 años. |
+| **Música** | Compón (tu habilidad define la calidad), lanza sencillos, graba álbumes, sal de gira, colabora y gana el Gramófono de Oro; los géneros de moda cambian cada año. |
 | **Modo Dios** | Edita estadísticas, dinero y antecedentes (desactiva los logros de esa vida). |
+
+## Instalar como app
+
+Publicado en GitHub Pages (u otro hosting con HTTPS), el navegador del celular ofrece **"Agregar a la pantalla de inicio"**. Así se abre a pantalla completa y funciona sin internet.
+
+## Pruebas
+
+```
+npm install
+npm test
+```
+
+Las pruebas levantan un servidor local, abren el juego en Chromium y verifican la instalación como app, vidas completas con decisiones al azar, todos los paneles, el buscador de acciones, exportar/importar y el equilibrio de la esperanza de vida.
 
 ## Estructura
 
@@ -66,6 +95,18 @@ js/multiverso.js    Modo absurdo y multiverso
 js/apocalipsis.js   El fin del mundo
 js/amorios.js       Amantes, intimidad y fertilidad
 js/crianza.js       Paternidad joven y crianza en solitario
+js/tiempo.js        Presupuesto de tiempo libre
+js/ajustes.js       Ajustes, monedas locales y dificultad
+js/partidas.js      Ranuras, exportar e importar
+js/guia.js          Sugerencias y buscador de acciones
+js/familia.js       Pareja con metas e hijos con personalidad
+js/infancia.js      Infancia jugable
+js/futbol.js        Carrera de fútbol
+js/musica.js        Carrera musical
+js/recuerdo.js      Gráfica de la vida y tarjeta para compartir
+js/sonido.js        Sonidos sintetizados
+sw.js, manifest.json, iconos/   App instalable sin conexión
+tests/pruebas.js    Pruebas automáticas
 js/coleccion.js     Artículos raros, tasación, subastas y la tienda
 js/mercadonegro.js  Mercado negro
 js/*.js             Un módulo por sistema (educación, trabajo, carreras, cine,

@@ -1,0 +1,12 @@
+{
+  "name": "otra-vida",
+  "version": "1.0.0",
+  "description": "Simulador de vida en español que funciona en el navegador, sin dependencias.",
+  "private": true,
+  "scripts": {
+    "test": "node tests/pruebas.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.40.0"
+  }
+}

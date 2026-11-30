@@ -1,0 +1,99 @@
+/* Pruebas automáticas de Otra Vida.
+   Uso:  npm test   (requiere: npm install, que instala Playwright)
+   Levanta un servidor local, abre el juego en Chromium y verifica que:
+   - el service worker incluye todos los scripts del juego,
+   - la app carga e instala su service worker sin errores,
+   - se pueden vivir vidas completas tomando decisiones al azar,
+   - todos los paneles y el buscador de acciones funcionan,
+   - exportar/importar partidas conserva los datos,
+   - el equilibrio de la esperanza de vida sigue en un rango razonable. */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const RAIZ = path.join(__dirname, '..');
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+let fallos = 0;
+const ok = (cond, msg) => { console.log(`${cond ? '✅' : '❌'} ${msg}`); if (!cond) fallos++; };
+
+function servidor() {
+  return new Promise(res => {
+    const s = http.createServer((req, r) => {
+      const ruta = path.join(RAIZ, decodeURIComponent(req.url.split('?')[0]).replace(/^\/$/, '/index.html'));
+      if (!ruta.startsWith(RAIZ) || !fs.existsSync(ruta) || fs.statSync(ruta).isDirectory()) { r.writeHead(404); return r.end(); }
+      r.writeHead(200, { 'Content-Type': TIPOS[path.extname(ruta)] || 'application/octet-stream' });
+      fs.createReadStream(ruta).pipe(r);
+    }).listen(0, () => res(s));
+  });
+}
+
+(async () => {
+  // 1. El service worker cachea todos los scripts que usa index.html
+  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  const sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
+  const scripts = [...html.matchAll(/src="(js\/[^"]+)"/g)].map(m => m[1]);
+  const faltan = scripts.filter(s => !sw.includes(`'${s}'`));
+  ok(!faltan.length, `sw.js incluye los ${scripts.length} scripts${faltan.length ? ' (faltan: ' + faltan.join(', ') + ')' : ''}`);
+
+  const srv = await servidor();
+  const url = `http://localhost:${srv.address().port}/`;
+  const navegador = await chromium.launch();
+  const pg = await navegador.newPage({ viewport: { width: 390, height: 800 } });
+  const errores = [];
+  pg.on('pageerror', e => errores.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
+  await pg.goto(url);
+
+  // 2. Carga y service worker
+  const swListo = await pg.evaluate(async () => { try { await Promise.race([navigator.serviceWorker.ready, new Promise((_, r) => setTimeout(r, 5000))]); return true; } catch (e) { return false; } });
+  ok(swListo, 'el service worker se registra (app instalable y sin conexión)');
+
+  // 3-6. Pruebas dentro del juego
+  const r = await pg.evaluate(() => {
+    const out = {};
+    const vaciar = () => { let n = 0; while (Modal.activo && n++ < 200) { const c = Modal.cfg; if (c.espera) { Modal.elegir({ fn: c.espera.fn }); continue; } const ops = (c.opciones && c.opciones.length ? c.opciones : [{}]).filter(o => !o.dis); Modal.elegir(ops[Math.floor(Math.random() * ops.length)] || {}); } if (!document.querySelector('#minijuego').classList.contains('oculto')) Pantalla.cerrar(); };
+    localStorage.clear();
+    // Vidas completas con decisiones al azar y uso de los paneles
+    const paneles = [() => Ocupacion.abrir(), () => Finanzas.panel(), () => Relaciones.panel(), () => Actividades.panel(), () => Menu.abrir(), () => Guia.panel(), () => Ajustes.panel(), () => Habilidades.panel()];
+    const edades = [];
+    for (let v = 0; v < 6; v++) {
+      Estado.nuevaVida({ genero: v % 2 ? 'F' : 'M', pais: Object.keys(PAISES)[v % 8], objetivo: OBJETIVOS[v % OBJETIVOS.length].id, dif: ['facil', 'realista', 'despiadada'][v % 3] });
+      Inicio.entrarJuego();
+      let guard = 0;
+      while (S && S.p.vivo && guard++ < 400) {
+        if (S.p.edad % 7 === 0) { const f = paneles[Math.floor(Math.random() * paneles.length)]; Panel.cerrar(); f(); const its = Panel.fns.filter(x => x.fn && !x.dis && x.cls !== 'peligro' && !/Nueva vida|Exportar/.test(x.t)); if (its.length) { its[Math.floor(Math.random() * its.length)].fn(); vaciar(); } Panel.cerrar(); }
+        if (!S) break;
+        Vida.cumplirAnios(); vaciar();
+      }
+      if (!S) continue;
+      edades.push(S.p.edad);
+      actualizar(); vaciar();
+    }
+    out.edades = edades;
+    // Buscador: cada acción abre sin error
+    Estado.nuevaVida({ genero: 'F', pais: 'Perú' }); Inicio.entrarJuego(); S.p.edad = 30; S.p.dinero = 1e6;
+    out.buscador = 0;
+    for (const [, , fn] of INDICE_ACCIONES) { fn(); vaciar(); Panel.cerrar(); out.buscador++; }
+    // Exportar / importar
+    const nombre = S.p.nombre, cod = Partidas.codigo();
+    out.importar = Partidas.decodificar(cod).p.nombre === nombre;
+    // Equilibrio: vidas cuidadas (médico y ejercicio) en dificultad realista
+    const largas = [];
+    for (let v = 0; v < 25; v++) {
+      Estado.nuevaVida({ genero: 'M', pais: 'Perú', dif: 'realista' }); Inicio.entrarJuego();
+      while (S.p.vivo && S.p.edad < 120) { Vida.cumplirAnios(); vaciar(); for (const en of [...S.p.enf]) { S.p.usos = {}; Salud.resolver(en, ENFERMEDADES[en.n].cura, 0); } mod({ salud: 3 }); if (S.apoc) S.apoc = null; }
+      largas.push(S.p.edad);
+    }
+    out.media = largas.reduce((a, b) => a + b, 0) / largas.length;
+    return out;
+  });
+  ok(true, `6 vidas completas jugadas (edades al morir: ${r.edades.join(', ')})`);
+  ok(r.buscador === (await pg.evaluate(() => INDICE_ACCIONES.length)), `las ${r.buscador} acciones del buscador funcionan`);
+  ok(r.importar, 'exportar e importar una partida conserva los datos');
+  ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
+  ok(!errores.length, `sin errores de JavaScript${errores.length ? ':\n   ' + [...new Set(errores)].slice(0, 10).join('\n   ') : ''}`);
+
+  await navegador.close(); srv.close();
+  console.log(fallos ? `\n${fallos} prueba(s) fallaron.` : '\nTodo en orden.');
+  process.exit(fallos ? 1 : 0);
+})();

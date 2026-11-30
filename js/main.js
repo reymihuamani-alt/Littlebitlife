@@ -159,6 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (n === 'actividades') Actividades.panel();
   });
   $('#btn-menu').onclick = () => Menu.abrir();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   $('#btn-guia').onclick = () => { if (S && S.p && S.p.vivo && !Modal.activo) { Panel.cerrar(); Guia.panel(); } };
   Inicio.mostrar();
 });

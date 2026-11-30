@@ -10,6 +10,7 @@ const Vida = {
     const p = S.p;
     Panel.cerrar();
     this.cerrarAnio();
+    Sonido.tocar('paso');
     p.edad++; S.anio++;
     p.log.push({ edad: p.edad, anio: S.anio, l: [] });
     this.economia();
@@ -112,6 +113,7 @@ const Vida = {
     log(`🪦 <b>Moriste a los ${p.edad} años</b> por ${causa}.`, 'malo');
     Objetivos.revisar(true);
     Legado.registrarMuerte();
+    (p.hist = p.hist || []).push({ e: p.edad, pt: Math.round(patrimonio()), f: p.st.felicidad, s: p.st.salud });
     Estado.guardar();
   },
 
@@ -140,11 +142,13 @@ const Vida = {
           <div class="kv"><span>Objetivo</span><b>${ob.ic} ${ob.nombre} ${ob.id === 'libre' ? '' : p.objCumplido ? '✅' : '❌'}</b></div>
           ${re.id !== 'ninguno' ? `<div class="kv"><span>Reto</span><b>${re.ic} ${re.nombre} ${p.retoCumplido ? '✅' : '❌'}</b></div>` : ''}
         </div></div>
+      ${Recuerdo.grafica(p)}
       <div class="tarjeta" style="text-align:center"><h3>Cintas de esta vida</h3>
         <span class="cinta">${cintas[0].ic} ${cintas[0].n}</span><p class="nota">${cintas[0].d}</p>
         ${cintas.slice(1).map(c => `<span class="cinta sec">${c.ic} ${c.n}</span>`).join('')}</div>
       ${hs.length ? `<div class="tarjeta"><h3>Continuar con tu descendencia</h3><p class="nota">Tu patrimonio se reparte entre tus herederos (10% de impuesto a la herencia).</p>${hs.map(h => `<button class="btn sec" data-hijo="${h.id}">${Relaciones.icono(h)} Continuar como ${esc(h.nombre)} (${h.edad} años)</button>`).join('')}</div>` : ''}
       ${this.htmlLegado()}
+      <button class="btn sec" id="btn-compartir">🖼️ Compartir la tarjeta de esta vida</button>
       <button class="btn ok" id="btn-nueva">✨ Empezar una nueva vida</button>
       <button class="btn sec" id="btn-ver-vida">📜 Ver el registro de esta vida</button>
     </div>`;
@@ -153,6 +157,7 @@ const Vida = {
     el.querySelectorAll('[data-hijo]').forEach(b => b.onclick = () => this.continuarComo(hs.find(h => h.id === b.dataset.hijo)));
     $('#btn-nueva').onclick = () => { Estado.borrar(); Inicio.mostrar(); };
     if ($('#btn-legado')) $('#btn-legado').onclick = () => Legado.panel();
+    $('#btn-compartir').onclick = () => Recuerdo.compartir();
     if (this._legadoAnimado !== p) { this._legadoAnimado = p; Efectos.vibrar([30, 50, 30]); }
     $('#btn-ver-vida').onclick = () => { el.classList.add('oculto'); el.dataset.modo = 'revision'; $('#app').classList.remove('oculto'); toast('Toca ＋ para volver a la pantalla final.'); };
   },
