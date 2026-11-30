@@ -14,6 +14,12 @@ const FONDOS = ['#e0e7ff', '#dbeafe', '#dcfce7', '#fef3c7', '#fce7f3', '#ede9fe'
 const ESTILOS = { M: ['corto', 'corto', 'despeinado', 'flequillo', 'lado', 'rizado', 'largo', 'rapado'], F: ['largo', 'largo', 'ondulado', 'bob', 'coleta', 'moño', 'rizado', 'flequilloLargo'] };
 const PIELES_PAIS = { 'Perú': [2, 3, 4, 5], 'México': [1, 2, 3, 4, 5], 'Colombia': [1, 2, 3, 4, 5, 6], 'Argentina': [0, 1, 2, 3], 'Chile': [1, 2, 3, 4], 'España': [0, 1, 2, 3], 'Estados Unidos': [0, 1, 2, 3, 4, 5, 6], 'Reino Unido': [0, 0, 1, 2, 5, 6] };
 
+/* Dibujos a mano de la población (adolescentes y adultos), con su nivel de apariencia aproximado */
+const DIBUJOS = {
+  M: [['m_a1', 96], ['m_a2', 86], ['m_a3', 74], ['m_a4', 60], ['m_a5', 45], ['m_a6', 30], ['m_b1', 12], ['m_b2', 25], ['m_b3', 40], ['m_b4', 55], ['m_b5', 70], ['m_b6', 84], ['m_b7', 97]],
+  F: [['f_a1', 96], ['f_a2', 86], ['f_a3', 74], ['f_a4', 60], ['f_a5', 45], ['f_b1', 12], ['f_b2', 25], ['f_b3', 40], ['f_b4', 55], ['f_b5', 70], ['f_b6', 84], ['f_b7', 97]],
+};
+
 /* Generador pseudoaleatorio con semilla: el mismo id siempre da el mismo retrato */
 function semilla(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
 
@@ -41,10 +47,36 @@ const Avatar = {
     for (const k of ['piel', 'pelo', 'ojos']) { const v = de(k); if (v) base[k] = v; }
     return base;
   },
+  /* Elige un dibujo de la población cercano a su apariencia (siempre el mismo para la misma persona y nivel) */
+  dibujo(L, F, apa) {
+    const lista = DIBUJOS[F ? 'F' : 'M'];
+    const orden = lista.map(d => [d, Math.abs(d[1] - apa)]).sort((a, b) => a[1] - b[1]);
+    const cerca = orden.filter(x => x[1] <= 12).map(x => x[0]);
+    const ops = cerca.length ? cerca : orden.slice(0, 2).map(x => x[0]);
+    return ops[L.sem % ops.length][0];
+  },
+  svgDibujo(r, L, tam, apa, edad, F, esJ) {
+    const d = this.dibujo(L, F, apa), id = `c${L.sem}`;
+    const pelo = edad >= 52 ? this.mezcla(L.pelo, '#a8a29e', 0.45) : edad >= 45 && !F ? this.mezcla(L.pelo, '#a8a29e', 0.25) : L.pelo;
+    const p = [`<circle cx="50" cy="50" r="50" fill="${L.fondo}"/>`];
+    const caja = 'x="-4" y="-2" width="108" height="108"';
+    p.push(`<mask id="m${id}"><image href="retratos/${d}_m.png" ${caja}/></mask>`);
+    p.push(`<path d="M0,104 Q2,92 30,89 L70,89 Q98,92 100,104 Z" fill="${L.ropa}"/>`);
+    p.push(`<rect width="100" height="100" fill="${L.piel}" mask="url(#m${id})"/>`);
+    p.push(`<mask id="p${id}"><image href="retratos/${d}_p.png" ${caja}/></mask>`);
+    p.push(`<rect width="100" height="100" fill="${pelo}" mask="url(#p${id})"/>`);
+    // Las líneas toman un tono oscuro del color de pelo de cada persona
+    p.push(`<mask id="l${id}" style="mask-type:alpha" mask-type="alpha"><image href="retratos/${d}.png" ${caja}/></mask>`);
+    p.push(`<rect width="100" height="100" fill="${this.mezcla(L.pelo, '#120d0a', 0.72)}" mask="url(#l${id})"/>`);
+    if (apa >= 80) p.push(`<circle cx="50" cy="50" r="48.5" fill="none" stroke="#fde68a" stroke-width="3" opacity="0.8"/>`);
+    if (r.real || (esJ && r.esp && r.esp.realeza)) p.push(`<path d="M36,17 L39,8 L44,14 L50,6 L56,14 L61,8 L64,17 Z" fill="#facc15" stroke="#a16207" stroke-width="0.8"/>`);
+    return `<svg class="retrato" viewBox="0 0 100 100" width="${tam}" height="${tam}" role="img" aria-label="Retrato de ${esc(r.nombre || '')}"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})">${p.join('')}</g></svg>`;
+  },
   svg(r, tam = 40) {
     const L = this.look(r), esJ = S && S.p === r;
     const st = esJ ? r.st : { apariencia: r.apa ?? 50, felicidad: 50 + ((r.cercania ?? 60) - 50) / 2, salud: 70, estres: 20 };
     const apa = st.apariencia, edad = Math.max(0, r.edad || 0), F = r.genero === 'F';
+    if (edad >= 14 && edad < 60 && typeof Ajustes !== 'undefined' && Ajustes.get('retratos') === 'dibujos') return this.svgDibujo(r, L, tam, apa, edad, F, esJ);
     const rnd = semilla(String(L.sem));
     const nino = edad < 13, bebe = edad < 3, viejo = edad >= 60;
     const T = '#2b2622';

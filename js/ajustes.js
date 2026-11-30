@@ -4,7 +4,7 @@
    ventanas emergentes. Se guardan en este navegador.
    ========================================================= */
 const CLAVE_AJUSTES = 'otravida_ajustes_v1';
-const AJUSTES_DEF = { animaciones: 'completas', vibracion: true, sonido: true, moneda: true, ventanas: 'normales' };
+const AJUSTES_DEF = { animaciones: 'completas', vibracion: true, sonido: true, moneda: true, ventanas: 'normales', retratos: 'dibujos' };
 const Ajustes = {
   _c: null,
   todos() {
@@ -19,11 +19,12 @@ const Ajustes = {
   panel() {
     Panel.abrir('Ajustes', () => {
       const a = this.todos();
-      const alt = (ic, t, s, k, valores, etiquetas) => ({ ic, t: `${t}: ${etiquetas[valores.indexOf(a[k])]}`, s, fn: () => { const i = (valores.indexOf(a[k]) + 1) % valores.length; this.set(k, valores[i]); if (k === 'moneda') render(); } });
+      const alt = (ic, t, s, k, valores, etiquetas) => ({ ic, t: `${t}: ${etiquetas[valores.indexOf(a[k])]}`, s, fn: () => { const i = (valores.indexOf(a[k]) + 1) % valores.length; this.set(k, valores[i]); if (k === 'moneda' || k === 'retratos') render(); } });
       return [
         { sec: 'Experiencia' },
         alt('✨', 'Animaciones', 'Confeti, números flotantes y destellos', 'animaciones', ['completas', 'reducidas'], ['completas', 'reducidas']),
         alt('🪟', 'Ventanas emergentes', 'Mínimas: menos celebraciones y noticias interrumpiendo', 'ventanas', ['normales', 'minimas'], ['normales', 'mínimas']),
+        alt('🖼️', 'Retratos', 'Dibujos a mano (adolescentes y adultos) o ilustraciones generadas', 'retratos', ['dibujos', 'ilustrados'], ['dibujos', 'ilustrados']),
         alt('📳', 'Vibración', 'En el celular, en los grandes momentos', 'vibracion', [true, false], ['activada', 'desactivada']),
         alt('🔊', 'Sonido', 'Efectos cortos de éxito, fracaso y suspenso', 'sonido', [true, false], ['activado', 'desactivado']),
         alt('💱', 'Moneda', 'Mostrar el dinero en la moneda de tu país', 'moneda', [true, false], ['moneda local', 'dólares']),
