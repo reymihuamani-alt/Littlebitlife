@@ -34,10 +34,14 @@ const CHISMES = [
 ];
 
 const Noticias = {
-  emitir(titular, { modal = false, ic = '📺', cuerpo = '' } = {}) {
+  emitir(titular, { modal = false, ic = '📺', cuerpo = '', importante = false } = {}) {
     log(`<span class="tv">📺 NOTICIERO</span> ${titular}`, 'noticia');
+    const u = S && S.p ? S.p.usos : {};
+    if (modal && !importante && (u._urgentes || 0) >= Ajustes.limiteVentanas()) modal = false;
     if (modal) {
+      u._urgentes = (u._urgentes || 0) + 1;
       Efectos.vibrar([20, 30, 20]);
+      if (typeof Sonido !== 'undefined') Sonido.tocar('noticia');
       Modal.mostrar({ ic, titulo: '🔴 ÚLTIMA HORA', texto: `<p><b>${titular}</b></p>${cuerpo}`, clase: 'urgente' });
     }
   },

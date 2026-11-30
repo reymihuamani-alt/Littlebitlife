@@ -57,7 +57,7 @@ const Apocalipsis = {
     const seguros = { 'Cabaña en la montaña': 60, 'Casa de campo con viñedo': 55, 'Castillo europeo': 75, 'Isla privada': 92, 'Villa frente al mar': 40 };
     for (const b of p.bienes.filter(b => seguros[b.n])) refugios.push({ n: `Tu ${b.n.toLowerCase()}`, base: seguros[b.n], ic: b.ic });
     refugios.push({ n: 'El refugio del gobierno en el estadio', base: 50, ic: '🏟️', gobierno: true });
-    Noticias.emitir('EMERGENCIA NACIONAL: el brote está fuera de control. El gobierno pide a la población refugiarse.', { modal: true, ic: '🧟', cuerpo: '<p>Las calles se llenan de gente que ya no es gente. Las comunicaciones fallan. El dinero deja de importar.</p><p><b>A partir de ahora el tiempo avanza mes a mes.</b></p>' });
+    Noticias.emitir('EMERGENCIA NACIONAL: el brote está fuera de control. El gobierno pide a la población refugiarse.', { modal: true, importante: true, ic: '🧟', cuerpo: '<p>Las calles se llenan de gente que ya no es gente. Las comunicaciones fallan. El dinero deja de importar.</p><p><b>A partir de ahora el tiempo avanza mes a mes.</b></p>' });
     Modal.mostrar({ ic: '🏚️', titulo: '¿Dónde te refugias?', texto: '<p>Tienes minutos para decidir. Los lugares aislados son más seguros.</p>', opciones: refugios.map(r => op(`${r.ic} ${r.n} — defensa ${r.base}`, () => this.iniciar(r, prep))) });
   },
   iniciar(ref, prep) {

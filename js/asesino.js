@@ -189,7 +189,7 @@ const Sombra = {
     s.activo = false; p.cont.sombraExpuesta = true;
     const apodo = s.apodo || 'el justiciero misterioso';
     log(`🚔 ${motivo}. Te arrestaron.`, 'malo');
-    Noticias.emitir(`¡CAE ${apodo.toUpperCase()}! Era ${p.nombre} ${p.apellido}, ${Vida.ultimaOcupacion().toLowerCase()} de ${p.edad} años.`, { modal: true, ic: '🚔', cuerpo: `<p>Vecinos y compañeros no lo pueden creer: "Parecía una persona totalmente normal".</p><p>Tu cara está en todas las pantallas del mundo.</p>` });
+    Noticias.emitir(`¡CAE ${apodo.toUpperCase()}! Era ${p.nombre} ${p.apellido}, ${Vida.ultimaOcupacion().toLowerCase()} de ${p.edad} años.`, { modal: true, importante: true, ic: '🚔', cuerpo: `<p>Vecinos y compañeros no lo pueden creer: "Parecía una persona totalmente normal".</p><p>Tu cara está en todas las pantallas del mundo.</p>` });
     mod({ fama: 40 });
     Crimen.sentenciar(`los ${s.victimas} casos atribuidos a ${apodo}`, R.int(30, 45));
     Historias.sembrar('serie_sobre_ti', { apodo: s.apodo || 'Doble vida' }, R.int(2, 5));

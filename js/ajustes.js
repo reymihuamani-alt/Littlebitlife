@@ -1,0 +1,35 @@
+'use strict';
+/* =========================================================
+   AJUSTES: animaciones, vibración, sonido, moneda local,
+   ventanas emergentes. Se guardan en este navegador.
+   ========================================================= */
+const CLAVE_AJUSTES = 'otravida_ajustes_v1';
+const AJUSTES_DEF = { animaciones: 'completas', vibracion: true, sonido: true, moneda: true, ventanas: 'normales' };
+const Ajustes = {
+  _c: null,
+  todos() {
+    if (!this._c) { try { this._c = { ...AJUSTES_DEF, ...(JSON.parse(localStorage.getItem(CLAVE_AJUSTES)) || {}) }; } catch (e) { this._c = { ...AJUSTES_DEF }; } }
+    return this._c;
+  },
+  get(k) { return this.todos()[k]; },
+  set(k, v) { this.todos()[k] = v; try { localStorage.setItem(CLAVE_AJUSTES, JSON.stringify(this._c)); } catch (e) {} },
+  reducido() { return this.get('animaciones') === 'reducidas' || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches); },
+  /* Máximo de celebraciones y "últimas horas" en ventana por año */
+  limiteVentanas() { return this.get('ventanas') === 'minimas' ? 1 : 2; },
+  panel() {
+    Panel.abrir('Ajustes', () => {
+      const a = this.todos();
+      const alt = (ic, t, s, k, valores, etiquetas) => ({ ic, t: `${t}: ${etiquetas[valores.indexOf(a[k])]}`, s, fn: () => { const i = (valores.indexOf(a[k]) + 1) % valores.length; this.set(k, valores[i]); if (k === 'moneda') render(); } });
+      return [
+        { sec: 'Experiencia' },
+        alt('✨', 'Animaciones', 'Confeti, números flotantes y destellos', 'animaciones', ['completas', 'reducidas'], ['completas', 'reducidas']),
+        alt('🪟', 'Ventanas emergentes', 'Mínimas: menos celebraciones y noticias interrumpiendo', 'ventanas', ['normales', 'minimas'], ['normales', 'mínimas']),
+        alt('📳', 'Vibración', 'En el celular, en los grandes momentos', 'vibracion', [true, false], ['activada', 'desactivada']),
+        alt('🔊', 'Sonido', 'Efectos cortos de éxito, fracaso y suspenso', 'sonido', [true, false], ['activado', 'desactivado']),
+        alt('💱', 'Moneda', 'Mostrar el dinero en la moneda de tu país', 'moneda', [true, false], ['moneda local', 'dólares']),
+        { ic: '🛸', t: `Modo absurdo: ${Absurdo.activo() ? 'activado' : 'desactivado'}`, s: 'Ciencia loca, abducciones, multiverso… o vida 100% realista', fn: () => Absurdo.alternar() },
+        { ic: '🌓', t: 'Tema claro / oscuro', fn: () => { const r = document.documentElement; const oscuro = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = oscuro ? 'light' : 'dark'; try { localStorage.setItem('otravida_tema', r.dataset.theme); } catch (e) {} } },
+      ];
+    });
+  },
+};

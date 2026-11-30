@@ -15,7 +15,9 @@ function mod(c) {
   for (const k in c) {
     if (S.p.dios && S.p.diosBloq && S.p.diosBloq[k]) continue;
     const antes = st[k] ?? 0;
-    st[k] = clamp(Math.round(antes + c[k]));
+    let d = c[k];
+    if (d > 0 && k !== 'estres') { const f = antes >= 90 ? 0.35 : antes >= 80 ? 0.6 : 1; d = d * f; d = Math.floor(d) + (Math.random() < d - Math.floor(d) ? 1 : 0); }
+    st[k] = clamp(Math.round(antes + d));
     if (typeof Efectos !== 'undefined') Efectos.registrar(k, st[k] - antes);
   }
 }
@@ -27,6 +29,7 @@ function toast(msg) {
 function usar(clave, max = 1) {
   const u = S.p.usos; u[clave] = (u[clave] || 0) + 1;
   if (u[clave] > max) { u[clave]--; toast('Ya hiciste esto suficiente este año. Cumple años para volver a intentarlo.'); return false; }
+  if (typeof Tiempo !== 'undefined' && !Tiempo.gastar(clave)) { u[clave]--; return false; }
   return true;
 }
 function usosRestantes(clave, max) { return Math.max(0, max - (S.p.usos[clave] || 0)); }
@@ -48,6 +51,14 @@ function colorStat(k, v) {
 }
 const NOMBRE_STAT = { felicidad: '😊 Felicidad', salud: '❤️ Salud', inteligencia: '🧠 Inteligencia', apariencia: '✨ Apariencia', estres: '😣 Estrés', fama: '🌟 Fama', karma: '☯️ Karma' };
 
+/* Chips con lo que cambió durante el año (se calcula al cumplir años) */
+function resumenAnio(e) {
+  const r = e.res; if (!r) return '';
+  const ic = { felicidad: '😊', salud: '❤️', inteligencia: '🧠', apariencia: '✨', fama: '🌟', estres: '😣' };
+  const chips = Object.keys(ic).filter(k => Math.abs(r[k] || 0) >= 2).map(k => { const bueno = k === 'estres' ? r[k] < 0 : r[k] > 0; return `<span class="${bueno ? 'ok' : 'mal'}">${ic[k]} ${r[k] > 0 ? '+' : ''}${r[k]}</span>`; });
+  if (Math.abs(r.pt || 0) >= 1) chips.push(`<span class="${r.pt > 0 ? 'ok' : 'mal'}">💰 ${r.pt > 0 ? '+' : '−'}${fmt$(Math.abs(r.pt))}</span>`);
+  return chips.length ? `<div class="resumen">${chips.join('')}</div>` : '';
+}
 function render() {
   if (!S) return;
   const p = S.p;
@@ -57,10 +68,10 @@ function render() {
   const d = $('#dinero-jugador'); d.textContent = fmt$(p.dinero); d.classList.toggle('neg', p.dinero < 0);
   const ob = OBJETIVOS.find(o => o.id === p.objetivo);
   const re = RETOS.find(r => r.id === p.reto);
-  $('#barra-objetivo').innerHTML = `${ob.ic} Objetivo: <b>${ob.nombre}</b>${p.objCumplido ? ' ✅' : ''} — ${esc(Objetivos.pista())}${re && re.id !== 'ninguno' ? ` · ${re.ic} Reto: <b>${re.nombre}</b>${p.retoCumplido ? ' ✅' : ''}` : ''}`;
+  $('#barra-objetivo').innerHTML = `${Tiempo.texto() ? `<span class="horas">${Tiempo.texto()}</span> ` : ''}${ob.ic} Objetivo: <b>${ob.nombre}</b>${p.objCumplido ? ' ✅' : ''} — ${esc(Objetivos.pista())}${re && re.id !== 'ninguno' ? ` · ${re.ic} Reto: <b>${re.nombre}</b>${p.retoCumplido ? ' ✅' : ''}` : ''}`;
   // registro
   const reg = $('#registro');
-  reg.innerHTML = p.log.slice(-60).map(e => `<div class="anio"><h4>Edad ${e.edad} · ${e.anio}${e.mes ? ` · 🧟 mes ${e.mes}` : ''}</h4>${e.l.map(([t, c]) => `<p class="${c}">${t}</p>`).join('') || `<p class="gris">${e.mes ? 'Un mes sin novedades.' : 'Un año tranquilo.'}</p>`}</div>`).join('');
+  reg.innerHTML = p.log.slice(-60).map(e => `<div class="anio"><h4>Edad ${e.edad} · ${e.anio}${e.mes ? ` · 🧟 mes ${e.mes}` : ''}</h4>${resumenAnio(e)}${e.l.map(([t, c]) => `<p class="${c}">${t}</p>`).join('') || `<p class="gris">${e.mes ? 'Un mes sin novedades.' : 'Un año tranquilo.'}</p>`}</div>`).join('');
   reg.scrollTop = reg.scrollHeight;
   // stats
   const keys = ['felicidad', 'salud', 'inteligencia', 'apariencia', 'estres', 'fama'];

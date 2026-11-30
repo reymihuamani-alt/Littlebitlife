@@ -9,6 +9,7 @@ const Vida = {
     if (Apocalipsis.activo()) return Apocalipsis.turno();
     const p = S.p;
     Panel.cerrar();
+    this.cerrarAnio();
     p.edad++; S.anio++;
     p.log.push({ edad: p.edad, anio: S.anio, l: [] });
     this.economia();
@@ -45,6 +46,14 @@ const Vida = {
     actualizar();
   },
 
+  /* Compara con la foto del año anterior para el resumen y la gráfica de la vida */
+  cerrarAnio() {
+    const p = S.p, st = p.st, pt = patrimonio(), s = p.snap, e = p.log[p.log.length - 1];
+    if (s && e && !e.mes) e.res = { felicidad: st.felicidad - s.felicidad, salud: st.salud - s.salud, inteligencia: st.inteligencia - s.inteligencia, apariencia: st.apariencia - s.apariencia, fama: st.fama - s.fama, estres: st.estres - s.estres, pt: pt - s.pt };
+    p.snap = { felicidad: st.felicidad, salud: st.salud, inteligencia: st.inteligencia, apariencia: st.apariencia, fama: st.fama, estres: st.estres, pt };
+    if (!p.hist) p.hist = [];
+    p.hist.push({ e: p.edad, pt: Math.round(pt), f: st.felicidad, s: st.salud });
+  },
   economia() {
     const e = S.eco;
     if (e.estado === 'normal') {

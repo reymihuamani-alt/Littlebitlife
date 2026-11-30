@@ -25,7 +25,7 @@ const Efectos = {
     this.pend = {};
   },
   chip(el, txt, tipo) {
-    if (!el) return;
+    if (!el || Ajustes.reducido()) return;
     const r = el.getBoundingClientRect();
     if (!r.width) return;
     const c = document.createElement('div');
@@ -34,18 +34,22 @@ const Efectos = {
     document.body.appendChild(c);
     setTimeout(() => c.remove(), 1500);
   },
-  vibrar(patron = 35) { try { if (navigator.vibrate) navigator.vibrate(patron); } catch (e) {} },
+  vibrar(patron = 35) { try { if (Ajustes.get('vibracion') && navigator.vibrate) navigator.vibrate(patron); } catch (e) {} },
   /* Pantalla de espera con puntitos antes de revelar un resultado */
   suspenso(titulo, fn, ms = 1400, ic = '⏳') { Modal.mostrar({ ic, titulo, espera: { ms, fn } }); },
   /* Gran momento: modal dorado + confeti + vibración */
   celebrar(ic, titulo, texto) {
     this.vibrar([30, 40, 70]);
-    Modal.mostrar({ ic, titulo, texto, clase: 'celebra', alAbrir: () => this.confeti() });
+    if (typeof Sonido !== 'undefined') Sonido.tocar('exito');
+    const u = S && S.p ? S.p.usos : {};
+    u._celebra = (u._celebra || 0) + 1;
+    if (u._celebra > Ajustes.limiteVentanas() + 1) { toast(`${ic} <b>${titulo}</b>`); if (!Ajustes.reducido()) this.confeti(true); return; }
+    Modal.mostrar({ ic, titulo, texto, clase: 'celebra', alAbrir: () => { if (!Ajustes.reducido()) this.confeti(); } });
   },
-  confeti() {
+  confeti(poco) {
     const cont = document.createElement('div'); cont.className = 'confeti';
     const piezas = ['🎉', '✨', '🎊', '⭐', '💫', '🟡', '🟣', '🔵'];
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < (poco ? 10 : 28); i++) {
       const s = document.createElement('span');
       s.textContent = R.pick(piezas);
       s.style.left = R.int(0, 100) + 'vw'; s.style.fontSize = R.int(14, 26) + 'px';

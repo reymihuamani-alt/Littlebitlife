@@ -83,7 +83,8 @@ const Carreras = {
       if (p.st.fama < famaRedes) p.st.fama = Math.round(famaRedes);
     }
     // La fama se diluye si no haces nada para mantenerla
-    if (p.st.fama > 5 && !e.realeza && !(e.politica && e.politica.cargo)) mod({ fama: -R.int(1, 3) });
+    if (p.st.fama > 5 && !e.realeza && !(e.politica && e.politica.cargo)) mod({ fama: -R.int(1, 3) - (p.st.fama > 60 ? 2 : 0) - (p.st.fama > 80 ? 2 : 0) });
+    if (p.st.fama > 60) { mod({ estres: Math.round(p.st.fama / 30) }); if (R.chance(0.12)) log(R.pick(['📸 No puedes ir al supermercado sin que te pidan fotos.', '📱 Alguien filtró tu dirección en redes. Tuviste que reforzar la seguridad.', '🗞️ Una revista inventó un romance tuyo. Tu familia no está contenta.']), 'malo'); }
     return ingreso;
   },
 
