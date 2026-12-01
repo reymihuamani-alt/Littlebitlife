@@ -16,9 +16,12 @@ const PIELES_PAIS = { 'Perú': [2, 3, 4, 5], 'México': [1, 2, 3, 4, 5], 'Colomb
 
 /* Dibujos a mano de la población (adolescentes y adultos), con su nivel de apariencia aproximado */
 const DIBUJOS = {
-  M: [['m_a1', 96], ['m_a2', 86], ['m_a3', 74], ['m_a4', 60], ['m_a5', 45], ['m_a6', 30], ['m_b1', 12], ['m_b2', 25], ['m_b3', 40], ['m_b4', 55], ['m_b5', 70], ['m_b6', 84], ['m_b7', 97]],
-  F: [['f_a1', 96], ['f_a2', 86], ['f_a3', 74], ['f_a4', 60], ['f_a5', 45], ['f_b1', 12], ['f_b2', 25], ['f_b3', 40], ['f_b4', 55], ['f_b5', 70], ['f_b6', 84], ['f_b7', 97]],
+  M: [['m_a1', 96, [38.2,38.2,66.3,38.2,52.2,60.1,2.25,1]], ['m_a2', 86, [38.2,55.1,61.8,55.1,50.6,73.6,2.25,1]], ['m_a3', 74, [38.2,56.2,64.6,56.2,50.6,77.6,2.25,1]], ['m_a4', 60, [32.6,56.2,64.6,56.2,50.6,79.2,2.53,0]], ['m_a5', 45, [35.4,56.2,61.8,56.2,49.4,77.6,2.53,0]], ['m_a6', 30, [32.6,57.9,61.8,57.9,46.6,77.6,2.53,0]], ['m_b1', 12, [26.9,49.4,56.2,47.8,44.9,73.1,2.81,0]], ['m_b2', 25, [40.4,50.6,69.1,50.6,55.1,74.8,3.38,0]], ['m_b3', 40, [41.0,50.6,67.4,50.6,56.2,78.7,2.81,0]], ['m_b4', 55, [26.9,50.6,55.1,50.6,42.1,74.8,2.81,0]], ['m_b5', 70, [38.2,47.8,66.3,47.8,52.2,72.5,2.53,1]], ['m_b6', 84, [49.4,47.8,77.6,47.8,63.5,74.8,2.53,1]], ['m_b7', 97, [38.2,59.0,61.8,59.0,49.4,78.1,2.25,1]]],
+  F: [['f_a1', 96, [30.9,33.7,64.6,33.7,46.6,59.0,2.53,0]], ['f_a2', 86, [38.2,51.7,61.8,51.7,49.4,70.2,2.25,0]], ['f_a3', 74, [39.3,44.9,63.5,44.9,50.6,64.1,2.25,0]], ['f_a4', 60, [38.2,55.1,63.5,55.1,50.6,75.3,2.25,0]], ['f_a5', 45, [38.2,55.1,67.4,55.1,53.4,78.7,2.53,0]], ['f_b1', 12, [35.4,57.9,62.9,54.5,46.6,87.1,2.25,0]], ['f_b2', 25, [32.6,50.6,64.6,50.6,47.8,83.2,2.81,0]], ['f_b3', 40, [30.9,47.8,63.5,47.2,47.8,80.4,2.53,0]], ['f_b4', 55, [33.7,43.8,63.5,43.8,47.8,71.9,2.53,0]], ['f_b5', 70, [25.2,43.8,55.1,42.1,39.3,69.7,2.53,0]], ['f_b6', 84, [33.7,44.4,69.1,43.8,52.2,71.4,2.53,0]], ['f_b7', 97, [35.4,39.3,56.2,38.8,46.6,61.2,1.97,0]]],
 };
+
+/* Bocetos de trazo suelto: se usan menos que los dibujos limpios */
+const BOCETOS = ['f_b1', 'f_b2', 'f_b3', 'f_b4', 'f_b5', 'f_b6'];
 
 /* Generador pseudoaleatorio con semilla: el mismo id siempre da el mismo retrato */
 function semilla(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
@@ -53,21 +56,78 @@ const Avatar = {
     const orden = lista.map(d => [d, Math.abs(d[1] - apa)]).sort((a, b) => a[1] - b[1]);
     const cerca = orden.filter(x => x[1] <= 12).map(x => x[0]);
     const ops = cerca.length ? cerca : orden.slice(0, 2).map(x => x[0]);
-    return ops[L.sem % ops.length][0];
+    // Los dibujos más limpios salen más seguido que los bocetos
+    const peso = x => (BOCETOS.includes(x[0]) ? 1 : 4);
+    let t = (L.sem % 997) / 997 * ops.reduce((a, x) => a + peso(x), 0);
+    for (const x of ops) { t -= peso(x); if (t < 0) return x; }
+    return ops[0];
   },
-  svgDibujo(r, L, tam, apa, edad, F, esJ) {
-    const d = this.dibujo(L, F, apa), id = `c${L.sem}`;
-    const pelo = edad >= 52 ? this.mezcla(L.pelo, '#a8a29e', 0.45) : edad >= 45 && !F ? this.mezcla(L.pelo, '#a8a29e', 0.25) : L.pelo;
-    const p = [`<circle cx="50" cy="50" r="50" fill="${L.fondo}"/>`];
+  /* Retrato dibujado a mano: el dibujo pone las líneas y aquí se le da vida con
+     color, volumen, brillo en los ojos, rubor, labios y detalles de cada persona */
+  svgDibujo(r, L, tam, apa, edad, F, esJ, st) {
+    const [d, , pt] = this.dibujo(L, F, apa), id = `c${L.sem}`, rnd = semilla(String(L.sem) + d);
+    const [oix, oiy, odx, ody, bx, by, ir, tapados] = pt;
+    const dist = odx - oix, animo = (st.felicidad ?? 60) - 50, salud = st.salud ?? 70, estres = st.estres ?? 20;
     const caja = 'x="-4" y="-2" width="108" height="108"';
-    p.push(`<mask id="m${id}"><image href="retratos/${d}_m.png" ${caja}/></mask>`);
+    const capa = (suf, color, op = 1) => `<mask id="${suf}${id}"><image href="retratos/${d}_${suf}.png" ${caja}/></mask><rect width="100" height="100" fill="${color}" mask="url(#${suf}${id})"${op < 1 ? ` opacity="${op}"` : ''}/>`;
+    // Colores de esta persona según su estado
+    let piel = L.piel;
+    if (salud < 35) piel = this.mezcla(piel, '#a3b18a', 0.22); else if (apa < 35) piel = this.mezcla(piel, '#9ca3af', 0.12);
+    const pelo = edad >= 52 ? this.mezcla(L.pelo, '#a8a29e', 0.45) : edad >= 45 && !F ? this.mezcla(L.pelo, '#a8a29e', 0.25) : L.pelo;
+    const linea = this.mezcla(L.pelo, '#0b0806', 0.82);
+    const peloRelleno = this.mezcla(pelo, '#ffffff', 0.16);
+    const fondo = animo < -25 ? this.mezcla(L.fondo, '#94a3b8', 0.35) : L.fondo;
+    const p = [];
+    // Fondo con luz suave
+    p.push(`<radialGradient id="f${id}" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#fff" stop-opacity="0.65"/><stop offset="60%" stop-color="#fff" stop-opacity="0"/></radialGradient>`);
+    p.push(`<circle cx="50" cy="50" r="50" fill="${fondo}"/><circle cx="50" cy="50" r="50" fill="url(#f${id})"/>`);
+    // Ropa (con su propio volumen) y piel con sombras
     p.push(`<path d="M0,104 Q2,92 30,89 L70,89 Q98,92 100,104 Z" fill="${L.ropa}"/>`);
-    p.push(`<rect width="100" height="100" fill="${L.piel}" mask="url(#m${id})"/>`);
-    p.push(`<mask id="p${id}"><image href="retratos/${d}_p.png" ${caja}/></mask>`);
-    p.push(`<rect width="100" height="100" fill="${pelo}" mask="url(#p${id})"/>`);
-    // Las líneas toman un tono oscuro del color de pelo de cada persona
-    p.push(`<mask id="l${id}" style="mask-type:alpha" mask-type="alpha"><image href="retratos/${d}.png" ${caja}/></mask>`);
-    p.push(`<rect width="100" height="100" fill="${this.mezcla(L.pelo, '#120d0a', 0.72)}" mask="url(#l${id})"/>`);
+    p.push(capa('r', L.ropa));
+    p.push(capa('m', piel));
+    p.push(capa('s', this.mezcla(piel, '#4a2314', 0.45), 0.55));
+    // Rubor: más con alegría o buena apariencia; ojeras con estrés o mala salud
+    const rub = Math.max(0.08, Math.min(0.45, 0.16 + animo / 160 + (apa - 50) / 300 + (F ? 0.06 : 0)));
+    const ry = (oiy + ody) / 2 + dist * 0.32;
+    p.push(`<radialGradient id="k${id}"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/></radialGradient>`);
+    p.push(`<ellipse cx="${oix - dist * 0.08}" cy="${ry}" rx="${dist * 0.26}" ry="${dist * 0.15}" fill="url(#k${id})" opacity="${rub.toFixed(2)}"/><ellipse cx="${odx + dist * 0.08}" cy="${ry}" rx="${dist * 0.26}" ry="${dist * 0.15}" fill="url(#k${id})" opacity="${rub.toFixed(2)}"/>`);
+    if (!tapados && (estres > 70 || salud < 35)) p.push(`<ellipse cx="${oix}" cy="${oiy + ir * 1.7}" rx="${ir * 1.6}" ry="${ir * 0.6}" fill="#6d28d9" opacity="0.22"/><ellipse cx="${odx}" cy="${ody + ir * 1.7}" rx="${ir * 1.6}" ry="${ir * 0.6}" fill="#6d28d9" opacity="0.22"/>`);
+    // Pecas, lunar y acné
+    if (L.pecas) for (let i = 0; i < 12; i++) { const lado = i % 2 ? odx : oix; p.push(`<circle cx="${(lado + (rnd() - 0.5) * dist * 0.45).toFixed(1)}" cy="${(ry - dist * 0.05 + (rnd() - 0.5) * dist * 0.2).toFixed(1)}" r="0.45" fill="#8b5a3c" opacity="0.65"/>`); }
+    if (L.lunar) p.push(`<circle cx="${(rnd() < 0.5 ? bx + dist * 0.3 : bx - dist * 0.35).toFixed(1)}" cy="${(by - dist * 0.12).toFixed(1)}" r="0.6" fill="#4a2c1d"/>`);
+    if (apa < 35 && edad <= 40) { const n = Math.round((35 - apa) / 5) + 2; for (let i = 0; i < n; i++) p.push(`<circle cx="${(bx + (rnd() - 0.5) * dist * 1.3).toFixed(1)}" cy="${(ry + (rnd() - 0.5) * dist * 0.5).toFixed(1)}" r="${(0.5 + rnd() * 0.5).toFixed(2)}" fill="#dc2626" opacity="0.45"/>`); }
+    // Barba de unos días
+    if (!F && L.barba && edad >= 18) {
+      const op = L.barba === 'sombra' ? 0.16 : L.barba === 'bigote' ? 0 : 0.28;
+      if (op) p.push(`<radialGradient id="z${id}"><stop offset="40%" stop-color="${pelo}"/><stop offset="100%" stop-color="${pelo}" stop-opacity="0"/></radialGradient><ellipse cx="${bx}" cy="${by + dist * 0.3}" rx="${dist * 0.55}" ry="${dist * 0.32}" fill="url(#z${id})" opacity="${op}"/>`);
+      if (L.barba !== 'sombra') p.push(`<path d="M${bx - dist * 0.24},${by - dist * 0.08} Q${bx},${by - dist * 0.2} ${bx + dist * 0.24},${by - dist * 0.08}" stroke="${pelo}" stroke-width="${dist * 0.07}" fill="none" stroke-linecap="round" opacity="0.6"/>`);
+    }
+    // Labios
+    const lab = F && apa >= 40 ? '#e11d48' : this.mezcla(piel, '#9f1239', 0.45);
+    p.push(`<ellipse cx="${bx}" cy="${by + dist * 0.03}" rx="${dist * 0.2}" ry="${dist * 0.065}" fill="${lab}" opacity="${F ? (apa >= 70 ? 0.5 : 0.35) : 0.22}"/>`);
+    // Pelo con brillo
+    p.push(capa('p', peloRelleno));
+    p.push(capa('b', this.mezcla(pelo, '#fff', 0.6), 0.9));
+    // Líneas del dibujo, con el tono del pelo de cada persona
+    p.push(`<mask id="l${id}" style="mask-type:alpha" mask-type="alpha"><image href="retratos/${d}.png" ${caja}/></mask><rect width="100" height="100" fill="${linea}" mask="url(#l${id})"/>`);
+    // Ojos con vida: color del iris y brillo
+    if (!tapados) {
+      for (const [x, y] of [[oix, oiy], [odx, ody]]) {
+        p.push(`<circle cx="${x}" cy="${y}" r="${ir * 0.85}" fill="${L.ojos}" opacity="0.45"/>`);
+        p.push(`<circle cx="${(x + ir * 0.35).toFixed(2)}" cy="${(y - ir * 0.35).toFixed(2)}" r="${(ir * 0.32).toFixed(2)}" fill="#fff"/><circle cx="${(x - ir * 0.3).toFixed(2)}" cy="${(y + ir * 0.3).toFixed(2)}" r="${(ir * 0.14).toFixed(2)}" fill="#fff" opacity="0.8"/>`);
+      }
+      // Parpadeo en los retratos grandes
+      if (tam >= 90 && !(typeof Ajustes !== 'undefined' && Ajustes.reducido())) {
+        const t = (3 + rnd() * 3).toFixed(1);
+        for (const [x, y] of [[oix, oiy], [odx, ody]]) p.push(`<ellipse cx="${x}" cy="${y}" rx="${ir * 1.9}" ry="0" fill="${piel}" stroke="${linea}" stroke-width="0.5"><animate attributeName="ry" values="0;0;${ir * 1.3};0" keyTimes="0;0.94;0.97;1" dur="${t}s" repeatCount="indefinite"/></ellipse>`);
+      }
+    }
+    // Lentes
+    if (L.lentes && !tapados) {
+      const w = dist * 0.36, h = dist * 0.27;
+      p.push(`<g fill="#fff" fill-opacity="0.12" stroke="${this.mezcla(L.ropa, '#111', 0.55)}" stroke-width="1.1"><rect x="${oix - w / 2}" y="${oiy - h / 2}" width="${w}" height="${h}" rx="${h * 0.4}"/><rect x="${odx - w / 2}" y="${ody - h / 2}" width="${w}" height="${h}" rx="${h * 0.4}"/><path d="M${oix + w / 2},${oiy} Q${(oix + odx) / 2},${oiy - h * 0.25} ${odx - w / 2},${ody}" fill="none"/></g>`);
+    }
+    // Aura para la gente muy atractiva
     if (apa >= 80) p.push(`<circle cx="50" cy="50" r="48.5" fill="none" stroke="#fde68a" stroke-width="3" opacity="0.8"/>`);
     if (r.real || (esJ && r.esp && r.esp.realeza)) p.push(`<path d="M36,17 L39,8 L44,14 L50,6 L56,14 L61,8 L64,17 Z" fill="#facc15" stroke="#a16207" stroke-width="0.8"/>`);
     return `<svg class="retrato" viewBox="0 0 100 100" width="${tam}" height="${tam}" role="img" aria-label="Retrato de ${esc(r.nombre || '')}"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${id})">${p.join('')}</g></svg>`;
@@ -76,7 +136,7 @@ const Avatar = {
     const L = this.look(r), esJ = S && S.p === r;
     const st = esJ ? r.st : { apariencia: r.apa ?? 50, felicidad: 50 + ((r.cercania ?? 60) - 50) / 2, salud: 70, estres: 20 };
     const apa = st.apariencia, edad = Math.max(0, r.edad || 0), F = r.genero === 'F';
-    if (edad >= 14 && edad < 60 && typeof Ajustes !== 'undefined' && Ajustes.get('retratos') === 'dibujos') return this.svgDibujo(r, L, tam, apa, edad, F, esJ);
+    if (edad >= 14 && edad < 60 && typeof Ajustes !== 'undefined' && Ajustes.get('retratos') === 'dibujos') return this.svgDibujo(r, L, tam, apa, edad, F, esJ, st);
     const rnd = semilla(String(L.sem));
     const nino = edad < 13, bebe = edad < 3, viejo = edad >= 60;
     const T = '#2b2622';
