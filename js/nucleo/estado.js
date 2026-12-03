@@ -47,7 +47,7 @@ const Estado = {
       negocios: [], deudas: [], carcel: null, antecedentes: 0, enf: [], adic: { alcohol: 0, tabaco: 0, apuestas: 0 },
       esp: { modelo: null, actor: null, director: null, luchador: null, politica: null, org: null, realeza: null, astronauta: null, redes: null },
       objetivo: cfg.objetivo || 'libre', reto: cfg.reto || 'ninguno', objCumplido: false, retoCumplido: false,
-      cont: { crimenes: 0, aniosCarcel: 0, fugas: 0, matrimonios: 0, parejas: 0, hijos: 0, donado: 0, viajes: 0, profesiones: [], cirugias: 0, peliculas: 0, sumaFel: 0, maxPatrimonio: 0, cargos: [] },
+      cont: { crimenes: 0, aniosCarcel: 0, fugas: 0, matrimonios: 0, parejas: 0, hijos: 0, donado: 0, viajes: 0, profesiones: [], cirugias: 0, peliculas: 0, sumaFel: 0, anios: 0, maxPatrimonio: 0, cargos: [] },
       usos: {}, log: [], generacion: cfg.generacion || 1, dios: false, licencia: false, vistos: {}, hilos: [],
       rasgos: Rasgos.generar({ talento: Legado.tiene('talento'), vision: Legado.tiene('vision'), elegido: cfg.rasgo, heredados: cfg.heredados || [] }),
     };

@@ -95,6 +95,7 @@ const Menu = {
         { ic: '🏛️', t: 'Legado', s: `${Legado.cargar().puntos} puntos · mejoras para tus próximas vidas`, fn: () => Legado.panel() },
         { ic: '📊', t: 'Estadísticas de la vida', fn: () => this.estadisticas() },
         { ic: '🎬', t: 'Galería de finales', s: `${Finales.lista().length}/${FINALES.length} finales descubiertos`, fn: () => Finales.abrir() },
+        { ic: '🪪', t: 'Mi perfil', s: 'Tus estadísticas, personalidad, dinero, salud y récords', fn: () => Perfil.abrir() },
         { ic: '🌳', t: 'Árbol familiar', s: `${(S.p.generacion || 1)}.ª generación · metas de la dinastía`, fn: () => Dinastia.abrir() },
         { ic: '📔', t: 'Álbum de fotos', s: `${(S.p.album || []).length} fotos de tu vida`, fn: () => Album.abrir() },
         { ic: '🏆', t: 'Logros', s: `${Estado.logros().length}/${LOGROS.length}`, fn: () => Objetivos.panelLogros() },
@@ -168,6 +169,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (n === 'actividades') Actividades.panel();
   });
   $('#btn-menu').onclick = () => Menu.abrir();
+  // Tocar tu retrato, tu nombre o tus estadísticas abre tu perfil
+  const perfil = () => { if (S && S.p && !Modal.activo) { Panel.cerrar(); Perfil.abrir(); } };
+  for (const id of ['#avatar', '#identidad', '#stats']) { const el = $(id); el.onclick = perfil; el.setAttribute('role', 'button'); el.title = 'Ver mi perfil'; }
+  $('#avatar').setAttribute('aria-label', 'Ver mi perfil'); $('#avatar').tabIndex = 0;
+  $('#avatar').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') perfil(); };
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   $('#btn-guia').onclick = () => { if (S && S.p && S.p.vivo && !Modal.activo) { Panel.cerrar(); Guia.panel(); } };
   Inicio.mostrar();

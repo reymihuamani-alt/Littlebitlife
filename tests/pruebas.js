@@ -105,6 +105,9 @@ function servidor() {
     for (let g = 0; g < 4; g++) { S.p.id = 'gen' + g; S.p.generacion = g + 1; S.p.causa = 'prueba'; Dinastia.registrar(); }
     Dinastia.abrir(); out.arbol = !!document.querySelector('#modal .arbol'); vaciar();
     out.metas = (S.dinastia.metas || []).length;
+    // Mi perfil: se abre al tocar el retrato
+    Estado.nuevaVida({ genero: 'M', pais: 'Perú' }); Inicio.entrarJuego(); for (let i = 0; i < 30 && S.p.vivo; i++) { Vida.cumplirAnios(); vaciar(); }
+    document.querySelector('#avatar').click(); out.perfil = /Mi perfil/.test(document.querySelector('#panel').textContent) && S.p.cont.anios > 0; Panel.cerrar();
     // Fase 4: reto semanal, épocas de nacimiento y galería de finales
     const c1 = JSON.stringify(Semanal.config()), c2 = JSON.stringify(Semanal.config());
     out.semanalIgual = c1 === c2;
@@ -156,6 +159,7 @@ function servidor() {
   ok(r.semanalIgual && r.semanal, 'reto semanal: misma vida para todos y puntaje guardado');
   ok(r.galeria, `galería de finales (${r.finales} descubiertos en las pruebas)`);
   ok(r.era && r.epocas.length > 0, `nacer en 1950 trae las épocas históricas (${r.epocas})`);
+  ok(r.perfil, 'tocar el retrato abre "Mi perfil"');
   ok(alb.escena, 'la escena del hogar se dibuja');
   ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
   errores.push(...r.atrapados);

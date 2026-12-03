@@ -269,3 +269,18 @@ body[data-etapa] #cabecera,body[data-etapa] #nav{transition:background-color .6s
 .final small{color:var(--txt2);font-size:11px}
 .final.r2{box-shadow:inset 0 0 0 2px #22c55e}.final.r3{box-shadow:inset 0 0 0 2px #3b82f6}.final.r4{box-shadow:inset 0 0 0 2px #eab308;background:linear-gradient(160deg,var(--sup2),rgba(234,179,8,.18))}
 .final.bloqueado{opacity:.6}
+
+/* ---------- Mi perfil ---------- */
+#avatar,#identidad,#stats{cursor:pointer}
+#avatar{position:relative;transition:transform .15s}
+#avatar:active{transform:scale(.92)}
+#avatar::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
+.perfil-cab{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+.perfil-cab .retrato-grande{margin:0}
+.perfil-datos{flex:1;min-width:150px}
+.perfil-datos h3{margin:0 0 4px}
+.perfil-datos p{margin:2px 0;font-size:13.5px;color:var(--txt2)}
+.perfil-datos b{color:var(--txt)}
+.perfil-frase{margin:10px 0 0;font-style:italic;text-align:center;color:var(--txt)}
+.delta{font-size:11px;font-weight:700;margin-left:4px}
+.delta.sube{color:var(--ok)}.delta.baja{color:var(--mal)}

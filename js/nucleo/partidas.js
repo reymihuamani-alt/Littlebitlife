@@ -9,7 +9,7 @@ const VERSION_PARTIDA = 5;
    Si cambias la forma de guardar algo, añade aquí un paso nuevo y sube VERSION_PARTIDA. */
 const MIGRACIONES = {
   3: s => { s.p.album = s.p.album || []; s.p.memoria = s.p.memoria || {}; },
-  4: s => { s.era = s.era || '2026'; s.mundo = s.mundo || null; s.dinastia = s.dinastia || { millonarios: [] }; },
+  4: s => { if (!(s.p.cont.anios > 0)) s.p.cont.anios = s.p.cont.sumaFel ? Math.max(1, s.p.edad) : 0; s.era = s.era || '2026'; s.mundo = s.mundo || null; s.dinastia = s.dinastia || { millonarios: [] }; },
 };
 const Partidas = {
   clave(n) { return 'otravida_slot_' + n; },
@@ -48,7 +48,7 @@ const Partidas = {
   /* Completa campos que no existían en versiones anteriores */
   migrar(s) {
     const p = s.p;
-    p.cont = { crimenes: 0, aniosCarcel: 0, fugas: 0, matrimonios: 0, parejas: 0, hijos: 0, donado: 0, viajes: 0, profesiones: [], cirugias: 0, peliculas: 0, sumaFel: 0, maxPatrimonio: 0, cargos: [], ...(p.cont || {}) };
+    p.cont = { crimenes: 0, aniosCarcel: 0, fugas: 0, matrimonios: 0, parejas: 0, hijos: 0, donado: 0, viajes: 0, profesiones: [], cirugias: 0, peliculas: 0, sumaFel: 0, anios: 0, maxPatrimonio: 0, cargos: [], ...(p.cont || {}) };
     p.hab = p.hab || {}; p.hilos = p.hilos || []; p.rasgos = p.rasgos || []; p.coleccion = p.coleccion || []; p.objetos = p.objetos || {};
     p.usos = p.usos || {}; p.vistos = p.vistos || {}; p.hist = p.hist || [];
     p.esp = { modelo: null, actor: null, director: null, luchador: null, politica: null, org: null, realeza: null, astronauta: null, redes: null, futbol: null, musica: null, ...(p.esp || {}) };
