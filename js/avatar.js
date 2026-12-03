@@ -21,6 +21,8 @@ const DIBUJOS = {
 };
 
 /* Bocetos de trazo suelto: se usan menos que los dibujos limpios */
+/* Dibujos con el pelo entintado en negro: sus mechones se suavizan para que los reflejos no parezcan manchas */
+const TINTA = ['m_a1', 'm_b7'];
 const BOCETOS = ['f_b1', 'f_b2', 'f_b3', 'f_b4', 'f_b5', 'f_b6'];
 
 /* Generador pseudoaleatorio con semilla: el mismo id siempre da el mismo retrato */
@@ -110,6 +112,8 @@ const Avatar = {
     p.push(capa('b', this.mezcla(pelo, '#fff', 0.6), 0.9));
     // Líneas del dibujo, con el tono del pelo de cada persona
     p.push(`<mask id="l${id}" style="mask-type:alpha" mask-type="alpha"><image href="retratos/${d}.png" ${caja}/></mask><rect width="100" height="100" fill="${linea}" mask="url(#l${id})"/>`);
+    // Los mechones se repintan con un tono oscuro de su propio color de pelo (rubios con mechones castaños, no negros)
+    p.push(`<mask id="q${id}"><image href="retratos/${d}_p.png" ${caja}/></mask><g mask="url(#q${id})"><rect width="100" height="100" fill="${this.mezcla(pelo, '#1a120c', TINTA.includes(d) ? 0.28 : 0.5)}" mask="url(#l${id})"/></g>`);
     // Ojos con vida: color del iris y brillo
     if (!tapados) {
       for (const [x, y] of [[oix, oiy], [odx, ody]]) {
@@ -232,7 +236,8 @@ const Avatar = {
     return `<path d="M${izq},48 Q${izq},${mand + 2} 50,${barb + 2} Q${der},${mand + 2} ${der},48 Q${der - 3},62 57,63 Q50,59 43,63 Q${izq + 3},62 ${izq},48 Z" fill="${c}"/>`;
   },
   mezcla(a, b, t) {
-    const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+    const largo = x => x.length === 4 ? '#' + x[1] + x[1] + x[2] + x[2] + x[3] + x[3] : x;  // acepta #fff
+    const h = x => [1, 3, 5].map(i => parseInt(largo(x).slice(i, i + 2), 16));
     const [r1, g1, b1] = h(a), [r2, g2, b2] = h(b);
     const m = (x, y) => Math.round(x + (y - x) * t).toString(16).padStart(2, '0');
     return `#${m(r1, r2)}${m(g1, g2)}${m(b1, b2)}`;
