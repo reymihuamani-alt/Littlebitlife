@@ -284,3 +284,27 @@ body[data-etapa] #cabecera,body[data-etapa] #nav{transition:background-color .6s
 .perfil-frase{margin:10px 0 0;font-style:italic;text-align:center;color:var(--txt)}
 .delta{font-size:11px;font-weight:700;margin-left:4px}
 .delta.sube{color:var(--ok)}.delta.baja{color:var(--mal)}
+
+/* ---------- Terror ---------- */
+#modal-fondo.oscuro{background:radial-gradient(ellipse at center,rgba(0,0,0,.72) 30%,rgba(0,0,0,.97) 100%);transition:background .8s}
+#modal.terror{background:#0b0b0f;color:#e5e7eb;border:1px solid #3f0d12;box-shadow:0 0 60px rgba(127,29,29,.45)}
+#modal.terror h3{color:#fca5a5;letter-spacing:.5px}
+#modal.terror .m-ic{filter:drop-shadow(0 0 10px rgba(220,38,38,.6))}
+.terror-tx{min-height:90px;cursor:pointer}
+.terror-tx p{margin:8px 0;font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.5}
+.terror-tx p:last-child{color:#fecaca}
+#modal.terror .terror-saltar{color:#6b7280;text-align:center;font-size:12px;cursor:pointer}
+#modal.terror .m-ops{opacity:0;pointer-events:none;transition:opacity .5s}
+#modal.terror.listo .m-ops{opacity:1;pointer-events:auto}
+#modal.terror.listo .terror-saltar{display:none}
+#modal.terror .btn{background:#1f1f27;color:#f3f4f6;border-color:#3f3f46}
+#modal.terror .btn:hover{background:#2a1215}
+#susto{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 40%,#3b0d0d 0%,#140303 45%,#000 80%);display:grid;place-items:center;overflow:hidden;animation:susto-in .12s ease-out}
+#susto .susto-fig{width:min(92vw,520px);height:auto;animation:susto-zoom .35s cubic-bezier(.2,1.6,.4,1) both}
+#susto.quieto,#susto.quieto .susto-fig{animation:none}
+#susto.fuera{opacity:0;transition:opacity .35s}
+@keyframes susto-in{from{opacity:0}to{opacity:1}}
+@keyframes susto-zoom{from{transform:scale(.25)}to{transform:scale(1.25)}}
+body.temblor #app,body.temblor #modal-fondo{animation:temblor .08s linear 8}
+@keyframes temblor{0%{transform:translate(0,0)}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-3px,-2px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion: reduce){body.temblor #app,body.temblor #modal-fondo{animation:none}}

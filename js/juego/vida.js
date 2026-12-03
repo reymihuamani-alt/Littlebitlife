@@ -47,6 +47,7 @@ const Vida = {
     if (p.vivo) Errores.seguro('Asesino.anual', () => Asesino.anual());
     if (p.vivo) Errores.seguro('Historias.anual', () => Historias.anual());
     if (p.vivo) Errores.seguro('Memoria.anual', () => Memoria.anual());
+    if (p.vivo) Errores.seguro('Paranormal.anual', () => Paranormal.anual());
     if (p.vivo) Errores.seguro('Arcos.anual', () => Arcos.anual());
     if (p.vivo) Errores.seguro('Rival.anual', () => Rival.anual());
     if (p.vivo) Errores.seguro('Eventos.anual', () => Eventos.anual());

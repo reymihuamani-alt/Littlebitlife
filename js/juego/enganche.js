@@ -108,6 +108,12 @@ const FINALES = [
   { id: 'tesoro', ic: '🗝️', n: 'El tesoro del bisabuelo', r: 3, pista: 'Sigue una vieja carta hasta el final.', ok: p => p.arcos && p.arcos.carta && !(p.hilos || []).some(h => h.id.startsWith('arco_carta')) && p.log.some(e => e.l.some(([t]) => /Encontraste lo que tu bisabuelo/.test(t))) },
   { id: 'nomada', ic: '🧳', n: 'Ciudadan@ del mundo', r: 2, pista: 'Vive en muchos lugares distintos.', ok: p => (p.ciudades || []).length >= 4 || p.cont.viajes >= 15 },
   { id: 'dinastia4', ic: '🌳', n: 'Patriarca de una dinastía', r: 4, pista: 'Muere siendo la cuarta generación o más.', ok: p => (p.generacion || 1) >= 4 },
+  { id: 'contacto', ic: '💠', n: 'Contacto', r: 4, pista: 'Encuentra algo que no es de este mundo.', ok: p => !!p.contacto },
+  { id: 'sefue', ic: '🌌', n: 'Se fue con ellos', r: 4, pista: 'Acepta una invitación desde las estrellas.', ok: p => !!(p.para && p.para.seFue) },
+  { id: 'abducido', ic: '👽', n: 'Seis horas perdidas', r: 3, pista: 'Una luz blanca en tu habitación…', ok: p => !!(p.para && p.para.abducido) },
+  { id: 'testigo', ic: '🛸', n: 'Testigo', r: 2, pista: 'Graba algo imposible en el cielo.', ok: p => !!(p.para && p.para.testigo) },
+  { id: 'embrujado', ic: '🏚️', n: 'Sobreviviste a la casa', r: 2, pista: 'Llega al fondo del misterio de una casa embrujada.', ok: p => !!(p.para && p.para.casaFin === 'resuelto') },
+  { id: 'fantasma', ic: '👻', n: 'Compañía del más allá', r: 3, pista: 'Comparte tu casa con alguien que ya no está vivo.', ok: p => !!(p.para && p.para.fantasma) },
   { id: 'pasado', ic: '📻', n: 'Hij@ de otra época', r: 2, pista: 'Nace a mitad del siglo pasado y llega a viej@.', ok: p => S.era == 1950 && p.edad >= 70 },
   { id: 'futuro', ic: '🤖', n: 'Visitante del futuro', r: 2, pista: 'Nace en el futuro y vive más de 90 años.', ok: p => S.era == 2050 && p.edad >= 90 },
 ];

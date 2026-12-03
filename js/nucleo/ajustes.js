@@ -4,7 +4,7 @@
    ventanas emergentes. Se guardan en este navegador.
    ========================================================= */
 const CLAVE_AJUSTES = 'otravida_ajustes_v1';
-const AJUSTES_DEF = { animaciones: 'completas', vibracion: true, sonido: true, moneda: true, ventanas: 'normales', retratos: 'dibujos', escena: true };
+const AJUSTES_DEF = { animaciones: 'completas', vibracion: true, sonido: true, moneda: true, ventanas: 'normales', retratos: 'dibujos', escena: true, terror: 'inquietante' };
 const Ajustes = {
   _c: null,
   todos() {
@@ -26,6 +26,7 @@ const Ajustes = {
         alt('🪟', 'Ventanas emergentes', 'Mínimas: menos celebraciones y noticias interrumpiendo', 'ventanas', ['normales', 'minimas'], ['normales', 'mínimas']),
         alt('🖼️', 'Retratos', 'Dibujos a mano (adolescentes y adultos) o ilustraciones generadas', 'retratos', ['dibujos', 'ilustrados'], ['dibujos', 'ilustrados']),
         alt('🏠', 'Escena del hogar', 'El dibujo de tu casa y tu familia en la pantalla principal', 'escena', [true, false], ['visible', 'oculta']),
+        { ic: '👻', t: `Nivel de terror: ${{ apagado: 'apagado', inquietante: 'inquietante', terror: 'terror (con sustos)' }[a.terror || 'inquietante']}`, s: 'Casas embrujadas, OVNIs, noches de miedo. "Terror" incluye sustos con grito y figura', fn: () => { const v = ['apagado', 'inquietante', 'terror'], n = v[(v.indexOf(a.terror || 'inquietante') + 1) % 3]; this.set('terror', n); if (n === 'terror') toast('⚠️ Sustos con sonido fuerte y vibración. Baja el volumen si estás en público.'); } },
         alt('📳', 'Vibración', 'En el celular, en los grandes momentos', 'vibracion', [true, false], ['activada', 'desactivada']),
         alt('🔊', 'Sonido', 'Efectos cortos de éxito, fracaso y suspenso', 'sonido', [true, false], ['activado', 'desactivado']),
         alt('💱', 'Moneda', 'Mostrar el dinero en la moneda de tu país', 'moneda', [true, false], ['moneda local', 'dólares']),

@@ -108,6 +108,24 @@ function servidor() {
     // Mi perfil: se abre al tocar el retrato
     Estado.nuevaVida({ genero: 'M', pais: 'Perú' }); Inicio.entrarJuego(); for (let i = 0; i < 30 && S.p.vivo; i++) { Vida.cumplirAnios(); vaciar(); }
     document.querySelector('#avatar').click(); out.perfil = /Mi perfil/.test(document.querySelector('#panel').textContent) && S.p.cont.anios > 0; Panel.cerrar();
+    // Terror y paranormal: todos los eventos, con y sin modo absurdo
+    Ajustes.set('terror', 'terror'); out.terror = 0;
+    for (const absurdo of [false, true]) {
+      if (Absurdo.activo() !== absurdo) Absurdo.alternar();
+      for (const edad of [8, 16, 40]) {
+        Estado.nuevaVida({ genero: 'F', pais: 'Perú' }); Inicio.entrarJuego(); S.p.edad = edad; S.p.dinero = 1e5; S.p.para = {};
+        Paranormal.miedoNino(); vaciar(); Paranormal.paralisis(); vaciar();
+        for (let i = 0; i < 6; i++) { Paranormal.noche(); vaciar(); }
+        for (const cad of [['terror_casa1', 'terror_casa2', 'terror_casa3', 'terror_casa4'], ['terror_ovni1', 'terror_ovni2', 'terror_ovni3'], ['terror_negro'], ['terror_artefacto2']]) {
+          S.p.hilos = []; HISTORIAS[cad[0]]({ casa: 'tu casa' }, S.p); vaciar();
+          for (let i = 0; i < 6 && S.p.vivo; i++) { (S.p.hilos || []).forEach(h => { h.en = S.anio; }); Historias.anual(); vaciar(); }
+        }
+        if (S.p.vivo) { Paranormal.artefacto(); vaciar(); }
+        out.terror++;
+      }
+    }
+    document.querySelectorAll('#susto').forEach(e => e.remove()); Terror.callar();
+    if (!Absurdo.activo()) Absurdo.alternar();
     // Fase 4: reto semanal, épocas de nacimiento y galería de finales
     const c1 = JSON.stringify(Semanal.config()), c2 = JSON.stringify(Semanal.config());
     out.semanalIgual = c1 === c2;
@@ -159,6 +177,7 @@ function servidor() {
   ok(r.semanalIgual && r.semanal, 'reto semanal: misma vida para todos y puntaje guardado');
   ok(r.galeria, `galería de finales (${r.finales} descubiertos en las pruebas)`);
   ok(r.era && r.epocas.length > 0, `nacer en 1950 trae las épocas históricas (${r.epocas})`);
+  ok(r.terror === 6, 'momentos de terror: casa embrujada, OVNIs, hallazgo, noches de miedo y parálisis (con y sin modo absurdo)');
   ok(r.perfil, 'tocar el retrato abre "Mi perfil"');
   ok(alb.escena, 'la escena del hogar se dibuja');
   ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
