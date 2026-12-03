@@ -4,6 +4,12 @@
    código de texto y migración de partidas antiguas.
    ========================================================= */
 const RANURAS = 3;
+const VERSION_PARTIDA = 4;
+/* Cambios de formato entre versiones de la partida: cada función lleva de la versión N a la N+1.
+   Si cambias la forma de guardar algo, añade aquí un paso nuevo y sube VERSION_PARTIDA. */
+const MIGRACIONES = {
+  3: s => { s.p.album = s.p.album || []; s.p.memoria = s.p.memoria || {}; },
+};
 const Partidas = {
   clave(n) { return 'otravida_slot_' + n; },
   /* Partidas guardadas con versiones anteriores pasan a la ranura 1 */
@@ -14,13 +20,30 @@ const Partidas = {
       if (vieja) localStorage.removeItem('otravida_partida_v1');
     } catch (e) {}
   },
+  /* Lee una ranura; si está dañada, recupera la copia anterior */
   leer(n) {
-    try { const t = localStorage.getItem(this.clave(n)); if (!t) return null; const s = JSON.parse(t); return s && s.p ? this.migrar(s) : null; } catch (e) { return null; }
+    const abrir = clave => { const t = localStorage.getItem(clave); if (!t) return null; const s = JSON.parse(t); return s && s.p ? this.migrar(s) : null; };
+    try { const s = abrir(this.clave(n)); if (s) return s; } catch (e) { Errores.registrar(e, 'leer ranura ' + n); }
+    try { const s = abrir(this.clave(n) + '_prev'); if (s) { s.recuperada = true; return s; } } catch (e) {}
+    return null;
   },
   lista() { this.migrarAntigua(); return Array.from({ length: RANURAS }, (_, i) => ({ n: i + 1, s: this.leer(i + 1) })); },
   libre() { const l = this.lista(); return (l.find(x => !x.s) || l.find(x => !x.s.p.vivo) || l[0]).n; },
-  guardar() { if (!S || !S.p) return; if (!S.slot) S.slot = this.libre(); try { localStorage.setItem(this.clave(S.slot), JSON.stringify(S)); } catch (e) {} },
-  borrar(n) { try { localStorage.removeItem(this.clave(n ?? (S && S.slot))); } catch (e) {} },
+  /* Guarda y conserva la versión anterior como copia de seguridad */
+  guardar() {
+    if (!S || !S.p) return;
+    if (!S.slot) S.slot = this.libre();
+    const k = this.clave(S.slot);
+    try {
+      const nuevo = JSON.stringify(S), viejo = localStorage.getItem(k);
+      if (viejo && viejo !== nuevo) localStorage.setItem(k + '_prev', viejo);
+      localStorage.setItem(k, nuevo);
+    } catch (e) {
+      Errores.registrar(e, 'guardar');
+      if (!this._avisado) { this._avisado = true; toast('⚠️ No se pudo guardar: el almacenamiento está lleno. Exporta tu partida desde el menú.'); }
+    }
+  },
+  borrar(n) { try { const k = this.clave(n ?? (S && S.slot)); localStorage.removeItem(k); localStorage.removeItem(k + '_prev'); } catch (e) {} },
   /* Completa campos que no existían en versiones anteriores */
   migrar(s) {
     const p = s.p;
@@ -29,7 +52,8 @@ const Partidas = {
     p.usos = p.usos || {}; p.vistos = p.vistos || {}; p.hist = p.hist || [];
     p.esp = { modelo: null, actor: null, director: null, luchador: null, politica: null, org: null, realeza: null, astronauta: null, redes: null, futbol: null, musica: null, ...(p.esp || {}) };
     s.dif = s.dif || 'realista';
-    s.v = 3;
+    s.v = Math.max(3, s.v || 3);
+    while (s.v < VERSION_PARTIDA) { (MIGRACIONES[s.v] || (() => {}))(s); s.v++; }
     return s;
   },
   /* Exportar: un código que puedes copiar y guardar donde quieras */

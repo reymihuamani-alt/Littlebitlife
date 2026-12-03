@@ -77,6 +77,14 @@ function servidor() {
     // Exportar / importar
     const nombre = S.p.nombre, cod = Partidas.codigo();
     out.importar = Partidas.decodificar(cod).p.nombre === nombre;
+    // Copia de seguridad: si la ranura se daña, se recupera la versión anterior
+    Partidas.guardar(); S.p.edad++; Partidas.guardar();
+    const k = Partidas.clave(S.slot); localStorage.setItem(k, '{roto');
+    const rec = Partidas.leer(S.slot);
+    out.respaldo = !!(rec && rec.recuperada && rec.p.nombre === nombre && rec.v === VERSION_PARTIDA);
+    // Migración desde el formato antiguo
+    const vieja = JSON.parse(JSON.stringify(S)); vieja.v = 3; delete vieja.p.album;
+    out.migra = Partidas.migrar(vieja).v === VERSION_PARTIDA && Array.isArray(vieja.p.album);
     // Equilibrio: vidas cuidadas (médico y ejercicio) en dificultad realista
     const largas = [];
     for (let v = 0; v < 25; v++) {
@@ -85,12 +93,17 @@ function servidor() {
       largas.push(S.p.edad);
     }
     out.media = largas.reduce((a, b) => a + b, 0) / largas.length;
+    // Fallos atrapados por el juego (no detienen la partida, pero son errores)
+    out.atrapados = Errores.lista().filter(e => !e.donde.startsWith('leer ranura')).map(e => `${e.donde}: ${e.msg} ${e.linea}`);
     return out;
   });
   ok(true, `6 vidas completas jugadas (edades al morir: ${r.edades.join(', ')})`);
   ok(r.buscador === (await pg.evaluate(() => INDICE_ACCIONES.length)), `las ${r.buscador} acciones del buscador funcionan`);
   ok(r.importar, 'exportar e importar una partida conserva los datos');
+  ok(r.respaldo, 'una partida dañada se recupera desde la copia anterior');
+  ok(r.migra, 'las partidas antiguas se migran al formato actual');
   ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
+  errores.push(...r.atrapados);
   ok(!errores.length, `sin errores de JavaScript${errores.length ? ':\n   ' + [...new Set(errores)].slice(0, 10).join('\n   ') : ''}`);
 
   await navegador.close(); srv.close();

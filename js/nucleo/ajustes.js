@@ -30,6 +30,21 @@ const Ajustes = {
         alt('💱', 'Moneda', 'Mostrar el dinero en la moneda de tu país', 'moneda', [true, false], ['moneda local', 'dólares']),
         { ic: '🛸', t: `Modo absurdo: ${Absurdo.activo() ? 'activado' : 'desactivado'}`, s: 'Ciencia loca, abducciones, multiverso… o vida 100% realista', fn: () => Absurdo.alternar() },
         { ic: '🌓', t: 'Tema claro / oscuro', fn: () => { const r = document.documentElement; const oscuro = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = oscuro ? 'light' : 'dark'; try { localStorage.setItem('otravida_tema', r.dataset.theme); } catch (e) {} } },
+        { sec: 'Ayuda' },
+        { ic: '🐞', t: `Registro de errores (${Errores.lista().length})`, s: 'Si algo falla, copia esto y envíalo para poder arreglarlo', fn: () => this.errores() },
+      ];
+    });
+  },
+  errores() {
+    Panel.abrir('Registro de errores', () => {
+      const l = Errores.lista().slice().reverse();
+      if (!l.length) return [{ info: '✅ No se ha registrado ningún error. ¡Todo en orden!' }];
+      const texto = l.map(e => `[${e.f}] ${e.donde}: ${e.msg} ${e.linea}${e.edad != null ? ' (edad ' + e.edad + ')' : ''}`).join('\n');
+      return [
+        { ic: '📋', t: 'Copiar todo', s: 'Para pegarlo en un mensaje', fn: () => { try { navigator.clipboard.writeText(texto).then(() => toast('📋 Copiado'), () => toast('No se pudo copiar')); } catch (e) { toast('No se pudo copiar'); } } },
+        { ic: '🧹', t: 'Borrar registro', fn: () => { Errores.borrar(); Panel.cerrar(); } },
+        { sec: 'Últimos errores' },
+        ...l.map(e => ({ info: `<b>${e.f}</b> · ${e.donde}<br>${e.msg}<br><small>${e.linea}</small>` })),
       ];
     });
   },

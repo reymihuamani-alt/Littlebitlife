@@ -72,50 +72,44 @@ npm install
 npm test
 ```
 
-Las pruebas levantan un servidor local, abren el juego en Chromium y verifican la instalación como app, vidas completas con decisiones al azar, todos los paneles, el buscador de acciones, exportar/importar y el equilibrio de la esperanza de vida.
+Las pruebas levantan un servidor local, abren el juego en Chromium y verifican la instalación como app, vidas completas con decisiones al azar, todos los paneles, el buscador de acciones, exportar/importar, la recuperación de partidas dañadas, las migraciones y el equilibrio de la esperanza de vida. Antes comprueban que `index.html` y `sw.js` estén al día.
 
 ## Estructura
 
 ```
-index.html          Página principal
-css/estilos.css     Estilos (modo claro y oscuro, diseño móvil)
-js/datos.js         Países, carreras, trabajos, objetivos, bienes, enfermedades…
-js/ui.js            Render, paneles, modales
-js/estado.js        Creación de vidas y guardado
-js/vida.js          El paso de los años, muerte y generaciones
-js/efectos.js       Números flotantes, suspenso, confeti
-js/legado.js        Puntos, colección de cintas y mejoras entre vidas
-js/rasgos.js        Talentos y defectos ocultos
-js/historias.js     Decisiones que regresan años después
-js/noticias.js      Noticiero
-js/asesino.js       El caso del asesino de la ciudad y la doble vida
-js/modelaje.js      Carrera de modelo completa
-js/habilidades.js   Habilidades con niveles
-js/barrio.js        Vecinos y vida de barrio
-js/multiverso.js    Modo absurdo y multiverso
-js/apocalipsis.js   El fin del mundo
-js/amorios.js       Amantes, intimidad y fertilidad
-js/crianza.js       Paternidad joven y crianza en solitario
-js/tiempo.js        Presupuesto de tiempo libre
-js/ajustes.js       Ajustes, monedas locales y dificultad
-js/partidas.js      Ranuras, exportar e importar
-js/guia.js          Sugerencias y buscador de acciones
-js/familia.js       Pareja con metas e hijos con personalidad
-js/infancia.js      Infancia jugable
-js/futbol.js        Carrera de fútbol
-js/musica.js        Carrera musical
-js/avatar.js        Retratos (dibujos coloreados e ilustrados generados)
-retratos/           Dibujos de la población: líneas (.png) y máscaras de piel (_m), pelo (_p), sombras (_s), brillo (_b) y ropa (_r)
-js/caracter.js      Carácter de cada persona
-js/recuerdo.js      Gráfica de la vida y tarjeta para compartir
-js/sonido.js        Sonidos sintetizados
+index.html            Página principal
+css/estilos.css       Estilos (modo claro y oscuro, diseño móvil)
+js/nucleo/            Base: utilidades y registro de errores, datos, interfaz (paneles y ventanas),
+                      ajustes y monedas, tiempo libre, efectos, sonido, estado y partidas
+js/retratos/          Retratos (dibujos coloreados e ilustrados) y carácter de cada persona
+js/vida/              Educación, trabajo, finanzas, relaciones, salud, rasgos, amoríos,
+                      crianza, habilidades, barrio, familia e infancia
+js/carreras/          Carreras especiales: modelaje, cine, política, crimen, realeza, fútbol, música
+js/mundo/             Eventos, historias encadenadas, colección, mercado negro, noticias,
+                      asesino, multiverso y fin del mundo
+js/juego/             Minijuegos, objetivos, actividades, legado, guía, recuerdo,
+                      el paso de los años (vida.js) y el arranque (main.js)
+retratos/             Dibujos: líneas (.png) y máscaras de piel (_m), pelo (_p), sombras (_s), brillo (_b) y ropa (_r)
 sw.js, manifest.json, iconos/   App instalable sin conexión
-tests/pruebas.js    Pruebas automáticas
-js/coleccion.js     Artículos raros, tasación, subastas y la tienda
-js/mercadonegro.js  Mercado negro
-js/*.js             Un módulo por sistema (educación, trabajo, carreras, cine,
-                    política, finanzas, relaciones, salud, crimen, realeza,
-                    eventos, objetivos, actividades, minijuegos)
+herramientas/construir.js       Genera la lista de scripts de index.html y la de sw.js
+tests/pruebas.js      Pruebas automáticas
 ```
+
+### Añadir un archivo nuevo
+
+1. Crea el script dentro de la carpeta que le corresponda (por ejemplo `js/mundo/clima.js`).
+2. Añádelo a `herramientas/construir.js` (en su grupo, o en `NUEVOS`).
+3. Ejecuta `npm run construir`: actualiza las etiquetas `<script>` de `index.html`, la lista de archivos
+   sin conexión de `sw.js` y su versión (así los celulares descargan la versión nueva).
+
+`npm test` falla si olvidaste el paso 3.
+
+### Partidas y errores
+
+- Cada partida guarda su versión de formato. Al cargar una antigua se aplican las migraciones de
+  `js/nucleo/partidas.js` (`MIGRACIONES`) en orden. Si cambias cómo se guarda algo, añade un paso y sube `VERSION_PARTIDA`.
+- Al guardar se conserva la versión anterior como copia de seguridad: si la partida se daña, se recupera sola.
+- Los fallos se guardan en el navegador (los últimos 20). Se ven y se copian en **Ajustes → Registro de errores**.
+  Un fallo en un sistema del año no detiene el resto del año.
 
 Juego original inspirado en el género de simuladores de vida.

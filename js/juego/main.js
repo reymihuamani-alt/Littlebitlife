@@ -48,7 +48,7 @@ const Inicio = {
     const consejo = () => { const o = OBJETIVOS.find(x => x.id === this.sel.objetivo); $('#i-consejo').innerHTML = o.stats.length ? `💡 Para esta meta, prioriza: <b>${o.stats.map(s => NOMBRE_STAT[s]).join(', ')}</b>. Prepárate desde la infancia.` : ''; };
     consejo();
     el.querySelectorAll('[data-obj]').forEach(b => b.onclick = () => { el.querySelectorAll('[data-obj]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); this.sel.objetivo = b.dataset.obj; consejo(); });
-    el.querySelectorAll('[data-cont]').forEach(b => b.onclick = () => { S = Partidas.leer(+b.dataset.cont); S.slot = +b.dataset.cont; this.entrarJuego(); });
+    el.querySelectorAll('[data-cont]').forEach(b => b.onclick = () => { S = Partidas.leer(+b.dataset.cont); S.slot = +b.dataset.cont; const rec = S.recuperada; delete S.recuperada; this.entrarJuego(); if (rec) toast('🛟 La partida estaba dañada: se recuperó la copia anterior.'); });
     el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => Modal.mostrar({ ic: '🗑️', titulo: '¿Borrar esta partida?', texto: '<p>No se puede deshacer. Si quieres conservarla, expórtala antes desde el menú.</p>', opciones: [{ t: 'Borrar', cls: 'peligro', fn: () => { Partidas.borrar(+b.dataset.del); this.mostrar(); } }, { t: 'Cancelar' }] }));
     $('#btn-importar').onclick = () => Partidas.importar(() => this.mostrar());
     $('#btn-empezar').onclick = () => {

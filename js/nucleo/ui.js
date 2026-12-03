@@ -180,7 +180,7 @@ const Modal = {
   elegir(op) {
     this.extra = [];
     try { if (op.fn) op.fn(); }
-    catch (e) { console.error(e); }
+    catch (e) { Errores.registrar(e, 'opción: ' + (op.t || '')); }
     const ex = this.extra; this.extra = null;
     this.cola.unshift(...ex);
     this.siguiente();
