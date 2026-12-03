@@ -57,6 +57,7 @@ const Actividades = {
       its.push({ sec: 'Trámites y vida' });
       a('🪪', 'Licencia de conducir', p.licencia ? 'Ya tienes licencia ✅' : 'Examen teórico y práctico', () => Minijuegos.examenManejo(), e < 16 ? 'Desde los 16 años.' : p.licencia ? 'Ya tienes licencia.' : false);
       if (e >= 18) {
+        a('🚚', 'Mudarte de ciudad', `Ahora vives en ${Mundo.ciudad().n}`, () => Mundo.mudarse());
         a('🌎', 'Emigrar a otro país', `Ahora vives en ${pais().bandera} ${p.pais}`, () => this.emigrar());
         a('🏡', 'Mudarse', '', () => Finanzas.mudarse());
         a('✍️', 'Cambiar de nombre', '', () => this.cambiarNombre());
@@ -109,7 +110,7 @@ const Actividades = {
     p.dinero -= costo;
     const ecoAntes = eco();
     if (!conTrabajo && p.trabajo) Trabajo.dejar(`Dejaste tu empleo para emigrar.`);
-    p.pais = destino;
+    p.pais = destino; p.ciudad = (CIUDADES[destino] || [['']])[0][0];
     Barrio.mudanza();
     if (p.vivienda === 'padres') p.vivienda = 'alquiler';
     if (p.esp.politica && p.esp.politica.cargo) { log('Perdiste tu cargo político al emigrar.', 'malo'); p.esp.politica.cargo = null; }

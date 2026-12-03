@@ -15,6 +15,7 @@ const Vida = {
     p.log.push({ edad: p.edad, anio: S.anio, l: [] });
     Errores.seguro('Album.anual', () => Album.anual());
     Errores.seguro('this.economia', () => this.economia());
+    Errores.seguro('Mundo.anual', () => Mundo.anual());
     Errores.seguro('Relaciones.anual', () => Relaciones.anual());
     Errores.seguro('Educacion.anual', () => Educacion.anual());
     let ingreso = Trabajo.anual();
@@ -44,6 +45,9 @@ const Vida = {
     if (p.vivo) Errores.seguro('Apocalipsis.anual', () => Apocalipsis.anual());
     if (p.vivo) Errores.seguro('Asesino.anual', () => Asesino.anual());
     if (p.vivo) Errores.seguro('Historias.anual', () => Historias.anual());
+    if (p.vivo) Errores.seguro('Memoria.anual', () => Memoria.anual());
+    if (p.vivo) Errores.seguro('Arcos.anual', () => Arcos.anual());
+    if (p.vivo) Errores.seguro('Rival.anual', () => Rival.anual());
     if (p.vivo) Errores.seguro('Eventos.anual', () => Eventos.anual());
     if (p.vivo) Errores.seguro('this.chequeoMuerte', () => this.chequeoMuerte());
     Objetivos.revisar();
@@ -116,6 +120,7 @@ const Vida = {
     log(`🪦 <b>Moriste a los ${p.edad} años</b> por ${causa}.`, 'malo');
     Objetivos.revisar(true);
     Legado.registrarMuerte();
+    Errores.seguro('Dinastia.registrar', () => Dinastia.registrar());
     (p.hist = p.hist || []).push({ e: p.edad, pt: Math.round(patrimonio()), f: p.st.felicidad, s: p.st.salud });
     Estado.guardar();
   },
@@ -151,6 +156,7 @@ const Vida = {
         <span class="cinta">${cintas[0].ic} ${cintas[0].n}</span><p class="nota">${cintas[0].d}</p>
         ${cintas.slice(1).map(c => `<span class="cinta sec">${c.ic} ${c.n}</span>`).join('')}</div>
       ${hs.length ? `<div class="tarjeta"><h3>Continuar con tu descendencia</h3><p class="nota">Tu patrimonio se reparte entre tus herederos (10% de impuesto a la herencia).</p>${hs.map(h => `<button class="btn sec" data-hijo="${h.id}">${Relaciones.icono(h)} Continuar como ${esc(h.nombre)} (${h.edad} años)</button>`).join('')}</div>` : ''}
+      ${Dinastia.arbol().length > 1 ? `<button class="btn sec" id="btn-arbol">🌳 Ver el árbol de la familia ${esc(p.apellido)}</button>` : ''}
       ${this.htmlLegado()}
       <button class="btn sec" id="btn-compartir">🖼️ Compartir la tarjeta de esta vida</button>
       <button class="btn ok" id="btn-nueva">✨ Empezar una nueva vida</button>
@@ -163,6 +169,7 @@ const Vida = {
     if ($('#btn-legado')) $('#btn-legado').onclick = () => Legado.panel();
     $('#btn-compartir').onclick = () => Recuerdo.compartir();
     if ($('#btn-album')) $('#btn-album').onclick = () => Album.abrir(p);
+    if ($('#btn-arbol')) $('#btn-arbol').onclick = () => Dinastia.abrir();
     if (this._legadoAnimado !== p) { this._legadoAnimado = p; Efectos.vibrar([30, 50, 30]); }
     $('#btn-ver-vida').onclick = () => { el.classList.add('oculto'); el.dataset.modo = 'revision'; $('#app').classList.remove('oculto'); toast('Toca ＋ para volver a la pantalla final.'); };
   },
@@ -220,7 +227,7 @@ const Vida = {
     if (dir) lista.push(`🎬 La productora <b>${esc(dir.productora)}</b> (${dir.peliculas.length} película${dir.peliculas.length === 1 ? "" : "s"}${dir.estatuillas ? ', ' + '🏆'.repeat(dir.estatuillas) : ''})`);
     if (org) lista.push(`🕶️ Un lugar en <b>${esc(org.nombre)}</b>, la organización de tu familia`);
     lista.push(`${rep >= 15 ? '🌟' : rep <= -15 ? '🗞️' : '😐'} Reputación del apellido ${esc(viejo.apellido)}: <b>${this.textoReputacion(rep)}</b>`);
-    const dinastia = { millonarios: [...S.dinastia.millonarios, pt >= 1e6] };
+    const dinastia = { ...S.dinastia, millonarios: [...S.dinastia.millonarios, pt >= 1e6] };
     const eraMonarca = viejo.esp.realeza && viejo.esp.realeza.monarca && !viejo.esp.realeza.consorte;
     const eraReal = !!viejo.esp.realeza;
     const heredero = hijos().filter(x => x.real).sort((a, b) => b.edad - a.edad)[0];

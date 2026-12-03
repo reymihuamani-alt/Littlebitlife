@@ -37,7 +37,7 @@ const Finanzas = {
       if (p.vivienda === 'alquiler') g += 9000 * e;
       if (p.vivienda === 'calle') g = 600 * e;
     }
-    g *= { austero: 0.65, normal: 1, lujoso: 2.8 }[p.estilo];
+    g *= { austero: 0.65, normal: 1, lujoso: 2.8 }[p.estilo] * Mundo.factorCosto();
     if (Habilidades.nivel('jardineria') >= 3) g *= 0.95;
     const cy = pareja(); if (cy && cy.tipo === 'conyuge' && cy.edad >= 18 && cy.profesion && cy.profesion !== 'Desempleado' && !viveConPadres()) g *= 0.65;
     g += hijos().filter(h => h.edad < 18 && h.viveCon !== 'otro').length * 3500 * e;
@@ -79,6 +79,7 @@ const Finanzas = {
       let r = R.normal(inv.m, inv.sd);
       if (S.eco.estado === 'recesion') r -= { acciones: 0.25, indice: 0.18, bonos: -0.01, cripto: 0.35 }[k];
       if (S.eco.estado === 'auge') r += { acciones: 0.1, indice: 0.07, bonos: 0, cripto: 0.2 }[k];
+      r += Mundo.ajusteInv(k);
       if (k === 'cripto' && R.chance(0.1)) r = -R.float(0.55, 0.85);
       r = Math.max(-0.92, r);
       const dlt = Math.round(monto * r); p.inv[k] += dlt; cambioInv += dlt;
@@ -87,7 +88,7 @@ const Finanzas = {
     // Bienes
     for (const b of p.bienes) {
       let r;
-      if (b.tipo === 'casa') r = R.normal(0.035, 0.05) - (S.eco.estado === 'recesion' ? 0.09 : 0);
+      if (b.tipo === 'casa') r = R.normal(0.035, 0.05) - (S.eco.estado === 'recesion' ? 0.09 : 0) + Mundo.ajusteCasa();
       else if (b.tipo === 'terreno') r = R.normal(0.05, 0.07) - (S.eco.estado === 'recesion' ? 0.06 : 0);
       else if (b.tipo === 'auto' && !b.aprecia) r = -R.float(0.1, 0.18);
       else r = b.aprecia ? R.normal(0.06, 0.15) : -0.07;

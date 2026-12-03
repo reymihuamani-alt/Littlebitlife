@@ -4,8 +4,7 @@
    generales, chismes sobre ti cuando eres famoso y
    últimas horas que interrumpen tu año.
    ========================================================= */
-const CIUDADES = { 'Perú': 'Lima', 'México': 'Ciudad de México', 'Colombia': 'Bogotá', 'Argentina': 'Buenos Aires', 'Chile': 'Santiago', 'España': 'Madrid', 'Estados Unidos': 'Nueva York', 'Reino Unido': 'Londres' };
-const ciudad = () => CIUDADES[S.p.pais] || 'la capital';
+const ciudad = () => (typeof Mundo !== 'undefined' ? Mundo.ciudad().n : 'la capital');
 const TITULARES = [
   () => `La selección de ${S.p.pais} clasifica al Mundial tras un partido infartante.`,
   () => `Récord de calor en ${ciudad()}: expertos alertan por el cambio climático.`,

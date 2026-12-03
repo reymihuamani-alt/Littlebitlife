@@ -85,6 +85,26 @@ function servidor() {
     // Migración desde el formato antiguo
     const vieja = JSON.parse(JSON.stringify(S)); vieja.v = 3; delete vieja.p.album;
     out.migra = Partidas.migrar(vieja).v === VERSION_PARTIDA && Array.isArray(vieja.p.album);
+    // Fase 3: arcos largos, memoria, rival, mundo y dinastía (con decisiones al azar)
+    Estado.nuevaVida({ genero: 'M', pais: 'España' }); Inicio.entrarJuego(); S.p.edad = 30; S.p.dinero = 1e6; S.p.st.inteligencia = 80;
+    out.arcos = 0;
+    for (const id of ['carta', 'bodega', 'adn', 'idea']) for (let k = 0; k < 3; k++) {
+      S.p.hilos = []; HISTORIAS['arco_' + id + '1']({}, S.p); vaciar();
+      for (let i = 0; i < 6; i++) { (S.p.hilos || []).forEach(h => { h.en = S.anio; }); Historias.anual(); vaciar(); }
+      out.arcos++;
+    }
+    const am = Estado.persona({ tipo: 'amigo', edad: 30 }); am.cercania = 80; S.p.rel.push(am);
+    Memoria.pedirFavor(am); Memoria.prestar(am); vaciar(); Memoria.anotar(am, 'favor', 'x'); Memoria.anotar(am, 'favor', 'y');
+    for (let i = 0; i < 12; i++) { Memoria.anual(); vaciar(); }
+    Memoria.anotar(am, 'deuda'); Memoria.cobrarFavor(am); vaciar(); Memoria.venganza(am); vaciar(); Relaciones.persona(am); Panel.cerrar();
+    S.p.rivalTuvo = false; Rival.crear(); const rv = Rival.de();
+    for (let i = 0; i < 25; i++) { Rival.anual(); vaciar(); }
+    if (Rival.de()) { Rival.duelo(rv); vaciar(); Relaciones.persona(rv); Panel.cerrar(); }
+    for (const ep of Object.keys(EPOCAS)) { S.mundo = null; Mundo.iniciar(ep); for (let i = 0; i < 8; i++) Mundo.anual(); }
+    Mundo.mudarse(); vaciar(); out.ciudad = Mundo.ciudad().n;
+    for (let g = 0; g < 4; g++) { S.p.id = 'gen' + g; S.p.generacion = g + 1; S.p.causa = 'prueba'; Dinastia.registrar(); }
+    Dinastia.abrir(); out.arbol = !!document.querySelector('#modal .arbol'); vaciar();
+    out.metas = (S.dinastia.metas || []).length;
     // Equilibrio: vidas cuidadas (médico y ejercicio) en dificultad realista
     const largas = [];
     for (let v = 0; v < 25; v++) {
@@ -117,6 +137,9 @@ function servidor() {
     return { fotos: S.p.album.length, png, abierto, escena: !!document.querySelector('#escena svg') };
   });
   ok(alb.fotos >= 4 && alb.abierto && alb.png, `álbum: ${alb.fotos} fotos, se abre y se comparte como imagen`);
+  ok(r.arcos === 12, `arcos largos jugados de principio a fin (${r.arcos})`);
+  ok(r.arbol && r.metas >= 1, `árbol familiar y metas de la dinastía (${r.metas} cumplidas)`);
+  ok(!!r.ciudad, `ciudades y épocas del mundo (vive en ${r.ciudad})`);
   ok(alb.escena, 'la escena del hogar se dibuja');
   ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
   errores.push(...r.atrapados);

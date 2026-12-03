@@ -88,6 +88,7 @@ const Menu = {
         { ic: '🧬', t: 'Tus rasgos', s: `${(p.rasgos || []).filter(x => x.visto).length}/${(p.rasgos || []).length} descubiertos`, fn: () => Rasgos.panel() },
         { ic: '🏛️', t: 'Legado', s: `${Legado.cargar().puntos} puntos · mejoras para tus próximas vidas`, fn: () => Legado.panel() },
         { ic: '📊', t: 'Estadísticas de la vida', fn: () => this.estadisticas() },
+        { ic: '🌳', t: 'Árbol familiar', s: `${(S.p.generacion || 1)}.ª generación · metas de la dinastía`, fn: () => Dinastia.abrir() },
         { ic: '📔', t: 'Álbum de fotos', s: `${(S.p.album || []).length} fotos de tu vida`, fn: () => Album.abrir() },
         { ic: '🏆', t: 'Logros', s: `${Estado.logros().length}/${LOGROS.length}`, fn: () => Objetivos.panelLogros() },
         { ic: '📖', t: 'Guía y estrategia', fn: () => this.guia() },

@@ -70,6 +70,7 @@ const Amorios = {
     if (!pa || !am.vivo) return;
     mod({ estres: 15, felicidad: -12 });
     log(`💥 ${pa.nombre} descubrió tu aventura con ${am.nombre}.`, 'malo');
+    Memoria.anotar(pa, 'traicion', `Le fuiste infiel con ${am.nombre}`);
     Modal.mostrar({ ic: '💥', titulo: '¡Te descubrieron!', texto: `<p><b>${pa.nombre}</b> encontró mensajes entre tú y <b>${am.nombre}</b>. Te mira llorando: "¿Cuánto tiempo llevas engañándome?"</p>`, opciones: [
       op(`🙏 Pedir perdón y terminar con ${am.nombre}`, () => {
         am.tipo = 'ex'; am.cercania = clamp(am.cercania - 30);

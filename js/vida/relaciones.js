@@ -23,6 +23,7 @@ const Relaciones = {
       grupo('Nietos', p.rel.filter(r => r.tipo === 'nieto'));
       grupo('Familia extendida', p.rel.filter(r => r.tipo === 'tio'));
       grupo('Amigos', p.rel.filter(r => r.tipo === 'amigo' && r.vivo));
+      grupo('⚔️ Rival', p.rel.filter(r => r.tipo === 'rival' && r.vivo));
       grupo('🤫 Amantes', p.rel.filter(r => r.tipo === 'amante' && r.vivo));
       grupo('Exparejas', p.rel.filter(r => r.tipo === 'ex' && r.vivo).slice(-6));
       const mas = p.mascotas.filter(m => m.vivo);
@@ -44,10 +45,11 @@ const Relaciones = {
       if (!r.vivo) return [{ info: `${r.nombre} falleció.` }];
       const its = [{ kv: [['Relación', etiquetaRel(r)], ['Edad', r.edad], ['Profesión', r.edad < 18 ? 'Estudiante' : r.profesion || '—'], ['Dinero', r.edad >= 18 ? fmt$(r.dinero) : '—']] }, { barra: ['Cercanía', r.cercania] }];
       its.unshift({ info: `<div class="retrato-grande">${Avatar.svg(r, 120)}</div>` });
-      its.push(Caracter.info(r), ...Barras.itemsPersona(r), ...Familia.itemsPersona(r));
+      its.push(Caracter.info(r), ...Barras.itemsPersona(r), ...Familia.itemsPersona(r), ...Memoria.info(r));
       if (r.tipo === 'amigo' && r.chispa > 0 && this.puedeRomance(r)) its.push({ barra: ['💗 Chispa', r.chispa, '#e8508a'] });
       const a = (ic, t, fn, s, dis) => its.push({ ic, t, s, fn, dis });
       const accion = (clave, max, fn) => () => { if (!usar(clave + r.id, max)) return; fn(); };
+      if (r.tipo === 'rival') its.push(...Rival.items(r, a));
       if (p.carcel) { a('📞', 'Llamar desde prisión', accion('llamar', 1, () => { r.cercania = clamp(r.cercania + R.int(2, 8)); log(`Llamaste a ${r.nombre} desde prisión.`); })); return its; }
       a('⏳', 'Pasar tiempo juntos', accion('tiempo', 2, () => { r.cercania = clamp(r.cercania + R.int(4, 10)); mod({ felicidad: 3 }); log(`Pasaste tiempo con ${r.nombre}.`); }));
       a('💬', 'Conversar', accion('conv', 2, () => { const d = R.chance(Caracter.ef(r, 'conv', 0.85)) ? R.int(2, 6) : -R.int(2, 6); r.cercania = clamp(r.cercania + d); if (d > 0 && Caracter.ef(r, 'fel', 0)) mod({ felicidad: Caracter.ef(r, 'fel', 0) }); log(d > 0 ? `Tuviste una linda conversación con ${r.nombre}.` : `La conversación con ${r.nombre} terminó en discusión.`, d > 0 ? '' : 'malo'); }));
@@ -59,7 +61,7 @@ const Relaciones = {
         a('🧭', 'Darle un consejo de vida', accion('consejo', 1, () => { r.cercania = clamp(r.cercania + 3); log(`Le diste un buen consejo a ${r.nombre}.`); }));
       }
       if (r.tipo === 'hijo' && r.edad >= 18) a('💸', 'Darle dinero', () => Modal.numero({ titulo: `Darle dinero a ${r.nombre}`, max: Math.max(0, p.dinero), valor: Math.max(0, p.dinero * 0.05), fn: v => { p.dinero -= v; r.dinero += v; r.cercania = clamp(r.cercania + Math.min(20, Math.round(v / (2000 * eco())))); log(`Le diste ${fmt$(v)} a ${r.nombre}.`); } }));
-      if (['padre', 'madre'].includes(r.tipo) && r.edad >= 70) a('🫶', 'Cuidar de tu ' + etiquetaRel(r).toLowerCase(), accion('cuidar', 1, () => { r.cercania = clamp(r.cercania + 8); mod({ karma: 3, estres: 3 }); log(`Cuidaste de ${r.nombre} en su vejez.`, 'bueno'); }));
+      if (['padre', 'madre'].includes(r.tipo) && r.edad >= 70) a('🫶', 'Cuidar de tu ' + etiquetaRel(r).toLowerCase(), accion('cuidar', 1, () => { r.cercania = clamp(r.cercania + 8); Memoria.anotar(r, 'favor', 'Le cuidaste en su vejez'); mod({ karma: 3, estres: 3 }); log(`Cuidaste de ${r.nombre} en su vejez.`, 'bueno'); }));
       if (r.tipo === 'amigo' && this.puedeRomance(r)) {
         a('😏', 'Coquetear', accion('coquetear', 2, () => this.coquetear(r)), `Sube la chispa (${usosRestantes('coquetear' + r.id, 2)} restantes este año)`);
         a('💌', 'Confesar lo que sientes', accion('confesar', 1, () => this.confesar(r)), r.chispa >= 40 ? 'Hay química… ¿te animas?' : 'Arriesgado si no hay chispa', pareja() ? 'Ya tienes pareja.' : false);
@@ -79,8 +81,9 @@ const Relaciones = {
       if (r.tipo === 'tio') a('🌀', 'Acompañarlo en una aventura', () => AventuraTio.ir(r), 'Nunca sabes cómo termina');
       if (r.tipo === 'ex') a('🔁', 'Intentar volver', accion('volver', 1, () => { if (!pareja() && R.chance(r.cercania / 200)) { r.tipo = 'pareja'; r.anios = 0; log(`Volviste con ${r.nombre}.`, 'bueno'); } else log(`${r.nombre} no quiere volver contigo.`, 'malo'); }));
       Amorios.itemsPersona(r, a);
+      Memoria.acciones(r, a, accion);
       a('😠', 'Discutir', accion('discutir', 1, () => { r.cercania = clamp(r.cercania - R.int(5, 15)); mod({ estres: -2 }); log(`Discutiste con ${r.nombre}.`, 'malo'); }));
-      a('🤬', 'Insultar', accion('insultar', 1, () => { r.cercania = clamp(r.cercania - R.int(10, 25)); mod({ karma: -2 }); log(`Insultaste a ${r.nombre}.`, 'malo'); }));
+      a('🤬', 'Insultar', accion('insultar', 1, () => { r.cercania = clamp(r.cercania - R.int(10, 25)); mod({ karma: -2 }); log(`Insultaste a ${r.nombre}.`, 'malo'); Memoria.anotar(r, 'ofensa', 'Le insultaste'); }));
       if (r.tipo === 'amigo') a('🚫', 'Terminar la amistad', () => { r.vivo = false; r.tipo = 'borrado'; log(`Terminaste tu amistad con ${r.nombre}.`); Panel.atras(); });
       return its;
     });
@@ -136,7 +139,7 @@ const Relaciones = {
     const p = S.p;
     const ops = [['🍫 Chocolates', 20], ['💐 Flores', 60], ['📱 Un teléfono nuevo', 800], ['⌚ Un reloj caro', 5000], ['🚗 Un auto', 25000]].map(([t, c]) => {
       const costo = Math.round(c * eco());
-      return { t: `${t} — ${fmt$(costo)}`, dis: p.dinero < costo, fn: () => { if (!usar('regalo' + r.id, 2)) return; p.dinero -= costo; r.cercania = clamp(r.cercania + Math.round(Math.min(25, 3 + Math.round(Math.log10(c) * 4)) * Caracter.ef(r, 'regalo'))); log(`Le regalaste ${t.slice(t.indexOf(' ') + 1).toLowerCase()} a ${r.nombre}.`); } };
+      return { t: `${t} — ${fmt$(costo)}`, dis: p.dinero < costo, fn: () => { if (!usar('regalo' + r.id, 2)) return; p.dinero -= costo; if (c >= 800) Memoria.anotar(r, 'regalo', `Le regalaste ${t.slice(t.indexOf(' ') + 1).toLowerCase()}`); r.cercania = clamp(r.cercania + Math.round(Math.min(25, 3 + Math.round(Math.log10(c) * 4)) * Caracter.ef(r, 'regalo'))); log(`Le regalaste ${t.slice(t.indexOf(' ') + 1).toLowerCase()} a ${r.nombre}.`); } };
     });
     Modal.mostrar({ ic: '🎁', titulo: `Regalo para ${r.nombre}`, opciones: [...ops, { t: 'Cancelar' }] });
   },
@@ -145,7 +148,7 @@ const Relaciones = {
     const prob = (r.cercania / 120 + (r.dinero > 50000 * eco() ? 0.2 : 0)) * Caracter.ef(r, 'dinero');
     if (r.dinero > 100 && R.chance(prob)) {
       const m = Math.max(10, Math.round(Math.min(r.dinero * R.float(0.005, 0.04), (p.edad < 18 ? 200 : 20000) * Math.max(eco(), r.real ? 5 : 0.3))));
-      r.dinero -= m; p.dinero += m; r.cercania = clamp(r.cercania - 3);
+      r.dinero -= m; p.dinero += m; r.cercania = clamp(r.cercania - 3); if (m > 1000) Memoria.anotar(r, 'deuda', `Te dio ${fmt$(m)}`);
       log(`${r.nombre} te dio ${fmt$(m)}.`, 'bueno'); toast(`💰 +${fmt$(m)}`);
     } else { r.cercania = clamp(r.cercania - 6); log(`${r.nombre} se negó a darte dinero.`, 'malo'); toast('Te dijo que no.'); }
   },

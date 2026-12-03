@@ -91,6 +91,7 @@ const EVENTOS = [
   { id: 'herenciaTio', edad: [20, 70], p: 0.008, once: true, fn: p => { const m = Math.round(R.int(10000, 400000) * eco()); p.dinero += m; log(`📜 Un tío lejano que casi no conocías te dejó una herencia de ${fmt$(m)}.`, 'raro'); aviso('Herencia inesperada', `<p>Recibiste ${fmt$(m)}.</p>`, '📜'); } },
   { id: 'pandemia', edad: [0, 120], p: 0.012, once: true, fn: p => {
     log('🦠 Una pandemia mundial paraliza el planeta.', 'malo');
+    Mundo.iniciar('pandemia');
     if (p.trabajo && R.chance(0.2)) Trabajo.dejar('Perdiste tu trabajo durante la pandemia.', 'malo');
     p.inv.acciones = Math.round(p.inv.acciones * 0.75);
     Modal.mostrar({ ic: '🦠', titulo: 'Pandemia', texto: '<p>Hay cuarentena obligatoria y un virus respiratorio se expande. ¿Qué haces?</p>', opciones: [

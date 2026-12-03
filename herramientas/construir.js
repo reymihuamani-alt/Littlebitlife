@@ -32,7 +32,7 @@ const SCRIPTS = {
 };
 // La carpeta es el nombre del grupo sin el número final
 const lista = () => Object.entries(SCRIPTS).flatMap(([g, fs_]) => fs_.map(f => `js/${g.replace(/\d+$/, '')}/${f}.js`));
-const NUEVOS = []; // scripts nuevos se añaden con su ruta completa aquí
+const NUEVOS = ['js/mundo/mundo.js', 'js/mundo/memoria.js', 'js/mundo/arcos.js', 'js/juego/dinastia.js']; // scripts nuevos se añaden con su ruta completa aquí
 const todos = () => [...lista().slice(0, -1), ...NUEVOS, lista().at(-1)]; // main.js siempre al final
 
 function recursos() {

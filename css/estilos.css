@@ -251,3 +251,11 @@ body[data-etapa] #cabecera,body[data-etapa] #nav{transition:background-color .6s
 #modal.foto-modal .m-ops{display:flex;flex-wrap:wrap;gap:8px}
 #modal.foto-modal .m-ops .btn{flex:1 1 30%;margin:0}
 #modal.foto-modal .m-ops .btn:last-child{flex-basis:100%}
+
+/* ---------- Árbol familiar ---------- */
+.arbol{display:flex;flex-direction:column;align-items:stretch;margin-bottom:10px}
+.arbol-gen{display:flex;gap:10px;align-items:center;background:var(--sup2);border-radius:12px;padding:8px;font-size:13.5px;line-height:1.35}
+.arbol-gen.actual{outline:2px solid var(--pri)}
+.arbol-ret{flex-shrink:0}
+.arbol-linea{width:2px;height:14px;background:var(--borde);margin:0 auto 0 34px}
+.arbol-hijos{display:flex;gap:3px;margin-top:4px}
