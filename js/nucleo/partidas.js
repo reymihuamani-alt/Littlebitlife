@@ -4,11 +4,12 @@
    código de texto y migración de partidas antiguas.
    ========================================================= */
 const RANURAS = 3;
-const VERSION_PARTIDA = 4;
+const VERSION_PARTIDA = 5;
 /* Cambios de formato entre versiones de la partida: cada función lleva de la versión N a la N+1.
    Si cambias la forma de guardar algo, añade aquí un paso nuevo y sube VERSION_PARTIDA. */
 const MIGRACIONES = {
   3: s => { s.p.album = s.p.album || []; s.p.memoria = s.p.memoria || {}; },
+  4: s => { s.era = s.era || '2026'; s.mundo = s.mundo || null; s.dinastia = s.dinastia || { millonarios: [] }; },
 };
 const Partidas = {
   clave(n) { return 'otravida_slot_' + n; },

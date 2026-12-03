@@ -17,12 +17,14 @@ const Inicio = {
     el.innerHTML = `<div class="inicio-caja">
       <div class="logo"><h1>Otra Vida</h1><p>Un simulador de vida real: cada decisión cuenta.</p></div>
       <div class="tarjeta"><h3>💾 Tus partidas</h3>${ranuras.map(({ n, s }) => s ? `<div class="ranura"><button class="btn ${s.p.vivo ? 'ok' : 'sec'}" data-cont="${n}" ${s.p.vivo ? '' : 'disabled'}>${s.p.vivo ? '▶️' : '🪦'} ${esc(s.p.nombre)} ${esc(s.p.apellido)} · ${s.p.edad} años ${PAISES[s.p.pais] ? PAISES[s.p.pais].bandera : ''}${s.p.generacion > 1 ? ` · gen. ${s.p.generacion}` : ''}${s.p.vivo ? '' : ' (terminada)'}</button><button class="btn sec" data-del="${n}" aria-label="Borrar ranura ${n}">🗑️</button></div>` : `<p class="nota">Ranura ${n}: vacía</p>`).join('')}<button class="btn sec" id="btn-importar">📥 Importar una partida</button></div>
+      ${Semanal.tarjeta()}
       <div class="tarjeta"><h3>1. ¿Quién serás?</h3>
         <div class="fila2"><label class="campo">Nombre<input id="i-nombre" maxlength="20" placeholder="Al azar"></label><label class="campo">Apellido<input id="i-apellido" maxlength="24" placeholder="Al azar"></label></div>
         <div class="fila2"><label class="campo">Género<select id="i-genero"><option value="M" ${g === 'M' ? 'selected' : ''}>Masculino</option><option value="F" ${g === 'F' ? 'selected' : ''}>Femenino</option></select></label>
         <label class="campo">País<select id="i-pais">${Object.keys(PAISES).map(k => `<option ${k === 'Perú' ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
         <div class="fila2"><label class="campo">Dificultad<select id="i-dif">${Object.entries(DIFICULTADES).map(([k, t]) => `<option value="${k}" ${k === 'realista' ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
         <label class="campo">Guardar en<select id="i-slot">${ranuras.map(({ n, s }) => `<option value="${n}" ${n === Partidas.libre() ? 'selected' : ''}>Ranura ${n}${s ? (s.p.vivo ? ' (reemplaza a ' + esc(s.p.nombre) + ')' : ' (terminada)') : ''}</option>`).join('')}</select></label></div>
+        ${Eras.selector()}
         <label class="campo">Origen familiar<select id="i-origen">${ORIGENES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
         <label class="chk" id="i-real-fila"><input type="checkbox" id="i-real"> 👑 Nacer en la familia real</label>
         ${Legado.tiene('genes') ? `<label class="campo">🧬 Buenos genes (+20)<select id="i-genes">${['felicidad', 'salud', 'inteligencia', 'apariencia'].map(k => `<option value="${k}">${NOMBRE_STAT[k]}</option>`).join('')}</select></label>` : ''}
@@ -38,6 +40,7 @@ const Inicio = {
       <button class="btn ok" id="btn-empezar">👶 Nacer</button>
       <button class="btn sec" id="btn-azar">🎲 Vida completamente aleatoria</button>
       <button class="btn sec" id="btn-legado-ini">🏛️ Legado: ${Legado.cargar().puntos} puntos · ${Legado.cargar().cintas.length}/${CINTAS.length} cintas</button>
+      <button class="btn sec" id="btn-finales-ini">🎬 Galería de finales (${Finales.lista().length}/${FINALES.length})</button>
       <button class="btn sec" id="btn-logros-ini">🏆 Logros (${Estado.logros().length}/${LOGROS.length})</button>
       <p class="nota" style="text-align:center;margin-top:16px">Tus partidas se guardan solas en este navegador. Exporta las importantes desde el menú para no perderlas.</p>
     </div>`;
@@ -53,7 +56,7 @@ const Inicio = {
     $('#btn-importar').onclick = () => Partidas.importar(() => this.mostrar());
     $('#btn-empezar').onclick = () => {
       const genero = $('#i-genero').value, paisN = $('#i-pais').value, origen = $('#i-origen').value;
-      Estado.nuevaVida({ nombre: $('#i-nombre').value.trim() || null, apellido: $('#i-apellido').value.trim() || null, genero, pais: paisN, real: $('#i-real').checked, clase: origen === 'azar' ? null : origen, objetivo: this.sel.objetivo, reto: $('#i-reto').value, genes: $('#i-genes') ? $('#i-genes').value : null, rasgo: $('#i-rasgo') ? $('#i-rasgo').value : null, dif: $('#i-dif').value, slot: +$('#i-slot').value });
+      Estado.nuevaVida({ nombre: $('#i-nombre').value.trim() || null, apellido: $('#i-apellido').value.trim() || null, genero, pais: paisN, real: $('#i-real').checked, clase: origen === 'azar' ? null : origen, objetivo: this.sel.objetivo, reto: $('#i-reto').value, genes: $('#i-genes') ? $('#i-genes').value : null, rasgo: $('#i-rasgo') ? $('#i-rasgo').value : null, era: $('#i-era').value, dif: $('#i-dif').value, slot: +$('#i-slot').value });
       this.entrarJuego();
     };
     $('#btn-azar').onclick = () => {
@@ -62,6 +65,9 @@ const Inicio = {
       this.entrarJuego();
     };
     $('#btn-logros-ini').onclick = () => Objetivos.panelLogros();
+    $('#btn-finales-ini').onclick = () => Finales.abrir();
+    $('#btn-semanal').onclick = () => Semanal.empezar(+$('#i-slot').value);
+    $('#i-era').onchange = () => { $('#i-era-d').textContent = ERAS[$('#i-era').value].d; };
     $('#btn-legado-ini').onclick = () => { Panel.alCerrar = () => Inicio.mostrar(); Legado.panel(); };
   },
   entrarJuego() {
@@ -88,6 +94,7 @@ const Menu = {
         { ic: '🧬', t: 'Tus rasgos', s: `${(p.rasgos || []).filter(x => x.visto).length}/${(p.rasgos || []).length} descubiertos`, fn: () => Rasgos.panel() },
         { ic: '🏛️', t: 'Legado', s: `${Legado.cargar().puntos} puntos · mejoras para tus próximas vidas`, fn: () => Legado.panel() },
         { ic: '📊', t: 'Estadísticas de la vida', fn: () => this.estadisticas() },
+        { ic: '🎬', t: 'Galería de finales', s: `${Finales.lista().length}/${FINALES.length} finales descubiertos`, fn: () => Finales.abrir() },
         { ic: '🌳', t: 'Árbol familiar', s: `${(S.p.generacion || 1)}.ª generación · metas de la dinastía`, fn: () => Dinastia.abrir() },
         { ic: '📔', t: 'Álbum de fotos', s: `${(S.p.album || []).length} fotos de tu vida`, fn: () => Album.abrir() },
         { ic: '🏆', t: 'Logros', s: `${Estado.logros().length}/${LOGROS.length}`, fn: () => Objetivos.panelLogros() },

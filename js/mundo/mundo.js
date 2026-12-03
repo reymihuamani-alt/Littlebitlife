@@ -90,7 +90,7 @@ const Mundo = {
       return;
     }
     if (m.calma) { if (--m.anios > 0) return; m.calma = false; }
-    if (R.chance(0.07)) this.iniciar(R.pick(['burbuja', 'tecno', 'inflacion', 'energia']));
+    if (S.anio >= 2026 && R.chance(0.07)) this.iniciar(R.pick(['burbuja', 'tecno', 'inflacion', 'energia']));
   },
   efectos(id) {
     const p = S.p;

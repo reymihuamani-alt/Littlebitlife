@@ -105,6 +105,19 @@ function servidor() {
     for (let g = 0; g < 4; g++) { S.p.id = 'gen' + g; S.p.generacion = g + 1; S.p.causa = 'prueba'; Dinastia.registrar(); }
     Dinastia.abrir(); out.arbol = !!document.querySelector('#modal .arbol'); vaciar();
     out.metas = (S.dinastia.metas || []).length;
+    // Fase 4: reto semanal, épocas de nacimiento y galería de finales
+    const c1 = JSON.stringify(Semanal.config()), c2 = JSON.stringify(Semanal.config());
+    out.semanalIgual = c1 === c2;
+    Semanal.empezar(1);
+    while (S.p.vivo && S.p.edad < 130) { Vida.cumplirAnios(); vaciar(); }
+    Vida.mostrarMuerte();
+    out.semanal = !!(S.p.semanalRes && S.p.semanalRes.pts > 0 && Semanal.datos()[S.semanal]);
+    out.finales = Finales.lista().length; Finales.abrir(); out.galeria = !!document.querySelector('#modal .galeria-finales'); vaciar();
+    Estado.nuevaVida({ genero: 'F', pais: 'Chile', era: '1950' }); Inicio.entrarJuego();
+    out.era = S.anio === 1950; out.epocas = new Set();
+    for (let i = 0; i < 75 && S.p.vivo; i++) { Vida.cumplirAnios(); vaciar(); S.p.st.salud = 90; if (S.mundo && S.mundo.epoca) out.epocas.add(S.mundo.epoca); }
+    out.epocas = [...out.epocas].join(', ');
+    $('#inicio').classList.add('oculto');
     // Equilibrio: vidas cuidadas (médico y ejercicio) en dificultad realista
     const largas = [];
     for (let v = 0; v < 25; v++) {
@@ -140,6 +153,9 @@ function servidor() {
   ok(r.arcos === 12, `arcos largos jugados de principio a fin (${r.arcos})`);
   ok(r.arbol && r.metas >= 1, `árbol familiar y metas de la dinastía (${r.metas} cumplidas)`);
   ok(!!r.ciudad, `ciudades y épocas del mundo (vive en ${r.ciudad})`);
+  ok(r.semanalIgual && r.semanal, 'reto semanal: misma vida para todos y puntaje guardado');
+  ok(r.galeria, `galería de finales (${r.finales} descubiertos en las pruebas)`);
+  ok(r.era && r.epocas.length > 0, `nacer en 1950 trae las épocas históricas (${r.epocas})`);
   ok(alb.escena, 'la escena del hogar se dibuja');
   ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
   errores.push(...r.atrapados);

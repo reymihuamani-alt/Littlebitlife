@@ -259,3 +259,13 @@ body[data-etapa] #cabecera,body[data-etapa] #nav{transition:background-color .6s
 .arbol-ret{flex-shrink:0}
 .arbol-linea{width:2px;height:14px;background:var(--borde);margin:0 auto 0 34px}
 .arbol-hijos{display:flex;gap:3px;margin-top:4px}
+
+/* ---------- Reto semanal y finales ---------- */
+.tarjeta.semanal{border:2px solid var(--pri)}
+.puntaje{font-size:44px;font-weight:800;color:var(--pri);line-height:1.1}
+.galeria-finales{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.final{background:var(--sup2);border-radius:12px;padding:10px 6px;text-align:center;font-size:13px;line-height:1.25;display:flex;flex-direction:column;gap:3px}
+.final .f-ic{font-size:28px}
+.final small{color:var(--txt2);font-size:11px}
+.final.r2{box-shadow:inset 0 0 0 2px #22c55e}.final.r3{box-shadow:inset 0 0 0 2px #3b82f6}.final.r4{box-shadow:inset 0 0 0 2px #eab308;background:linear-gradient(160deg,var(--sup2),rgba(234,179,8,.18))}
+.final.bloqueado{opacity:.6}

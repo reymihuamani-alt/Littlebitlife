@@ -43,7 +43,7 @@ const Semanal = {
     const genero = rnd() < 0.5 ? 'M' : 'F', pais = pick(Object.keys(PAISES));
     const obj = pick(OBJETIVOS.filter(o => o.id !== 'libre' && o.id !== 'superviviente'));
     const reto = pick(RETOS.filter(r => r.id !== 'ninguno'));
-    return { sem, genero, pais, nombre: pick(NOMBRES[genero]), apellido: apellidoAleatorio(pais), clase: pick(['pobre', 'pobre', 'media', 'media', 'alta']), objetivo: obj.id, reto: reto.id, era: pick(['1975', '2000', '2026', '2026', '2050']), dif: 'realista', semanal: sem };
+    return { sem, genero, pais, nombre: pick(NOMBRES[genero]), apellido: pick(PAISES[pais].ingles ? APELLIDOS_EN : APELLIDOS), clase: pick(['pobre', 'pobre', 'media', 'media', 'alta']), objetivo: obj.id, reto: reto.id, era: pick(['1975', '2000', '2026', '2026', '2050']), dif: 'realista', semanal: sem };
   },
   datos() { try { return JSON.parse(localStorage.getItem(this.clave) || '{}'); } catch (e) { return {}; } },
   tarjeta() {
@@ -111,7 +111,7 @@ const FINALES = [
   { id: 'pasado', ic: '📻', n: 'Hij@ de otra época', r: 2, pista: 'Nace a mitad del siglo pasado y llega a viej@.', ok: p => S.era == 1950 && p.edad >= 70 },
   { id: 'futuro', ic: '🤖', n: 'Visitante del futuro', r: 2, pista: 'Nace en el futuro y vive más de 90 años.', ok: p => S.era == 2050 && p.edad >= 90 },
 ];
-const RAREZAS = ['', 'Común', 'Poco común', 'Raro', 'Legendario'];
+const RAREZA_FINAL = ['', 'Común', 'Poco común', 'Raro', 'Legendario'];
 
 const Finales = {
   clave: 'otravida_finales',
@@ -132,6 +132,6 @@ const Finales = {
   },
   abrir() {
     const l = this.lista();
-    Modal.mostrar({ ic: '🎬', titulo: `Galería de finales (${l.length}/${FINALES.length})`, clase: 'ancho', html: `<div class="galeria-finales">${FINALES.map(f => l.includes(f.id) ? `<div class="final r${f.r}"><div class="f-ic">${f.ic}</div><b>${f.n}</b><small>${RAREZAS[f.r]}</small></div>` : `<div class="final bloqueado"><div class="f-ic">❔</div><b>???</b><small>${f.pista}</small></div>`).join('')}</div>` });
+    Modal.mostrar({ ic: '🎬', titulo: `Galería de finales (${l.length}/${FINALES.length})`, clase: 'ancho', html: `<div class="galeria-finales">${FINALES.map(f => l.includes(f.id) ? `<div class="final r${f.r}"><div class="f-ic">${f.ic}</div><b>${f.n}</b><small>${RAREZA_FINAL[f.r]}</small></div>` : `<div class="final bloqueado"><div class="f-ic">❔</div><b>???</b><small>${f.pista}</small></div>`).join('')}</div>` });
   },
 };

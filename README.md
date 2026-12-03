@@ -55,6 +55,9 @@ La partida y los logros se guardan automáticamente en el navegador.
 | **Modo absurdo** (desactivable) | Ciencia loca en el garaje, un tío abuelo científico con aventuras, abducciones, mascotas que hablan y **portales al multiverso**: saltas a otra versión de tu vida (capo, presidente, monje, monarca…) y tu otro yo puede venir a reclamarla. |
 | **Fin del mundo** | Un brote que empieza como rumor en el noticiero, te deja prepararte (provisiones, refuerzos) y luego cambia las reglas: el tiempo avanza por meses y sobrevives con comida, agua, medicinas, materiales y munición, defendiendo tu refugio con tu grupo frente a hordas, saqueadores, enfermedades e infecciones hasta el rescate. Elige el objetivo "Superviviente" para vivirlo seguro. |
 | **Retratos y carácter** | Desde los 14 años se usan retratos dibujados a mano de una población variada, elegidos según su nivel de apariencia y coloreados con su propio tono de piel, color de pelo, ropa y fondo, con sombras, brillo en el pelo y en los ojos, color de iris, rubor y labios según su ánimo, pecas, lunares, barba, lentes y ojeras; en los retratos grandes parpadean. Los dibujos cortados se completaron y los bocetos de trazo suelto se reforzaron (y salen menos que los dibujos limpios); los niños usan retratos ilustrados generados (piel, pelo, ojos, peinado, lentes, barba, canas, arrugas). En Ajustes puedes cambiar entre *dibujos* e *ilustrados*. Los retratos cambian con la apariencia y la edad, y los hijos heredan rasgos de sus padres. Todos tienen un carácter aleatorio (amable, gracioso, gruñón, generoso, tacaño, leal, coqueto, celoso, materialista, ambicioso, perezoso, intelectual, romántico, fiestero, dramático, sereno) que afecta conversaciones, préstamos, regalos, fidelidad y celos; el tuyo influye en tu trabajo, estudios y tiempo libre. |
+| **Reto semanal** | Cada semana, todos los jugadores empiezan la misma vida (nombre, país, época, origen, objetivo y reto). Al morir obtienes un puntaje, se guarda tu mejor marca de la semana y puedes compartir el resultado. |
+| **Épocas de nacimiento** | Nace en 1950, 1975, 2000, hoy o en 2050. Las grandes épocas ocurren en su año real (crisis del petróleo de 1973, fiebre de las puntocom, burbuja de 2004–2008, pandemia de 2020…) y la esperanza de vida cambia según la época. |
+| **Galería de finales** | 24 finales raros por descubrir (centenario, polvo de estrellas, murió en el trono, de enemigos a amigos, el tesoro del bisabuelo, patriarca de una dinastía…), con rarezas, pistas para los que faltan y puntos de legado por cada final nuevo. |
 | **Memoria de la gente** | Cada persona recuerda favores, préstamos, regalos, ofensas y traiciones (se ven en su ficha). Puedes pedir favores o prestar dinero, y años después te lo devuelven (a veces multiplicado), te piden algo a cambio o se vengan. |
 | **Rival de toda la vida** | Alguien de tu clase compite contigo en notas, amor, popularidad, trabajo y dinero, con marcador de por vida, duelos decisivos, sabotajes… o la posibilidad de hacer las paces. |
 | **Arcos largos** | Historias de varios capítulos que duran décadas: la carta del bisabuelo y su tesoro, la bodega de la esquina frente al supermercado, el test de ADN que revela un medio hermano y la gran idea que puede cambiar el mundo… o ser copiada. |
@@ -111,7 +114,7 @@ tests/pruebas.js      Pruebas automáticas
 3. Ejecuta `npm run construir`: actualiza las etiquetas `<script>` de `index.html`, la lista de archivos
    sin conexión de `sw.js` y su versión (así los celulares descargan la versión nueva).
 
-`npm test` falla si olvidaste el paso 3.
+`npm test` falla si olvidaste el paso 3 o si dos scripts declaran el mismo nombre global.
 
 ### Partidas y errores
 

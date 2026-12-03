@@ -32,7 +32,7 @@ const SCRIPTS = {
 };
 // La carpeta es el nombre del grupo sin el número final
 const lista = () => Object.entries(SCRIPTS).flatMap(([g, fs_]) => fs_.map(f => `js/${g.replace(/\d+$/, '')}/${f}.js`));
-const NUEVOS = ['js/mundo/mundo.js', 'js/mundo/memoria.js', 'js/mundo/arcos.js', 'js/juego/dinastia.js']; // scripts nuevos se añaden con su ruta completa aquí
+const NUEVOS = ['js/mundo/mundo.js', 'js/mundo/memoria.js', 'js/mundo/arcos.js', 'js/juego/dinastia.js', 'js/juego/enganche.js']; // scripts nuevos se añaden con su ruta completa aquí
 const todos = () => [...lista().slice(0, -1), ...NUEVOS, lista().at(-1)]; // main.js siempre al final
 
 function recursos() {
@@ -52,13 +52,25 @@ function generar() {
   html = html.replace(/<!-- scripts:[\s\S]*?<!-- \/scripts -->\n?|(<script src="js\/[^"]+"><\/script>\n?)+/, bloque + '\n');
   const archivos = [...recursos(), ...scripts];
   const huella = crypto.createHash('sha1');
-  for (const a of archivos) if (a !== './') huella.update(fs.readFileSync(path.join(RAIZ, a)));
+  // La huella usa el index.html ya generado (si no, haría falta ejecutar dos veces)
+  for (const a of archivos) if (a !== './') huella.update(a === 'index.html' ? html : fs.readFileSync(path.join(RAIZ, a)));
   let sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
   sw = sw.replace(/const VERSION = '[^']*';/, `const VERSION = 'otravida-${huella.digest('hex').slice(0, 10)}';`);
   const filas = []; for (let i = 0; i < archivos.length; i += 6) filas.push('  ' + archivos.slice(i, i + 6).map(a => `'${a}'`).join(', ') + ',');
   sw = sw.replace(/const ARCHIVOS = \[[\s\S]*?\n\];/, `const ARCHIVOS = [\n${filas.join('\n')}\n];`);
   return { html, sw };
 }
+
+/* Dos scripts con la misma declaración global (const/let/class/function) rompen el segundo al cargar */
+function duplicados() {
+  const visto = {}, rep = [];
+  for (const s of todos()) for (const m of fs.readFileSync(path.join(RAIZ, s), 'utf8').matchAll(/^(?:const|let|class|function)\s+([A-Za-z_$][\w$]*)/gm)) {
+    if (visto[m[1]] && visto[m[1]] !== s) rep.push(`${m[1]} (${visto[m[1]]} y ${s})`); else visto[m[1]] = s;
+  }
+  return rep;
+}
+const rep = duplicados();
+if (rep.length) { console.error('Nombres globales repetidos: ' + rep.join(', ')); process.exit(1); }
 
 const { html, sw } = generar();
 if (process.argv.includes('--revisar')) {

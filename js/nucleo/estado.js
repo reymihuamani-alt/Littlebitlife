@@ -51,7 +51,7 @@ const Estado = {
       usos: {}, log: [], generacion: cfg.generacion || 1, dios: false, licencia: false, vistos: {}, hilos: [],
       rasgos: Rasgos.generar({ talento: Legado.tiene('talento'), vision: Legado.tiene('vision'), elegido: cfg.rasgo, heredados: cfg.heredados || [] }),
     };
-    S = { v: VERSION_PARTIDA, slot: cfg.slot || null, dif: cfg.dif || 'realista', anio: cfg.anio || 2026, p, eco: { estado: 'normal', anios: 0 }, cine: { tendencias: {} }, dinastia: cfg.dinastia || { millonarios: [] } };
+    S = { v: VERSION_PARTIDA, slot: cfg.slot || null, dif: cfg.dif || 'realista', anio: cfg.anio || +(cfg.era || 2026), era: String(cfg.era || 2026), p, eco: { estado: 'normal', anios: 0 }, cine: { tendencias: {} }, dinastia: cfg.dinastia || { millonarios: [] } };
     Cine.nuevasTendencias();
 
     // Familia

@@ -15,6 +15,7 @@ const Vida = {
     p.log.push({ edad: p.edad, anio: S.anio, l: [] });
     Errores.seguro('Album.anual', () => Album.anual());
     Errores.seguro('this.economia', () => this.economia());
+    Errores.seguro('Eras.anual', () => Eras.anual());
     Errores.seguro('Mundo.anual', () => Mundo.anual());
     Errores.seguro('Relaciones.anual', () => Relaciones.anual());
     Errores.seguro('Educacion.anual', () => Educacion.anual());
@@ -95,7 +96,7 @@ const Vida = {
       const enf = p.enf.sort((a, b) => ENFERMEDADES[b.n].grav - ENFERMEDADES[a.n].grav)[0];
       return this.morir(enf ? enf.n.toLowerCase() : 'el deterioro de su salud');
     }
-    const ajuste = 78 - pais().esperanza;
+    const ajuste = 78 - pais().esperanza - Eras.esperanza();
     const factor = st.salud < 20 ? 4 : st.salud < 40 ? 2 : st.salud < 60 ? 1.25 : st.salud > 85 ? 0.6 : 1;
     let q = Math.exp(-10.6 + 0.095 * (p.edad + ajuste)) * factor * (Rasgos.tiene('longevo') ? 0.6 : 1) * dif(0.6, 1, 1.5);
     if (p.edad < 5) q = 0.0008;
@@ -156,6 +157,8 @@ const Vida = {
         <span class="cinta">${cintas[0].ic} ${cintas[0].n}</span><p class="nota">${cintas[0].d}</p>
         ${cintas.slice(1).map(c => `<span class="cinta sec">${c.ic} ${c.n}</span>`).join('')}</div>
       ${hs.length ? `<div class="tarjeta"><h3>Continuar con tu descendencia</h3><p class="nota">Tu patrimonio se reparte entre tus herederos (10% de impuesto a la herencia).</p>${hs.map(h => `<button class="btn sec" data-hijo="${h.id}">${Relaciones.icono(h)} Continuar como ${esc(h.nombre)} (${h.edad} años)</button>`).join('')}</div>` : ''}
+      ${Errores.seguro('Finales', () => Finales.htmlFinal(), '')}
+      ${Errores.seguro('Semanal', () => Semanal.htmlFinal(), '')}
       ${Dinastia.arbol().length > 1 ? `<button class="btn sec" id="btn-arbol">🌳 Ver el árbol de la familia ${esc(p.apellido)}</button>` : ''}
       ${this.htmlLegado()}
       <button class="btn sec" id="btn-compartir">🖼️ Compartir la tarjeta de esta vida</button>
@@ -170,6 +173,8 @@ const Vida = {
     $('#btn-compartir').onclick = () => Recuerdo.compartir();
     if ($('#btn-album')) $('#btn-album').onclick = () => Album.abrir(p);
     if ($('#btn-arbol')) $('#btn-arbol').onclick = () => Dinastia.abrir();
+    if ($('#btn-finales')) $('#btn-finales').onclick = () => Finales.abrir();
+    if ($('#btn-semanal-comp')) $('#btn-semanal-comp').onclick = () => Semanal.compartir();
     if (this._legadoAnimado !== p) { this._legadoAnimado = p; Efectos.vibrar([30, 50, 30]); }
     $('#btn-ver-vida').onclick = () => { el.classList.add('oculto'); el.dataset.modo = 'revision'; $('#app').classList.remove('oculto'); toast('Toca ＋ para volver a la pantalla final.'); };
   },
@@ -237,7 +242,7 @@ const Vida = {
       opciones: OBJETIVOS.map(o => ({ t: `${o.ic} ${o.nombre}`, fn: () => {
         const clase = parte > 5e6 ? 'rica' : parte > 2e5 ? 'alta' : viejo.clase === 'pobre' && parte < 2e4 ? 'pobre' : 'media';
         const heredados = (viejo.rasgos || []).map(x => x.id).filter(id => HEREDABLES.includes(id) && R.chance(0.4));
-        Estado.nuevaVida({ look: h.look, caracter: h.caracter, nombre: h.nombre, apellido: h.apellido, genero: h.genero, pais: viejo.pais, objetivo: o.id, reto: 'ninguno', generacion: viejo.generacion + 1, anio, dinastia, clase, heredados, slot: S.slot, dif: S.dif });
+        Estado.nuevaVida({ look: h.look, caracter: h.caracter, nombre: h.nombre, apellido: h.apellido, genero: h.genero, pais: viejo.pais, objetivo: o.id, reto: 'ninguno', generacion: viejo.generacion + 1, anio, era: S.era, dinastia, clase, heredados, slot: S.slot, dif: S.dif });
         const p = S.p;
         p.edad = Math.max(0, h.edad); p.clase = clase;
         p.st.apariencia = h.apa; p.st.inteligencia = h.int; p.st.felicidad = clamp(h.cercania - 20); p.st.salud = R.int(60, 100);
