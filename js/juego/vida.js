@@ -13,6 +13,7 @@ const Vida = {
     Sonido.tocar('paso');
     p.edad++; S.anio++;
     p.log.push({ edad: p.edad, anio: S.anio, l: [] });
+    Errores.seguro('Album.anual', () => Album.anual());
     Errores.seguro('this.economia', () => this.economia());
     Errores.seguro('Relaciones.anual', () => Relaciones.anual());
     Errores.seguro('Educacion.anual', () => Educacion.anual());
@@ -110,6 +111,7 @@ const Vida = {
       Efectos.celebrar('💫', 'Segunda oportunidad', `<p>Los médicos no se lo explican: deberías haber muerto por ${causa}.</p><p class="nota">Tu mejora de legado se consumió en esta vida.</p>`);
       return;
     }
+    Errores.seguro('Album.foto', () => Album.foto('🕯️', 'Tu última foto', null, p.st.felicidad >= 55 ? 'feliz' : 'neutral'));
     p.vivo = false; p.causa = causa;
     log(`🪦 <b>Moriste a los ${p.edad} años</b> por ${causa}.`, 'malo');
     Objetivos.revisar(true);
@@ -144,6 +146,7 @@ const Vida = {
           ${re.id !== 'ninguno' ? `<div class="kv"><span>Reto</span><b>${re.ic} ${re.nombre} ${p.retoCumplido ? '✅' : '❌'}</b></div>` : ''}
         </div></div>
       ${Recuerdo.grafica(p)}
+      ${(p.album || []).length ? `<div class="tarjeta"><h3>📔 Tu álbum de fotos</h3><div class="album tira">${p.album.map(f => Album.tarjeta(f)).join('')}</div><button class="btn sec" id="btn-album">📔 Abrir el álbum</button></div>` : ''}
       <div class="tarjeta" style="text-align:center"><h3>Cintas de esta vida</h3>
         <span class="cinta">${cintas[0].ic} ${cintas[0].n}</span><p class="nota">${cintas[0].d}</p>
         ${cintas.slice(1).map(c => `<span class="cinta sec">${c.ic} ${c.n}</span>`).join('')}</div>
@@ -159,6 +162,7 @@ const Vida = {
     $('#btn-nueva').onclick = () => { Estado.borrar(); Inicio.mostrar(); };
     if ($('#btn-legado')) $('#btn-legado').onclick = () => Legado.panel();
     $('#btn-compartir').onclick = () => Recuerdo.compartir();
+    if ($('#btn-album')) $('#btn-album').onclick = () => Album.abrir(p);
     if (this._legadoAnimado !== p) { this._legadoAnimado = p; Efectos.vibrar([30, 50, 30]); }
     $('#btn-ver-vida').onclick = () => { el.classList.add('oculto'); el.dataset.modo = 'revision'; $('#app').classList.remove('oculto'); toast('Toca ＋ para volver a la pantalla final.'); };
   },

@@ -39,6 +39,7 @@ const Efectos = {
   suspenso(titulo, fn, ms = 1400, ic = '⏳') { if (typeof Sonido !== 'undefined') Sonido.tocar('suspenso'); Modal.mostrar({ ic, titulo, espera: { ms: Ajustes.reducido() ? Math.min(ms, 600) : ms, fn } }); },
   /* Gran momento: modal dorado + confeti + vibración */
   celebrar(ic, titulo, texto) {
+    if (typeof Album !== 'undefined') Album.foto(ic, titulo, null, 'feliz');
     this.vibrar([30, 40, 70]);
     if (typeof Sonido !== 'undefined') Sonido.tocar('exito');
     const u = S && S.p ? S.p.usos : {};

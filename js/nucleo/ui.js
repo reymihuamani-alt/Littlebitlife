@@ -59,6 +59,7 @@ function render() {
   if (!S) return;
   const p = S.p;
   $('#avatar').innerHTML = avatarDe(p);
+  Escena.pintar();
   $('#nombre-jugador').textContent = `${p.nombre} ${p.apellido}`;
   $('#sub-jugador').textContent = `${PAISES[p.pais].bandera} ${p.edad} años · ${ocupacionTexto()}`;
   const d = $('#dinero-jugador'); d.textContent = fmt$(p.dinero); d.classList.toggle('neg', p.dinero < 0);

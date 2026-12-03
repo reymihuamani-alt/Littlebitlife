@@ -102,6 +102,22 @@ function servidor() {
   ok(r.importar, 'exportar e importar una partida conserva los datos');
   ok(r.respaldo, 'una partida dañada se recupera desde la copia anterior');
   ok(r.migra, 'las partidas antiguas se migran al formato actual');
+  // 4. Álbum de fotos y escena: hay fotos y la imagen para compartir se genera
+  const alb = await pg.evaluate(async () => {
+    Estado.nuevaVida({ genero: 'F', pais: 'Perú' }); Inicio.entrarJuego();
+    for (let i = 0; i < 40; i++) { Vida.cumplirAnios(); let n = 0; while (Modal.activo && n++ < 200) { const c = Modal.cfg; Modal.elegir(c.espera ? { fn: c.espera.fn } : (c.opciones || []).filter(o => !o.dis)[0] || {}); } if (!document.querySelector('#minijuego').classList.contains('oculto')) Pantalla.cerrar(); if (!S.p.vivo) break; }
+    let png = 0;
+    const orig = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { if (this.download) png = 1; };
+    navigator.canShare = () => false;
+    await Album.compartir(S.p);
+    HTMLAnchorElement.prototype.click = orig;
+    Album.abrir(); const abierto = !!document.querySelector('#modal .album'); Modal.elegir({});
+    Ajustes.set('escena', true); render();
+    return { fotos: S.p.album.length, png, abierto, escena: !!document.querySelector('#escena svg') };
+  });
+  ok(alb.fotos >= 4 && alb.abierto && alb.png, `álbum: ${alb.fotos} fotos, se abre y se comparte como imagen`);
+  ok(alb.escena, 'la escena del hogar se dibuja');
   ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
   errores.push(...r.atrapados);
   ok(!errores.length, `sin errores de JavaScript${errores.length ? ':\n   ' + [...new Set(errores)].slice(0, 10).join('\n   ') : ''}`);

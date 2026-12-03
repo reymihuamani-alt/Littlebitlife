@@ -243,6 +243,7 @@ const Relaciones = {
     r.tipo = 'conyuge'; r.prenup = prenup; r.anios = 0;
     p.cont.matrimonios++;
     log(`💒 ¡Te casaste con <b>${r.nombre}</b> (${tipoBoda.toLowerCase()})${prenup ? ', con acuerdo prenupcial' : ''}!`, 'raro');
+    Album.foto('💒', `Tu boda con ${r.nombre}`, r, 'feliz');
     Efectos.celebrar('💒', '¡Recién casad' + gx(p, 'o', 'a') + 's!', `<p>Tú y <b>${r.nombre}</b> se dieron el sí.</p>`);
     if (p.st.fama >= 40) Noticias.emitir(`Boda del año: ${p.nombre} ${p.apellido} se casó con ${r.nombre}.`);
     mod({ felicidad: 18 });
@@ -307,6 +308,7 @@ const Relaciones = {
         h.nombre = ($('#m-txt').value || '').trim() || h.nombre;
         p.rel.push(h); p.cont.hijos++;
         log(adoptado ? `🧸 Adoptaste a <b>${esc(h.nombre)}</b> (${edad} años).` : `👶 ¡Nació tu hij${gx(h, 'o', 'a')} <b>${esc(h.nombre)}</b>!`, 'raro');
+        Album.foto(adoptado ? '🧸' : '👶', adoptado ? `Llega ${h.nombre}` : `Nace ${h.nombre}`, h, 'feliz');
         Efectos.vibrar([30, 40, 70]); Efectos.confeti();
         mod({ felicidad: 15, estres: 6 });
         Estado.darLogro('padre');

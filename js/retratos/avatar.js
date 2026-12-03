@@ -29,6 +29,16 @@ const BOCETOS = ['f_b1', 'f_b2', 'f_b3', 'f_b4', 'f_b5', 'f_b6'];
 function semilla(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
 
 const Avatar = {
+  /* Expresión según el ánimo: feliz, neutral, triste, enojado o llora (se puede forzar con r._expr) */
+  expresion(r, st) {
+    if (r._expr) return r._expr;
+    const animo = (st.felicidad ?? 60) - 50, estres = st.estres ?? 20;
+    if (animo < -32) return 'llora';
+    if (estres > 78 && animo < 5) return 'enojado';
+    if (animo < -15) return 'triste';
+    if (animo > 18) return 'feliz';
+    return 'neutral';
+  },
   /* Rasgos fijos de una persona (se crean una vez) */
   look(r) {
     if (r.look) return r.look;
@@ -75,8 +85,10 @@ const Avatar = {
     // Colores de esta persona según su estado
     let piel = L.piel;
     if (salud < 35) piel = this.mezcla(piel, '#a3b18a', 0.22); else if (apa < 35) piel = this.mezcla(piel, '#9ca3af', 0.12);
-    const pelo = edad >= 52 ? this.mezcla(L.pelo, '#a8a29e', 0.45) : edad >= 45 && !F ? this.mezcla(L.pelo, '#a8a29e', 0.25) : L.pelo;
-    const linea = this.mezcla(L.pelo, '#0b0806', 0.82);
+    if (edad >= 65) piel = this.mezcla(piel, '#c8b4a4', Math.min(0.22, (edad - 60) / 110));
+    const pelo = edad >= 76 ? this.mezcla(L.pelo, '#eeeae6', 0.9) : edad >= 66 ? this.mezcla(L.pelo, '#d6d3d1', 0.72) : edad >= 58 ? this.mezcla(L.pelo, '#b5b0ab', 0.58) : edad >= 52 ? this.mezcla(L.pelo, '#a8a29e', 0.45) : edad >= 45 && !F ? this.mezcla(L.pelo, '#a8a29e', 0.25) : L.pelo;
+    const linea = this.mezcla(edad >= 66 ? '#6b625b' : L.pelo, '#0b0806', edad >= 66 ? 0.7 : 0.82);
+    const ex = this.expresion(r, st), arruga = this.mezcla(piel, '#3b1d10', 0.55);
     const peloRelleno = this.mezcla(pelo, '#ffffff', 0.16);
     const fondo = animo < -25 ? this.mezcla(L.fondo, '#94a3b8', 0.35) : L.fondo;
     const p = [];
@@ -126,6 +138,45 @@ const Avatar = {
         for (const [x, y] of [[oix, oiy], [odx, ody]]) p.push(`<ellipse cx="${x}" cy="${y}" rx="${ir * 1.9}" ry="0" fill="${piel}" stroke="${linea}" stroke-width="0.5"><animate attributeName="ry" values="0;0;${ir * 1.3};0" keyTimes="0;0.94;0.97;1" dur="${t}s" repeatCount="indefinite"/></ellipse>`);
       }
     }
+    // Vejez: arrugas, patas de gallo, surcos y papada que se marcan con los años
+    if (edad >= 58) {
+      const v = Math.min(1, (edad - 55) / 25), sw = (0.35 + v * 0.25).toFixed(2), op = (0.25 + v * 0.3).toFixed(2), arr = [];
+      const fy = Math.min(oiy, ody) - dist * 0.5, cx = (oix + odx) / 2, w = [];
+      for (let i = 0; i < (edad >= 70 ? 3 : 2); i++) { const yy = fy - i * dist * 0.11, ww = dist * (0.42 - i * 0.06); w.push(`M${cx - ww},${yy + 0.6} Q${cx},${yy - 0.9} ${cx + ww},${yy + 0.6}`); }
+      if (!tapados) for (const [x, y, sg] of [[oix, oiy, -1], [odx, ody, 1]]) {
+        const ox = x + sg * ir * 2.2;
+        w.push(`M${ox},${y - ir * 0.5} l${sg * dist * 0.09},${-dist * 0.05} M${ox},${y + ir * 0.2} l${sg * dist * 0.1},${dist * 0.02}`);
+        if (edad >= 68) w.push(`M${ox},${y + ir * 0.8} l${sg * dist * 0.08},${dist * 0.07}`);
+        w.push(`M${x - ir * 1.3},${y + ir * 1.6} Q${x},${y + ir * 2.5} ${x + ir * 1.3},${y + ir * 1.6}`);
+      }
+      // Surcos de la nariz a la boca
+      const ny = (Math.max(oiy, ody) + by) / 2;
+      w.push(`M${bx - dist * 0.22},${ny} Q${bx - dist * 0.36},${by - dist * 0.05} ${bx - dist * 0.3},${by + dist * 0.1} M${bx + dist * 0.22},${ny} Q${bx + dist * 0.36},${by - dist * 0.05} ${bx + dist * 0.3},${by + dist * 0.1}`);
+      if (edad >= 70) w.push(`M${bx - dist * 0.36},${by + dist * 0.2} Q${bx - dist * 0.4},${by + dist * 0.38} ${bx - dist * 0.3},${by + dist * 0.5} M${bx + dist * 0.36},${by + dist * 0.2} Q${bx + dist * 0.4},${by + dist * 0.38} ${bx + dist * 0.3},${by + dist * 0.5}`);
+      arr.push(`<path d="${w.join(' ')}" stroke="${arruga}" stroke-width="${sw}" fill="none" stroke-linecap="round" opacity="${op}"/>`);
+      // Mejillas que caen: sombra suave a los lados de la barbilla
+      p.push(`<radialGradient id="j${id}"><stop offset="0%" stop-color="${this.mezcla(piel, '#3b1d10', 0.5)}" stop-opacity="0.5"/><stop offset="100%" stop-color="${piel}" stop-opacity="0"/></radialGradient>`);
+      for (const sg of [-1, 1]) arr.push(`<ellipse cx="${bx + sg * dist * 0.5}" cy="${by + dist * 0.28}" rx="${dist * 0.2}" ry="${dist * 0.26}" fill="url(#j${id})" opacity="${(v * 0.6).toFixed(2)}"/>`);
+      // Manchas de la edad
+      if (edad >= 72) for (let i = 0; i < 3; i++) arr.push(`<circle cx="${(bx + (rnd() - 0.5) * dist * 1.4).toFixed(1)}" cy="${(fy + rnd() * dist * 0.3).toFixed(1)}" r="${(0.6 + rnd() * 0.5).toFixed(2)}" fill="#8b5a3c" opacity="0.25"/>`);
+      // Solo sobre la piel (no sobre el pelo ni la ropa)
+      p.push(`<g mask="url(#m${id})">${arr.join('')}</g>`);
+    }
+    // Expresión: se tapa la boca del dibujo y se dibuja una nueva; cejas y lágrimas
+    if (ex !== 'neutral') {
+      const mw = dist * 0.3, my = by + dist * 0.03;
+      p.push(`<radialGradient id="e${id}"><stop offset="55%" stop-color="${piel}"/><stop offset="100%" stop-color="${piel}" stop-opacity="0"/></radialGradient><ellipse cx="${bx}" cy="${my - dist * 0.03}" rx="${mw * 1.45}" ry="${dist * 0.21}" fill="url(#e${id})" mask="url(#m${id})"/>`);
+      const c = ex === 'feliz' ? dist * 0.13 : ex === 'triste' ? -dist * 0.08 : ex === 'llora' ? -dist * 0.11 : -dist * 0.06;
+      const lab2 = F && apa >= 40 ? this.mezcla('#e11d48', piel, 0.35) : this.mezcla(piel, '#9f1239', 0.4);
+      if (ex === 'feliz') p.push(`<path d="M${bx - mw},${my - dist * 0.02} Q${bx},${my + c * 1.6} ${bx + mw},${my - dist * 0.02} Q${bx},${my + c * 0.55} ${bx - mw},${my - dist * 0.02} Z" fill="#fff" stroke="${linea}" stroke-width="0.7" stroke-linejoin="round"/><path d="M${bx - mw * 0.75},${my + c * 0.85} Q${bx},${my + c * 1.25} ${bx + mw * 0.75},${my + c * 0.85}" stroke="${lab2}" stroke-width="0.8" fill="none" opacity="0.7"/>`);
+      else p.push(`<path d="M${bx - mw * 0.85},${my - c * 0.35} Q${bx},${my + c} ${bx + mw * 0.85},${my - c * 0.35}" stroke="${linea}" stroke-width="0.9" fill="none" stroke-linecap="round"/><path d="M${bx - mw * 0.5},${my + c * 0.3 + dist * 0.06} Q${bx},${my + c * 0.6 + dist * 0.09} ${bx + mw * 0.5},${my + c * 0.3 + dist * 0.06}" stroke="${lab2}" stroke-width="1" fill="none" opacity="0.55" stroke-linecap="round"/>`);
+      if (!tapados && (ex === 'enojado' || ex === 'triste' || ex === 'llora')) {
+        const sg = ex === 'enojado' ? 1 : -1, cy = (y) => y - ir * 2.4;
+        p.push(`<path d="M${oix - ir * 1.8},${cy(oiy) - sg * ir * 0.5} L${oix + ir * 1.6},${cy(oiy) + sg * ir * 0.7} M${odx + ir * 1.8},${cy(ody) - sg * ir * 0.5} L${odx - ir * 1.6},${cy(ody) + sg * ir * 0.7}" stroke="${this.mezcla(pelo, '#000', 0.45)}" stroke-width="${(ir * 0.55).toFixed(2)}" stroke-linecap="round" opacity="0.8"/>`);
+      }
+      if (ex === 'enojado') p.push(`<path d="M${(oix + odx) / 2 - ir * 0.5},${Math.min(oiy, ody) - ir * 2.1} l${ir * 0.25},${ir * 0.9} M${(oix + odx) / 2 + ir * 0.5},${Math.min(oiy, ody) - ir * 2.1} l${-ir * 0.25},${ir * 0.9}" stroke="${arruga}" stroke-width="0.5" opacity="0.6"/>`);
+      if (ex === 'llora' && !tapados) for (const [x, y] of [[oix, oiy], [odx, ody]]) p.push(`<path d="M${x - ir * 0.4},${y + ir * 1.2} q${-ir * 0.3},${dist * 0.2} ${ir * 0.1},${dist * 0.36} q${ir * 0.9},${ir * 0.1} ${ir * 0.5},${-ir * 1} z" fill="#7dd3fc" stroke="#38bdf8" stroke-width="0.4" opacity="0.85"/>`);
+    }
     // Lentes
     if (L.lentes && !tapados) {
       const w = dist * 0.36, h = dist * 0.27;
@@ -140,7 +191,7 @@ const Avatar = {
     const L = this.look(r), esJ = S && S.p === r;
     const st = esJ ? r.st : { apariencia: r.apa ?? 50, felicidad: 50 + ((r.cercania ?? 60) - 50) / 2, salud: 70, estres: 20 };
     const apa = st.apariencia, edad = Math.max(0, r.edad || 0), F = r.genero === 'F';
-    if (edad >= 14 && edad < 60 && typeof Ajustes !== 'undefined' && Ajustes.get('retratos') === 'dibujos') return this.svgDibujo(r, L, tam, apa, edad, F, esJ, st);
+    if (edad >= 14 && typeof Ajustes !== 'undefined' && Ajustes.get('retratos') === 'dibujos') return this.svgDibujo(r, L, tam, apa, edad, F, esJ, st);
     const rnd = semilla(String(L.sem));
     const nino = edad < 13, bebe = edad < 3, viejo = edad >= 60;
     const T = '#2b2622';
@@ -154,7 +205,8 @@ const Avatar = {
     const barbilla = bebe ? 70 : nino ? 72 : apa >= 70 ? (F ? 74 : 75) : 73;
     const mandibula = bebe ? 68 : nino ? 66 : apa >= 70 ? (F ? 62 : 66) : apa < 35 ? 69 : 65;
     const ojoR = (bebe ? 4.2 : nino ? 3.8 : 3) + (apa - 50) / 90;
-    const animo = (st.felicidad ?? 60) - 50;
+    const ex = this.expresion(r, st);
+    const animo = ex === 'feliz' ? Math.max(30, (st.felicidad ?? 60) - 50) : ex === 'neutral' ? 0 : ex === 'enojado' ? -18 : Math.min(-25, (st.felicidad ?? 60) - 50);
     const p = [];
     p.push(`<circle cx="50" cy="50" r="50" fill="${L.fondo}"/>`);
     // Pelo trasero (largo)
@@ -187,13 +239,17 @@ const Avatar = {
     if (F && !nino && apa >= 45) p.push(`<path d="M36.5,${45.5 - ojoR * 0.6} l-1.4,-1.3 M45.5,${45.5 - ojoR * 0.6} l1.4,-1.3 M54.5,${45.5 - ojoR * 0.6} l-1.4,-1.3 M63.5,${45.5 - ojoR * 0.6} l1.4,-1.3" stroke="${T}" stroke-width="0.9"/>`);
     // Cejas
     if (!bebe) { const cg = F ? 1.1 : 1.8 - (apa < 35 ? 0 : 0.2), cy = 41 - (animo < -20 ? -0.8 : 0); p.push(`<path d="M35.5,${cy} Q41,${cy - 2.2} 46,${cy - 0.4}" stroke="${this.mezcla(pelo, '#000', 0.3)}" stroke-width="${cg}" fill="none" stroke-linecap="round"/><path d="M54,${cy - 0.4 + asim * 0.5} Q59,${cy - 2.2 + asim * 0.5} 64.5,${cy + asim * 0.5}" stroke="${this.mezcla(pelo, '#000', 0.3)}" stroke-width="${cg}" fill="none" stroke-linecap="round"/>`); }
+    // Ceño fruncido y lágrimas
+    if (ex === 'enojado' && !bebe) p.push(`<path d="M35.5,38.6 L46,41.4 M64.5,38.6 L54,41.4" stroke="${this.mezcla(pelo, '#000', 0.4)}" stroke-width="${F ? 1.4 : 1.9}" stroke-linecap="round"/><path d="M48.6,40 l0.6,2.4 M51.4,40 l-0.6,2.4" stroke="${T}" stroke-width="0.5" opacity="0.5"/>`);
+    if (ex === 'llora') p.push(`<path d="M39.5,${50 + ojoR * 0.4} q-1.2,4 0.4,6.6 q2.2,0.2 1.3,-2.6 z M60.5,${50 + ojoR * 0.4} q-1.2,4 0.4,6.6 q2.2,0.2 1.3,-2.6 z" fill="#7dd3fc" stroke="#38bdf8" stroke-width="0.4"/>`);
     // Nariz
     p.push(`<path d="M50.5,49 Q48.4,55.5 50,56.6 Q51.5,57.2 52.3,56.4" stroke="${T}" stroke-width="0.85" fill="none" stroke-linecap="round"/>`);
     // Boca: sonríe según el ánimo
     const curva = Math.max(-3, Math.min(3.5, animo / 12));
     const labios = F && !nino && apa >= 40 ? '#d9677a' : this.mezcla(L.piel, '#9b4a4a', 0.45);
     if (F && !nino && apa >= 70) p.push(`<path d="M44,62 Q47,59.8 50,60.8 Q53,59.8 56,62 Q50,${65.6 + Math.max(0, curva) * 0.5} 44,62 Z" fill="${labios}" opacity="0.9"/>`);
-    p.push(`<path d="M44.5,62 Q50,${62 + curva} 55.5,62" stroke="${labios}" stroke-width="${F && !nino ? 2.2 : 1.5}" fill="none" stroke-linecap="round"/>`);
+    if (ex === 'feliz' && (nino || animo > 35)) p.push(`<path d="M44,61.4 Q50,${66.5 + (nino ? 0.6 : 0)} 56,61.4 Q50,63 44,61.4 Z" fill="#fff" stroke="${T}" stroke-width="0.8" stroke-linejoin="round"/>`);
+    else p.push(`<path d="M44.5,62 Q50,${62 + curva} 55.5,62" stroke="${labios}" stroke-width="${F && !nino ? 2.2 : 1.5}" fill="none" stroke-linecap="round"/>`);
     // Barba
     if (L.barba && !F && edad >= 18) p.push(this.barba(L.barba, pelo, izq, der, mandibula, barbilla));
     // Pelo delantero

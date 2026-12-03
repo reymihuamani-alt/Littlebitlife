@@ -28,7 +28,7 @@ const SCRIPTS = {
   mundo4:   ['multiverso', 'apocalipsis'],
   vida6:    ['familia', 'infancia'],
   carreras4:['futbol', 'musica'],
-  juego4:   ['guia', 'recuerdo', 'vida', 'main'],
+  juego4:   ['guia', 'recuerdo', 'escena', 'album', 'vida', 'main'],
 };
 // La carpeta es el nombre del grupo sin el número final
 const lista = () => Object.entries(SCRIPTS).flatMap(([g, fs_]) => fs_.map(f => `js/${g.replace(/\d+$/, '')}/${f}.js`));

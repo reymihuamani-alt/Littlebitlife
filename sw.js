@@ -1,7 +1,7 @@
 /* Service worker de Otra Vida: permite instalar el juego y jugar sin internet.
    Estrategia: responde desde la caché al instante y actualiza en segundo plano.
    No lo edites a mano: la lista y la versión las genera `npm run construir`. */
-const VERSION = 'otravida-73778e1aab';
+const VERSION = 'otravida-9e8cf9d1fb';
 const ARCHIVOS = [
   './', 'index.html', 'manifest.json', 'css/estilos.css', 'iconos/icono-192.png', 'iconos/icono-512.png',
   'iconos/icono.svg', 'retratos/f_a1.png', 'retratos/f_a1_b.png', 'retratos/f_a1_m.png', 'retratos/f_a1_p.png', 'retratos/f_a1_r.png',
@@ -36,8 +36,8 @@ const ARCHIVOS = [
   'js/carreras/realeza.js', 'js/mundo/eventos.js', 'js/juego/objetivos.js', 'js/juego/actividades.js', 'js/vida/rasgos.js', 'js/juego/legado.js',
   'js/mundo/historias.js', 'js/mundo/coleccion.js', 'js/mundo/mercadonegro.js', 'js/vida/amorios.js', 'js/vida/crianza.js', 'js/mundo/noticias.js',
   'js/mundo/asesino.js', 'js/vida/habilidades.js', 'js/vida/barrio.js', 'js/mundo/multiverso.js', 'js/mundo/apocalipsis.js', 'js/vida/familia.js',
-  'js/vida/infancia.js', 'js/carreras/futbol.js', 'js/carreras/musica.js', 'js/juego/guia.js', 'js/juego/recuerdo.js', 'js/juego/vida.js',
-  'js/juego/main.js',
+  'js/vida/infancia.js', 'js/carreras/futbol.js', 'js/carreras/musica.js', 'js/juego/guia.js', 'js/juego/recuerdo.js', 'js/juego/escena.js',
+  'js/juego/album.js', 'js/juego/vida.js', 'js/juego/main.js',
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

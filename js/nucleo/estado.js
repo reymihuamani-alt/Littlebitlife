@@ -51,7 +51,7 @@ const Estado = {
       usos: {}, log: [], generacion: cfg.generacion || 1, dios: false, licencia: false, vistos: {}, hilos: [],
       rasgos: Rasgos.generar({ talento: Legado.tiene('talento'), vision: Legado.tiene('vision'), elegido: cfg.rasgo, heredados: cfg.heredados || [] }),
     };
-    S = { v: 3, slot: cfg.slot || null, dif: cfg.dif || 'realista', anio: cfg.anio || 2026, p, eco: { estado: 'normal', anios: 0 }, cine: { tendencias: {} }, dinastia: cfg.dinastia || { millonarios: [] } };
+    S = { v: VERSION_PARTIDA, slot: cfg.slot || null, dif: cfg.dif || 'realista', anio: cfg.anio || 2026, p, eco: { estado: 'normal', anios: 0 }, cine: { tendencias: {} }, dinastia: cfg.dinastia || { millonarios: [] } };
     Cine.nuevasTendencias();
 
     // Familia
@@ -91,6 +91,7 @@ const Estado = {
     const vistos = p.rasgos.filter(x => x.visto);
     if (vistos.length) log(`🧬 Tus rasgos: ${vistos.map(x => `<b>${RASGOS_VIDA[x.id].ic} ${RASGOS_VIDA[x.id].n}</b>`).join(', ')}.`, 'raro');
     if (p.rasgos.some(x => !x.visto)) log('❔ Tienes rasgos ocultos que descubrirás con los años.', 'gris');
+    if (typeof Album !== 'undefined') Album.foto('👶', 'Tu primera foto', null, 'feliz');
     return S;
   },
 
