@@ -4,7 +4,7 @@
    ventanas emergentes. Se guardan en este navegador.
    ========================================================= */
 const CLAVE_AJUSTES = 'otravida_ajustes_v1';
-const AJUSTES_DEF = { animaciones: 'completas', vibracion: true, sonido: true, moneda: true, ventanas: 'normales', retratos: 'dibujos', escena: true, terror: 'inquietante' };
+const AJUSTES_DEF = { animaciones: 'completas', vibracion: true, sonido: true, moneda: true, ventanas: 'normales', retratos: 'dibujos', escena: true, terror: 'inquietante', musica: true };
 const Ajustes = {
   _c: null,
   todos() {
@@ -19,7 +19,7 @@ const Ajustes = {
   panel() {
     Panel.abrir('Ajustes', () => {
       const a = this.todos();
-      const alt = (ic, t, s, k, valores, etiquetas) => ({ ic, t: `${t}: ${etiquetas[valores.indexOf(a[k])]}`, s, fn: () => { const i = (valores.indexOf(a[k]) + 1) % valores.length; this.set(k, valores[i]); if (k === 'moneda' || k === 'retratos' || k === 'escena') render(); } });
+      const alt = (ic, t, s, k, valores, etiquetas) => ({ ic, t: `${t}: ${etiquetas[valores.indexOf(a[k])]}`, s, fn: () => { const i = (valores.indexOf(a[k]) + 1) % valores.length; this.set(k, valores[i]); if (k === 'moneda' || k === 'retratos' || k === 'escena') render(); if (k === 'sonido') Melodia.alternar(); } });
       return [
         { sec: 'Experiencia' },
         alt('✨', 'Animaciones', 'Confeti, números flotantes y destellos', 'animaciones', ['completas', 'reducidas'], ['completas', 'reducidas']),
@@ -29,6 +29,7 @@ const Ajustes = {
         { ic: '👻', t: `Nivel de terror: ${{ apagado: 'apagado', inquietante: 'inquietante', terror: 'terror (con sustos)' }[a.terror || 'inquietante']}`, s: 'Casas embrujadas, OVNIs, noches de miedo. "Terror" incluye sustos con grito y figura', fn: () => { const v = ['apagado', 'inquietante', 'terror'], n = v[(v.indexOf(a.terror || 'inquietante') + 1) % 3]; this.set('terror', n); if (n === 'terror') toast('⚠️ Sustos con sonido fuerte y vibración. Baja el volumen si estás en público.'); } },
         alt('📳', 'Vibración', 'En el celular, en los grandes momentos', 'vibracion', [true, false], ['activada', 'desactivada']),
         alt('🔊', 'Sonido', 'Efectos cortos de éxito, fracaso y suspenso', 'sonido', [true, false], ['activado', 'desactivado']),
+        { ic: '🎵', t: `Música de fondo: ${a.musica === false ? 'desactivada' : 'activada'}`, s: 'Melodía que cambia con tu etapa de la vida y tu ánimo', fn: () => { this.set('musica', a.musica === false); Melodia.alternar(); } },
         alt('💱', 'Moneda', 'Mostrar el dinero en la moneda de tu país', 'moneda', [true, false], ['moneda local', 'dólares']),
         { ic: '🛸', t: `Modo absurdo: ${Absurdo.activo() ? 'activado' : 'desactivado'}`, s: 'Ciencia loca, abducciones, multiverso… o vida 100% realista', fn: () => Absurdo.alternar() },
         { ic: '🌓', t: 'Tema claro / oscuro', fn: () => { const r = document.documentElement; const oscuro = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = oscuro ? 'light' : 'dark'; try { localStorage.setItem('otravida_tema', r.dataset.theme); } catch (e) {} } },

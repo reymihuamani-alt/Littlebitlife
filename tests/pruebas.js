@@ -180,6 +180,23 @@ function servidor() {
   ok(r.terror === 6, 'momentos de terror: casa embrujada, OVNIs, hallazgo, noches de miedo y parálisis (con y sin modo absurdo)');
   ok(r.perfil, 'tocar el retrato abre "Mi perfil"');
   ok(alb.escena, 'la escena del hogar se dibuja');
+  // 5. Audio, escena animada y contenido nuevo
+  const av = await pg.evaluate(async () => {
+    Estado.nuevaVida({ genero: 'M', pais: 'Perú' }); Inicio.entrarJuego(); let n = 0; while (Modal.activo && n++ < 50) Modal.elegir((Modal.cfg.opciones || [])[0] || {});
+    // Sin un toque real el navegador puede dejar el audio en pausa: se compone a mano
+    Melodia.iniciar(); const a = Sonido.ac(); for (let i = 0; i < 24; i++) Melodia.tocarPaso(a.currentTime + i * 0.2);
+    const musica = Melodia.paso >= 24 && Melodia.compas >= 3;
+    ['toque', 'cumple', 'boda', 'bebe', 'graduacion', 'logro', 'caja', 'muerte', 'amor', 'alarma', 'triste'].forEach(t => { Sonido.ultimoGrande = 0; Sonido.tocar(t); });
+    Melodia.detener();
+    const estaciones = new Set(); for (let a = 2026; a < 2030; a++) { S.anio = a; estaciones.add(Escena.estacion()); render(); }
+    const animada = !!document.querySelector('#escena svg animateTransform, #escena svg animate');
+    const ids = EVENTOS.filter(e => e.id.startsWith('c_')).length;
+    S.p.edad = 30; S.p.vivo = true; Pasatiempos.abrir(); const hob = document.querySelectorAll('#panel .item').length; document.querySelector('#panel .item').click(); Panel.cerrar();
+    return { musica, estaciones: estaciones.size, animada, ids, hob };
+  });
+  ok(av.musica, 'la música de fondo generativa suena');
+  ok(av.estaciones === 4 && av.animada, `la escena tiene 4 estaciones y animaciones (${av.estaciones}, ${av.animada})`);
+  ok(av.ids >= 40 && av.hob >= 12, `contenido nuevo: ${av.ids} eventos y ${av.hob} pasatiempos`);
   ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
   errores.push(...r.atrapados);
   ok(!errores.length, `sin errores de JavaScript${errores.length ? ':\n   ' + [...new Set(errores)].slice(0, 10).join('\n   ') : ''}`);

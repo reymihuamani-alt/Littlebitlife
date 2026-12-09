@@ -17,6 +17,8 @@ const Album = {
   /* Toma una foto: ic y título del momento; con, una persona que sale contigo; forzar, la expresión */
   foto(ic, t, con, expr) {
     if (!S || !S.p) return;
+    const SON = { '💒': 'boda', '👶': 'bebe', '🧸': 'bebe', '🎓': 'graduacion', '💘': 'amor', '💍': 'amor', '🏆': 'logro', '💰': 'caja', '🏠': 'caja' };
+    if (SON[ic] && typeof Sonido !== 'undefined') Sonido.tocar(SON[ic]);
     const p = S.p; p.album = p.album || [];
     // Una foto por momento y año (evita repetidas)
     if (p.album.some(f => f.edad === p.edad && (f.t === t || f.ic === ic))) return;

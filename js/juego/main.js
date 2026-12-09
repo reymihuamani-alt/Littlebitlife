@@ -176,5 +176,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#avatar').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') perfil(); };
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
   $('#btn-guia').onclick = () => { if (S && S.p && S.p.vivo && !Modal.activo) { Panel.cerrar(); Guia.panel(); } };
+  // Toque suave en cada botón y música de fondo tras el primer gesto
+  document.addEventListener('click', e => { if (e.target.closest('button, .item, .opcion')) Sonido.tocar('toque'); }, true);
+  Melodia.preparar();
   Inicio.mostrar();
 });

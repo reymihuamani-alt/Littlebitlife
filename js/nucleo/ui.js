@@ -60,15 +60,24 @@ function render() {
   const p = S.p;
   $('#avatar').innerHTML = avatarDe(p);
   Escena.pintar();
+  document.body.classList.toggle('reducido', Ajustes.reducido());
   $('#nombre-jugador').textContent = `${p.nombre} ${p.apellido}`;
   $('#sub-jugador').textContent = `${PAISES[p.pais].bandera} ${p.edad} años · ${ocupacionTexto()}`;
   const d = $('#dinero-jugador'); d.textContent = fmt$(p.dinero); d.classList.toggle('neg', p.dinero < 0);
+  // Ganancia grande de dinero: caja registradora y destello
+  if (render._quien === p && p.dinero - render._din > Math.max(1000 * eco(), Math.abs(render._din) * 0.25)) { Sonido.tocar('caja'); d.classList.remove('sube'); void d.offsetWidth; d.classList.add('sube'); }
+  render._quien = p; render._din = p.dinero;
   const ob = OBJETIVOS.find(o => o.id === p.objetivo);
   const re = RETOS.find(r => r.id === p.reto);
   $('#barra-objetivo').innerHTML = `${Tiempo.texto() ? `<span class="horas">${Tiempo.texto()}</span> ` : ''}${ob.ic} Objetivo: <b>${ob.nombre}</b>${p.objCumplido ? ' ✅' : ''} — ${esc(Objetivos.pista())}${re && re.id !== 'ninguno' ? ` · ${re.ic} Reto: <b>${re.nombre}</b>${p.retoCumplido ? ' ✅' : ''}` : ''}`;
   // registro
   const reg = $('#registro');
   reg.innerHTML = p.log.slice(-60).map(e => `<div class="anio"><h4>Edad ${e.edad} · ${e.anio}${e.mes ? ` · 🧟 mes ${e.mes}` : ''}</h4>${resumenAnio(e)}${e.l.map(([t, c]) => `<p class="${c}">${t}</p>`).join('') || `<p class="gris">${e.mes ? 'Un mes sin novedades.' : 'Un año tranquilo.'}</p>`}</div>`).join('');
+  // Cada año se tiñe según cómo te fue; el año recién vivido entra con animación
+  for (const c of reg.children) { const b = c.querySelectorAll('p.bueno').length, m = c.querySelectorAll('p.malo').length, r = c.querySelectorAll('p.raro').length; c.classList.add(r && r >= b && r >= m ? 'tono-raro' : b > m ? 'tono-bueno' : m > b ? 'tono-malo' : 'tono-neutro'); }
+  const clave = `${p.nombre}|${p.edad}|${S.anio}`, ult = reg.lastElementChild;
+  if (ult && render._anio !== clave && render._anio) ult.classList.add('nuevo');
+  render._anio = clave;
   reg.scrollTop = reg.scrollHeight;
   // stats
   const keys = ['felicidad', 'salud', 'inteligencia', 'apariencia', 'estres', 'fama'];

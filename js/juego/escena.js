@@ -16,6 +16,20 @@ const Escena = {
     ninez: ['#bae6fd', '#fde68a'], juventud: ['#60a5fa', '#bfdbfe'], adultez: ['#7dd3fc', '#fed7aa'],
     vejez: ['#a78bfa', '#fdba74'], fin: ['#1e293b', '#475569'], carcel: ['#64748b', '#cbd5e1'], apoc: ['#7f1d1d', '#f97316'],
   },
+  /* Estación del año (cambia cada año jugado; el hemisferio no importa en un juego) */
+  ESTACIONES: ['primavera', 'verano', 'otono', 'invierno'],
+  estacion() { return this.ESTACIONES[((S.anio % 4) + 4) % 4]; },
+  quieta() { return typeof Ajustes !== 'undefined' && Ajustes.reducido(); },
+  /* Animación SMIL (se omite con animaciones reducidas) */
+  mov(attr, vals, dur, extra = '') { return this.quieta() ? '' : `<animate attributeName="${attr}" values="${vals}" dur="${dur}s" repeatCount="indefinite" ${extra}/>`; },
+  tras(vals, dur, extra = '') { return this.quieta() ? '' : `<animateTransform attributeName="transform" type="translate" values="${vals}" dur="${dur}s" repeatCount="indefinite" ${extra}/>`; },
+  /* Árbol que cambia con la estación */
+  arbol(x, est, noche) {
+    const copa = noche ? '#14532d' : { primavera: '#4ade80', verano: '#16a34a', otono: '#ea580c', invierno: '#e2e8f0' }[est];
+    let f = '';
+    if (est === 'primavera' && !noche) f = [[-6, -4], [5, -8], [2, 3], [-3, -12]].map(([dx, dy]) => `<circle cx="${x + dx}" cy="${70 + dy}" r="1.8" fill="#f9a8d4"/>`).join('');
+    return `<rect x="${x - 2}" y="78" width="4" height="18" fill="#78350f"/><g>${this.quieta() ? '' : `<animateTransform attributeName="transform" type="rotate" values="-1.5 ${x} 96;1.5 ${x} 96;-1.5 ${x} 96" dur="5s" repeatCount="indefinite"/>`}<ellipse cx="${x}" cy="68" rx="13" ry="14" fill="${copa}"/><ellipse cx="${x - 6}" cy="74" rx="8" ry="7" fill="${copa}" opacity="0.85"/>${f}</g>`;
+  },
   oculta() { return Ajustes.get('escena') === false; },
   alternar() { Ajustes.set('escena', this.oculta()); render(); },
   /* Retrato pequeño colocado dentro del dibujo */
@@ -67,22 +81,36 @@ const Escena = {
     const s = [];
     s.push(`<defs><linearGradient id="esc-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`);
     s.push(`<rect width="360" height="110" fill="url(#esc-cielo)"/>`);
-    if (noche) { for (let i = 0; i < 18; i++) s.push(`<circle cx="${(i * 47) % 360}" cy="${(i * 29) % 60 + 6}" r="0.9" fill="#fff" opacity="0.8"/>`); s.push(`<circle cx="300" cy="22" r="10" fill="#f1f5f9"/><circle cx="305" cy="19" r="9" fill="${c1}"/>`); }
-    else s.push(`<circle cx="${sx}" cy="${sy}" r="${et === 'vejez' ? 13 : 10}" fill="${et === 'vejez' || apoc ? '#fb923c' : '#fde047'}" opacity="0.95"/>`);
+    if (noche) { for (let i = 0; i < 18; i++) s.push(`<circle cx="${(i * 47) % 360}" cy="${(i * 29) % 60 + 6}" r="0.9" fill="#fff" opacity="0.8">${this.mov('opacity', '0.9;0.2;0.9', 2 + (i % 5), `begin="${(i % 7) * 0.4}s"`)}</circle>`); s.push(`<circle cx="300" cy="22" r="10" fill="#f1f5f9"/><circle cx="305" cy="19" r="9" fill="${c1}"/>`); }
+    else { const sc = et === 'vejez' || apoc ? '#fb923c' : '#fde047', r = et === 'vejez' ? 13 : 10; s.push(`<circle cx="${sx}" cy="${sy}" r="${r + 6}" fill="${sc}" opacity="0.25">${this.mov('r', `${r + 4};${r + 9};${r + 4}`, 4)}</circle><circle cx="${sx}" cy="${sy}" r="${r}" fill="${sc}" opacity="0.95"/>`); }
     // Nubes según el ánimo: más nubes y grises si estás mal
     const fel = p.st.felicidad, nubes = fel < 30 ? 4 : fel < 60 ? 2 : 1, gris = fel < 30 ? '#cbd5e1' : '#fff';
-    for (let i = 0; i < nubes; i++) { const nx = 50 + i * 85, ny = 16 + (i % 2) * 10; s.push(`<g fill="${gris}" opacity="0.9"><ellipse cx="${nx}" cy="${ny}" rx="16" ry="6"/><ellipse cx="${nx + 10}" cy="${ny - 4}" rx="10" ry="6"/></g>`); }
-    if (fel < 20 && p.vivo) for (let i = 0; i < 16; i++) s.push(`<path d="M${(i * 23) % 360},${30 + (i * 13) % 50} l-2,6" stroke="#60a5fa" stroke-width="1" opacity="0.7"/>`);
+    for (let i = 0; i < nubes; i++) { const nx = 50 + i * 85, ny = 16 + (i % 2) * 10; s.push(`<g fill="${gris}" opacity="0.9">${this.tras(`0,0;${30 + i * 8},0;0,0`, 40 + i * 13)}<ellipse cx="${nx}" cy="${ny}" rx="16" ry="6"/><ellipse cx="${nx + 10}" cy="${ny - 4}" rx="10" ry="6"/></g>`); }
+    const est = this.estacion(), era = +(S.era || 2026);
+    if (fel < 20 && p.vivo) for (let i = 0; i < 22; i++) s.push(`<path d="M${(i * 23) % 360},${(i * 13) % 50} l-2,7" stroke="#60a5fa" stroke-width="1" opacity="0.7">${this.tras('0,0;-8,60', 0.9 + (i % 4) * 0.15, `begin="${(i % 6) * 0.15}s"`)}</path>`);
+    else if (est === 'invierno' && p.vivo && !apoc) for (let i = 0; i < 20; i++) s.push(`<circle cx="${(i * 37) % 360}" cy="${(i * 11) % 30}" r="${1 + (i % 2) * 0.6}" fill="#fff" opacity="0.9">${this.tras(`0,0;${i % 2 ? 8 : -8},50;0,100`, 6 + (i % 5), `begin="${-(i % 6)}s"`)}</circle>`);
+    else if (est === 'otono' && p.vivo && !apoc) for (let i = 0; i < 7; i++) s.push(`<ellipse cx="${30 + i * 47}" cy="40" rx="2.4" ry="1.3" fill="${i % 2 ? '#f97316' : '#facc15'}">${this.tras(`0,0;12,30;-6,58`, 7 + i, `begin="${-i * 1.3}s"`)}</ellipse>`);
+    if (apoc) for (let i = 0; i < 14; i++) s.push(`<circle cx="${(i * 29) % 360}" cy="${(i * 17) % 40}" r="1.1" fill="#a8a29e" opacity="0.8">${this.tras('0,0;10,70', 8 + (i % 4), `begin="${-(i % 8)}s"`)}</circle>`);
+    // Pájaros de día cuando la vida va bien
+    if (!noche && !apoc && !p.carcel && fel >= 40 && est !== 'invierno') for (let i = 0; i < 2; i++) s.push(`<g>${this.tras(`-30,${10 + i * 8};390,${4 + i * 10}`, 22 + i * 7, `begin="${-i * 9}s"`)}<path d="M0,20 q3,-3 6,0 q3,-3 6,0" stroke="#334155" stroke-width="1" fill="none">${this.mov('d', 'M0,20 q3,-3 6,0 q3,-3 6,0;M0,20 q3,2 6,0 q3,2 6,0;M0,20 q3,-3 6,0 q3,-3 6,0', 0.6)}</path></g>`);
+    // Auto volador cruzando en el futuro
+    if (era >= 2050 && !apoc && !noche) s.push(`<g>${this.tras('-40,0;400,-6', 11)}<text x="0" y="30" font-size="13">🚀</text></g>`);
+    // Avión a lo lejos de vez en cuando
+    else if (!noche && !apoc && S.anio % 3 === 0) s.push(`<g opacity="0.7">${this.tras('400,0;-40,8', 26)}<text x="0" y="14" font-size="9">✈️</text></g>`);
     // Suelo
     const ciudad = ['alquiler', 'torre', 'carcel'].includes(tipo);
-    s.push(`<rect y="96" width="360" height="14" fill="${apoc ? '#57534e' : ciudad ? '#9ca3af' : noche ? '#334155' : '#4ade80'}"/>`);
+    s.push(`<rect y="96" width="360" height="14" fill="${apoc ? '#57534e' : ciudad ? '#9ca3af' : noche ? '#334155' : { invierno: '#f1f5f9', otono: '#a3a34a', verano: '#4ade80', primavera: '#86efac' }[est]}"/>`);
+    if (!ciudad && !apoc && !noche && est === 'primavera') for (let i = 0; i < 9; i++) s.push(`<circle cx="${110 + i * 26}" cy="${100 + (i % 3) * 3}" r="1.6" fill="${['#f472b6', '#facc15', '#fff'][i % 3]}"/>`);
     if (ciudad) s.push(`<path d="M0,103 h360" stroke="#f8fafc" stroke-width="1.2" stroke-dasharray="10 8"/>`);
     else s.push(`<path d="M0,96 h360" stroke="${noche ? '#1e293b' : '#16a34a'}" stroke-width="2"/>`);
     // Edificios de fondo en la ciudad
     if (ciudad && !apoc) for (let i = 0; i < 4; i++) s.push(`<rect x="${200 + i * 40}" y="${50 + (i % 2) * 14}" width="32" height="${46 - (i % 2) * 14}" fill="${noche ? '#0f172a' : '#94a3b8'}" opacity="0.6"/>`);
     else if (!apoc) s.push(`<path d="M190,96 q30,-40 60,-8 q25,-30 60,0 q25,-22 50,4 L360,96 Z" fill="${noche ? '#1e293b' : '#86efac'}" opacity="0.7"/>`);
+    if (!ciudad && !apoc) s.push(this.arbol(172, est, noche));
     // La vivienda
     s.push(this.edificio(tipo, 14));
+    // Humo de chimenea en las casas
+    if (['padres', 'cabana', 'vinedo'].includes(tipo) && !apoc && (est === 'invierno' || est === 'otono' || noche)) for (let i = 0; i < 3; i++) s.push(`<circle cx="62" cy="26" r="3" fill="#e2e8f0" opacity="0">${this.tras('0,0;-6,-20;-12,-34', 4, `begin="${i * 1.3}s"`)}${this.mov('opacity', '0;0.7;0', 4, `begin="${i * 1.3}s"`)}${this.mov('r', '2;5;8', 4, `begin="${i * 1.3}s"`)}</circle>`);
     if (apoc) s.push(`<path d="M14,96 l20,-30 l15,12 l18,-26 l20,22 l30,-10 v32 Z" fill="#292524" opacity="0.55"/><circle cx="120" cy="30" r="14" fill="#44403c" opacity="0.4"/>`);
     // Autos y lujos de tu propiedad (los más caros primero)
     const vehiculos = p.bienes.filter(b => b.tipo === 'auto' || /Yate|Jet|Helicóptero/.test(b.n)).sort((a, b) => b.valor - a.valor).slice(0, 2);
@@ -100,7 +128,13 @@ const Escena = {
     if (!p.vivo) s.push(`<text x="${x0}" y="58" font-size="16" text-anchor="middle">🪦</text>`);
     // Mascotas
     p.mascotas.filter(m => m.vivo).slice(0, 2).forEach((m, i) => s.push(`<text x="${330 - i * 22}" y="104" font-size="16" text-anchor="middle">${m.ic}</text>`));
-    return `<svg viewBox="0 0 360 110" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Tu hogar">${s.join('')}</svg>`;
+    // Época: fotos sepia en 1950, tonos cálidos en 1975, brillo neón en 2050
+    const tinte = era <= 1960 ? '<rect width="360" height="110" fill="#a16207" opacity="0.22" style="mix-blend-mode:multiply"/>' : era <= 1985 ? '<rect width="360" height="110" fill="#f59e0b" opacity="0.1"/>' : era >= 2050 ? '<rect width="360" height="110" fill="url(#esc-neon)" opacity="0.18"/>' : '';
+    if (era >= 2050) s[0] = s[0].replace('</defs>', '<linearGradient id="esc-neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs>');
+    // Viñeta suave para dar profundidad
+    const vin = '<radialGradient id="esc-vin" cx="0.5" cy="0.45" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.22"/></radialGradient>';
+    s[0] = s[0].replace('</defs>', vin + '</defs>');
+    return `<svg viewBox="0 0 360 110" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Tu hogar">${s.join('')}${tinte}<rect width="360" height="110" fill="url(#esc-vin)" pointer-events="none"/></svg>`;
   },
   pintar() {
     const el = $('#escena'); if (!el || !S || !S.p) return;

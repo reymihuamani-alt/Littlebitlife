@@ -10,7 +10,7 @@ const Vida = {
     const p = S.p;
     Panel.cerrar();
     this.cerrarAnio();
-    Sonido.tocar('paso');
+    Sonido.tocar([13, 18, 30, 40, 50, 60, 70, 80, 90, 100].includes(p.edad + 1) ? 'cumple' : 'paso');
     p.edad++; S.anio++;
     p.log.push({ edad: p.edad, anio: S.anio, l: [] });
     Errores.seguro('Album.anual', () => Album.anual());
@@ -119,6 +119,7 @@ const Vida = {
     }
     Errores.seguro('Album.foto', () => Album.foto('🕯️', 'Tu última foto', null, p.st.felicidad >= 55 ? 'feliz' : 'neutral'));
     p.vivo = false; p.causa = causa;
+    Sonido.tocar('muerte');
     log(`🪦 <b>Moriste a los ${p.edad} años</b> por ${causa}.`, 'malo');
     Objetivos.revisar(true);
     Legado.registrarMuerte();

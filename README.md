@@ -21,7 +21,7 @@ La partida y los logros se guardan automáticamente en el navegador.
 - **Ajustes:** animaciones, ventanas, vibración, sonido, moneda local (soles, pesos, euros, libras…), modo absurdo y tema.
 - **Dificultad:** fácil, realista o despiadada.
 - **Gráfica de tu vida** (patrimonio, felicidad y salud) y **tarjeta para compartir** al morir.
-- **App instalable** y jugable sin conexión, con **sonidos** sintetizados opcionales.
+- **App instalable** y jugable sin conexión, con **música de fondo generativa** (cambia con tu etapa y tu ánimo) y **efectos de sonido** sintetizados: cumpleaños, boda, bebé, graduación, logros, caja registradora, despedida…
 
 
 
@@ -56,6 +56,8 @@ La partida y los logros se guardan automáticamente en el navegador.
 | **Fin del mundo** | Un brote que empieza como rumor en el noticiero, te deja prepararte (provisiones, refuerzos) y luego cambia las reglas: el tiempo avanza por meses y sobrevives con comida, agua, medicinas, materiales y munición, defendiendo tu refugio con tu grupo frente a hordas, saqueadores, enfermedades e infecciones hasta el rescate. Elige el objetivo "Superviviente" para vivirlo seguro. |
 | **Retratos y carácter** | Desde los 14 años se usan retratos dibujados a mano de una población variada, elegidos según su nivel de apariencia y coloreados con su propio tono de piel, color de pelo, ropa y fondo, con sombras, brillo en el pelo y en los ojos, color de iris, rubor y labios según su ánimo, pecas, lunares, barba, lentes y ojeras; en los retratos grandes parpadean. Los dibujos cortados se completaron y los bocetos de trazo suelto se reforzaron (y salen menos que los dibujos limpios); los niños usan retratos ilustrados generados (piel, pelo, ojos, peinado, lentes, barba, canas, arrugas). En Ajustes puedes cambiar entre *dibujos* e *ilustrados*. Los retratos cambian con la apariencia y la edad, y los hijos heredan rasgos de sus padres. Todos tienen un carácter aleatorio (amable, gracioso, gruñón, generoso, tacaño, leal, coqueto, celoso, materialista, ambicioso, perezoso, intelectual, romántico, fiestero, dramático, sereno) que afecta conversaciones, préstamos, regalos, fidelidad y celos; el tuyo influye en tu trabajo, estudios y tiempo libre. |
 | **Momentos de terror** | Nivel de terror en Ajustes: *apagado*, *inquietante* (atmósfera y sonidos) o *terror* (sustos con grito sintetizado, vibración, pantalla que tiembla y una figura que se lanza a la pantalla; nunca para niños ni con destellos). Casa embrujada en 4 capítulos, OVNIs con video viral y hombres de negro, un hallazgo rarísimo que no es de este mundo, noches de miedo (campamento, ouija, cementerio, la llamada de las 3:33, la muñeca de la abuela), parálisis del sueño y miedos de la infancia. En vida realista todo es ambiguo y a veces tiene explicación; con el modo absurdo, los fantasmas y los alienígenas son reales. Seis finales nuevos en la galería. |
+| **Escena viva** | El dibujo de tu hogar se mueve: nubes, pájaros, humo de chimenea, estrellas que titilan y lluvia cuando estás triste. Cambia con las **4 estaciones** (nieve, hojas, flores) y con la **época** (sepia en 1950, neón y naves en 2050). |
+| **Más contenido** | Más de 40 eventos nuevos para todas las edades (primer diente, examen de manejo, crisis de la mediana edad, memorias en la vejez…), 16 **pasatiempos**, más noticias, chismes, mascotas (cuy, alpaca, caballo…), nombres y barrios. |
 | **Mi perfil** | Toca tu retrato, tu nombre o tus estadísticas: retrato grande con tu ánimo, una frase que te define, las 7 estadísticas con su cambio en el año (▲▼), carácter y rasgos, dinero (patrimonio, ingresos, gastos, deudas), estudios y trabajo, salud y esperanza de vida estimada, habilidades, vida social (pareja, mejor amigo, rival), récords de la vida, gráficas y accesos al álbum, árbol, logros y finales. |
 | **Reto semanal** | Cada semana, todos los jugadores empiezan la misma vida (nombre, país, época, origen, objetivo y reto). Al morir obtienes un puntaje, se guarda tu mejor marca de la semana y puedes compartir el resultado. |
 | **Épocas de nacimiento** | Nace en 1950, 1975, 2000, hoy o en 2050. Las grandes épocas ocurren en su año real (crisis del petróleo de 1973, fiebre de las puntocom, burbuja de 2004–2008, pandemia de 2020…) y la esperanza de vida cambia según la época. |
@@ -94,7 +96,7 @@ Las pruebas levantan un servidor local, abren el juego en Chromium y verifican l
 index.html            Página principal
 css/estilos.css       Estilos (modo claro y oscuro, diseño móvil)
 js/nucleo/            Base: utilidades y registro de errores, datos, interfaz (paneles y ventanas),
-                      ajustes y monedas, tiempo libre, efectos, sonido, estado y partidas
+                      ajustes y monedas, tiempo libre, efectos, sonido, música, estado y partidas
 js/retratos/          Retratos (dibujos coloreados e ilustrados) y carácter de cada persona
 js/vida/              Educación, trabajo, finanzas, relaciones, salud, rasgos, amoríos,
                       crianza, habilidades, barrio, familia e infancia

@@ -101,6 +101,7 @@ const Estado = {
   darLogro(id) {
     if (S.p.dios) return;
     const l = this.logros(); if (l.includes(id)) return;
+    if (typeof Sonido !== 'undefined') Sonido.tocar('logro');
     l.push(id); try { localStorage.setItem(CLAVE_LOGROS, JSON.stringify(l)); } catch (e) {}
     const lg = LOGROS.find(x => x.id === id);
     if (lg) { log(`🏆 Logro desbloqueado: <b>${lg.n}</b>`, 'raro'); toast(`🏆 Logro: <b>${lg.n}</b>`); Efectos.vibrar(50); }
