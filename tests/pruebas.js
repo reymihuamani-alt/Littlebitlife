@@ -192,11 +192,15 @@ function servidor() {
     const animada = !!document.querySelector('#escena svg animateTransform, #escena svg animate');
     const ids = EVENTOS.filter(e => e.id.startsWith('c_')).length;
     S.p.edad = 30; S.p.vivo = true; Pasatiempos.abrir(); const hob = document.querySelectorAll('#panel .item').length; document.querySelector('#panel .item').click(); Panel.cerrar();
-    return { musica, estaciones: estaciones.size, animada, ids, hob };
+    const ids2 = EVENTOS.filter(e => e.id.startsWith('d_')).length;
+    // Trabajos nuevos aparecen en la bolsa de empleo y la revisión anual corre
+    Ocupacion.abrir(); const html = document.querySelector('#panel').innerHTML; Panel.cerrar();
+    for (let i = 0; i < 5; i++) Contenido.anual();
+    return { musica, estaciones: estaciones.size, animada, ids: ids + ids2, hob, trabajos: TRABAJOS.length };
   });
   ok(av.musica, 'la música de fondo generativa suena');
   ok(av.estaciones === 4 && av.animada, `la escena tiene 4 estaciones y animaciones (${av.estaciones}, ${av.animada})`);
-  ok(av.ids >= 40 && av.hob >= 12, `contenido nuevo: ${av.ids} eventos y ${av.hob} pasatiempos`);
+  ok(av.ids >= 65 && av.hob >= 12 && av.trabajos >= 50, `contenido nuevo: ${av.ids} eventos, ${av.hob} pasatiempos y ${av.trabajos} trabajos`);
   ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
   errores.push(...r.atrapados);
   ok(!errores.length, `sin errores de JavaScript${errores.length ? ':\n   ' + [...new Set(errores)].slice(0, 10).join('\n   ') : ''}`);

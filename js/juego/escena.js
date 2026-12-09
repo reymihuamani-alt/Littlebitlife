@@ -44,7 +44,9 @@ const Escena = {
     const c = p.bienes.find(b => b.id === p.casaId);
     if (!c) return 'alquiler';
     if (/Castillo/.test(c.n)) return 'castillo';
-    if (/Isla|Villa|mar/.test(c.n)) return 'villa';
+    if (/Isla|Villa|mar|playa/.test(c.n)) return 'villa';
+    if (/Casona/.test(c.n)) return 'mansion';
+    if (/Loft/.test(c.n)) return 'torre';
     if (/Mansión/.test(c.n)) return 'mansion';
     if (/Penthouse|Edificio/.test(c.n)) return 'torre';
     if (/Cabaña/.test(c.n)) return 'cabana';

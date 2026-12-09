@@ -38,6 +38,7 @@ const Vida = {
     if (p.vivo) Errores.seguro('Caracter.anual', () => Caracter.anual());
     if (p.vivo) Errores.seguro('Coleccion.anual', () => Coleccion.anual());
     if (p.vivo) Errores.seguro('Habilidades.anual', () => Habilidades.anual());
+    if (p.vivo) Errores.seguro('Contenido.anual', () => Contenido.anual());
     if (p.vivo) Errores.seguro('Barrio.anual', () => Barrio.anual());
     if (p.vivo) Errores.seguro('Sombra.anual', () => Sombra.anual());
     p.cont.sumaFel += p.st.felicidad; p.cont.anios++;
