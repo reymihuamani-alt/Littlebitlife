@@ -44,6 +44,7 @@ const Actividades = {
       a('🩺', 'Salud y médicos', 'Enfermedades, terapia, cirugía, rehabilitación', () => Salud.panel());
       its.push({ sec: 'Ocio' });
       if (e >= 12) a('🧺', 'Mercado de pulgas', 'Cachivaches… y muy de vez en cuando, un tesoro', () => Coleccion.bazar());
+      if (e >= 12 && e < 18) a('🏬', 'Centro comercial', 'Gasta tus ahorros: ropa, tecnología, regalos…', () => CentroComercial.abrir());
       a('🎨', 'Pasatiempos', 'Pintar, pescar, karaoke, ajedrez, senderismo…', () => Pasatiempos.abrir());
       a('🎬', 'Ir al cine', '+felicidad', () => { if (!usar('cine', 2)) return; p.dinero -= e >= 18 ? Math.round(10 * eco()) : 0; mod({ felicidad: 3 }); log(`Fuiste a ver una película de ${R.pick(GENEROS_CINE).toLowerCase()}.`); });
       if (e >= 18) {

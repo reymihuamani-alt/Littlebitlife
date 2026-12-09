@@ -136,6 +136,7 @@ const Finanzas = {
         its.push({ ic: '🚗', t: 'Vehículos', fn: () => this.mercado('auto') });
         its.push({ ic: '🌱', t: 'Terrenos', s: 'Se revalorizan y casi no cuestan mantener', fn: () => this.mercado('terreno') });
         its.push({ ic: '💎', t: 'Lujos', s: 'Arte, joyas, caballos, yates, jets, clubes', fn: () => this.mercado('lujo') });
+        its.push({ ic: '🏬', t: 'Centro comercial', s: 'Moda, tecnología, hogar, belleza, experiencias, regalos…', fn: () => CentroComercial.abrir() });
         its.push({ ic: '🛍️', t: 'Tienda', s: 'Tecnología, ropa, seguro médico, detector de metales…', fn: () => Tienda.panel() });
         its.push({ ic: '🕳️', t: 'Mercado negro', s: 'Barato, ilegal y arriesgado', cls: 'peligro', fn: () => MercadoNegro.panel() });
       }

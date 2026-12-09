@@ -196,11 +196,17 @@ function servidor() {
     // Trabajos nuevos aparecen en la bolsa de empleo y la revisión anual corre
     Ocupacion.abrir(); const html = document.querySelector('#panel').innerHTML; Panel.cerrar();
     for (let i = 0; i < 5; i++) Contenido.anual();
-    return { musica, estaciones: estaciones.size, animada, ids: ids + ids2, hob, trabajos: TRABAJOS.length };
+    // Centro comercial: comprar de cada tienda, regalar y efectos anuales
+    S.p.dinero = 1e7; let compras = 0;
+    for (const t of TIENDAS) { const ok = i => !i.edad || S.p.edad >= i.edad, it = t.items.find(i => ok(i) && !i.exp) || t.items.find(ok); CentroComercial.comprar(it); compras++; let k = 0; while (Modal.activo && k++ < 20) Modal.elegir((Modal.cfg.opciones || [{}])[0]); }
+    S.anio++; CentroComercial.anual(); CentroComercial.abrir(); const cc = document.querySelectorAll('#panel .item').length; Panel.cerrar();
+    const ids3 = EVENTOS.filter(e => /^[ef]_/.test(e.id)).length;
+    return { musica, estaciones: estaciones.size, animada, ids: ids + ids2 + ids3, hob, trabajos: TRABAJOS.length, compras, cc, mias: CentroComercial.mias().length, tiendas: TIENDAS.length, articulos: TIENDAS.reduce((t, x) => t + x.items.length, 0) };
   });
   ok(av.musica, 'la música de fondo generativa suena');
   ok(av.estaciones === 4 && av.animada, `la escena tiene 4 estaciones y animaciones (${av.estaciones}, ${av.animada})`);
-  ok(av.ids >= 65 && av.hob >= 12 && av.trabajos >= 50, `contenido nuevo: ${av.ids} eventos, ${av.hob} pasatiempos y ${av.trabajos} trabajos`);
+  ok(av.ids >= 80 && av.hob >= 12 && av.trabajos >= 50, `contenido nuevo: ${av.ids} eventos, ${av.hob} pasatiempos y ${av.trabajos} trabajos`);
+  ok(av.compras === av.tiendas && av.mias >= 5 && av.cc > 10, `centro comercial: ${av.tiendas} tiendas, ${av.articulos} artículos y regalos`);
   ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
   errores.push(...r.atrapados);
   ok(!errores.length, `sin errores de JavaScript${errores.length ? ':\n   ' + [...new Set(errores)].slice(0, 10).join('\n   ') : ''}`);
