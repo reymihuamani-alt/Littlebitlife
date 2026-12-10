@@ -227,13 +227,18 @@ function servidor() {
       Pixel.evento = ev; try { ev.fn(S.p); } catch (e) { } Pixel.evento = null;
       if (Modal.activo && (Modal.cfg.opciones || []).length) { total++; if (document.querySelector('#modal canvas.pixel-escena')) con++; }
     }
+    let momentos = 0;
+    for (const f of [() => Efectos.celebrar('💒', 'Boda', ''), () => Efectos.celebrar('🎓', 'Grado', ''), () => Terror.mostrar({ ic: '👻', titulo: 'x', ambiente: 'casa', lineas: ['x'], opciones: [{ t: 'Ok' }] }), () => Terror.mostrar({ ic: '🛸', titulo: 'x', ambiente: 'ovni', lineas: ['x'], opciones: [{ t: 'Ok' }] })]) {
+      while (Modal.activo) Modal.elegir((Modal.cfg.opciones || [])[0] || {});
+      S.p.usos = {}; f(); if (document.querySelector('#modal canvas.pixel-escena')) momentos++;
+    }
     const cv = document.querySelector('#modal canvas.pixel-escena'); const a = cv && cv.toDataURL();
     await new Promise(r => setTimeout(r, 500));
     const mueve = !!cv && cv.toDataURL() !== a;
     while (Modal.activo) Modal.elegir((Modal.cfg.opciones || [])[0] || {});
-    return { con, total, mueve };
+    return { con, total, mueve, momentos };
   });
-  ok(px.total > 5 && px.con === px.total && px.mueve, `escenas pixel art: ${px.con}/${px.total} eventos con escena animada`);
+  ok(px.total > 5 && px.con === px.total && px.mueve && px.momentos === 4, `escenas pixel art: ${px.con}/${px.total} eventos con escena animada, y bodas, graduaciones y sustos también`);
   ok(mj.abren === mj.total && mj.jugado && mj.record === 6, `minijuegos interactivos: ${mj.total} juegos se abren y la memoria se completa con premio y récord`);
   ok(av.musica, 'la música de fondo generativa suena');
   ok(av.estaciones === 4 && av.animada, 'la escena tiene 4 estaciones y animaciones');

@@ -57,12 +57,50 @@ const PX_CIELOS = {
   noche: ['#0b1026', '#141a3a', '#1e2650', '#2a3366'], tormenta: ['#2e3646', '#3d4658', '#4f586b', '#626b7e'],
 };
 
+/* Grandes momentos (celebraciones) y noches de miedo */
+const PIXEL_MOMENTOS = {
+  '💒': { lugar: 'iglesia', actores: ['yo', 'pareja'], fx: ['petalos', 'corazones'], boda: true },
+  '💍': { lugar: 'noche', actores: ['yo', 'pareja'], fx: ['corazones', 'fugaces'] },
+  '💕': { lugar: 'noche', actores: ['yo', 'pareja'], fx: ['corazones'] },
+  '👶': { lugar: 'hospital', actores: ['yo', 'bebe'], fx: ['corazones'], props: ['globos'] },
+  '🧸': { lugar: 'casa', actores: ['yo', 'otro*'], fx: ['confeti'], props: ['globos'] },
+  '🎓': { lugar: 'escenario', actores: ['yo*'], fx: ['birretes', 'confeti', 'focos'], toga: true },
+  '📈': { lugar: 'oficina', actores: ['yo*'], fx: ['billetes', 'brillo'] },
+  '🎉': { lugar: 'ciudad', actores: ['yo*'], fx: ['confeti', 'fuegos'], noche: true },
+  '🚀': { lugar: 'ciudad', actores: ['yo*'], fx: ['fuegos'], noche: true },
+  '🗝️': { lugar: 'casa', actores: ['yo*'], fx: ['brillo'], props: ['cofre'] },
+  '🏆': { lugar: 'estadio', actores: ['yo*'], fx: ['confeti', 'fuegos'] },
+  '🔨': { lugar: 'tienda', actores: ['yo*'], fx: ['billetes'] },
+  '🔎': { lugar: 'ciudad', actores: ['yo', 'otro'], fx: ['brillo'], noche: true },
+  _celebra: { lugar: 'ciudad', actores: ['yo*'], fx: ['fuegos'], noche: true },
+  // Miedo
+  't🏕️': { lugar: 'bosque', actores: ['yo', 'otro'], fx: ['ojos', 'niebla'], props: ['fogata'] },
+  't🔮': { lugar: 'casa', oscuro: true, actores: ['yo', 'otro'], fx: ['parpadeo', 'sombra'], props: ['ouija', 'vela'] },
+  't⚰️': { lugar: 'cementerio', actores: ['yo'], fx: ['niebla', 'ojos'] },
+  't📞': { lugar: 'casa', oscuro: true, actores: ['yo'], fx: ['parpadeo'], props: ['celu'] },
+  't🪆': { lugar: 'casa', oscuro: true, actores: ['yo'], fx: ['ojos'], props: ['muneca'] },
+  't😴': { lugar: 'casa', oscuro: true, actores: [], fx: ['sombra'], props: ['cama'] },
+  't🏚️': { lugar: 'casona', actores: ['yo'], fx: ['niebla', 'parpadeo'] },
+  't🕯️': { lugar: 'casa', oscuro: true, actores: ['yo'], fx: ['sombra', 'parpadeo'], props: ['vela'] },
+  't👻': { lugar: 'casa', oscuro: true, actores: ['yo'], fx: ['fantasma'] },
+  't🛸': { lugar: 'noche', actores: ['yo'], fx: ['ovni'] },
+  't📈': { lugar: 'ciudad', noche: true, actores: ['yo'], fx: ['ovni'], props: ['celu'] },
+  't🕶️': { lugar: 'ciudad', noche: true, actores: ['yo', 'negro', 'negro'], fx: ['parpadeo'] },
+  't👽': { lugar: 'noche', actores: ['yo~'], fx: ['ovni', 'haz'] },
+  't💠': { lugar: 'noche', actores: ['yo'], fx: ['brillo'], props: ['fragmento'] },
+  tnino: { lugar: 'casa', oscuro: true, actores: ['yo'], fx: ['ojos'], props: ['cama'] },
+  t_: { lugar: 'casa', oscuro: true, actores: ['yo'], fx: ['parpadeo', 'niebla'] },
+};
+
 const Pixel = {
   evento: null,
   activo() { return Ajustes.get('pixel') !== false; },
+  /* Escena de un gran momento (boda, bebé, graduación…) o de una noche de miedo */
+  momento(k) { if (!this.activo() || !S || !S.p) return null; return this.escena({ id: PIXEL_MOMENTOS[k] ? k : '_celebra' }, ''); },
+  terror(ic, ambiente) { if (!this.activo() || !S || !S.p) return null; const k = ambiente === 'nino' ? 'tnino' : PIXEL_MOMENTOS['t' + ic] ? 't' + ic : 't_'; return this.escena({ id: k }, ''); },
   rnd(sem) { let s = sem >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); },
   escena(ev, ic) {
-    const base = PIXEL_IDS[ev.id] || PIXEL_ICONOS[ic] || null;
+    const base = PIXEL_IDS[ev.id] || PIXEL_MOMENTOS[ev.id] || PIXEL_ICONOS[ic] || null;
     const p = S.p, e = p.edad;
     const def = { lugar: e < 18 && R.chance(0.5) ? 'escuela' : R.pick(['campo', 'ciudad', 'casa']) };
     const sc = { ...(base || def) };
@@ -70,7 +108,8 @@ const Pixel = {
     sc.fx = sc.fx || [];
     sc.props = sc.props || [];
     if (!sc.est) sc.est = typeof Escena !== 'undefined' ? Escena.estacion() : 'verano';
-    if (sc.noche == null) sc.noche = sc.lugar === 'noche' || (sc.lugar === 'escenario');
+    if (sc.noche == null) sc.noche = ['noche', 'escenario', 'bosque', 'cementerio', 'casona'].includes(sc.lugar);
+    if (sc.lugar === 'iglesia') sc.props = [...sc.props, 'arco'];
     if (!base && p.st.felicidad < 25) sc.fx = ['lluvia'];
     sc.sem = (S.anio * 31 + e * 7 + (ev.id || '').length * 131) >>> 0;
     return sc;
@@ -99,14 +138,19 @@ const Pixel = {
     est.cartas = Array.from({ length: 6 }, () => [Math.floor(r() * PX_W), r()]);
     const p = S.p;
     est.gente = sc.actores.map((a, i) => {
-      const nombre = a.replace(/[*>]/g, ''), mov = a.endsWith('*') ? 'salta' : a.endsWith('>') ? 'corre' : 'quieto';
+      const nombre = a.replace(/[*>~]/g, ''), mov = a.endsWith('*') ? 'salta' : a.endsWith('>') ? 'corre' : a.endsWith('~') ? 'flota' : 'quieto';
       let r2;
       if (nombre === 'yo') r2 = p;
       else if (nombre === 'pareja') r2 = (typeof pareja === 'function' && pareja()) || { id: 'px-pareja', genero: p.genero === 'F' ? 'M' : 'F', edad: p.edad };
       else if (nombre === 'bebe') r2 = { id: 'px-bebe' + sc.sem, genero: R.chance(0.5) ? 'F' : 'M', edad: 1 };
       else if (nombre === 'perro' || nombre === 'gato') r2 = { animal: nombre };
+      else if (nombre === 'negro') r2 = { id: 'px-negro' + i, genero: 'M', edad: 40 };
       else r2 = { id: 'px-' + nombre + sc.sem, genero: R.chance(0.5) ? 'F' : 'M', edad: Math.max(8, p.edad + R.int(-6, 6)) };
-      return { r: r2, mov, x: 0, i };
+      let ropa = null;
+      if (nombre === 'negro') ropa = '#0b0b10';
+      if (sc.boda && (nombre === 'yo' || nombre === 'pareja')) ropa = r2.genero === 'F' ? '#f8fafc' : '#1e293b';
+      if (sc.toga && nombre === 'yo') ropa = '#1e1b4b';
+      return { r: r2, mov, x: 0, i, ropa };
     });
     return est;
   },
@@ -137,12 +181,17 @@ const Pixel = {
       else if (L === 'escenario') { this.rect(c, 0, 0, PX_W, PX_H, '#0f0a1e'); this.rect(c, 20, 46, 120, 6, '#3b2a6b'); this.rect(c, 20, 52, 120, 2, '#1e1440'); for (let x = 0; x < PX_W; x += 3) { const y = 62 + ((x * 5 + f) % 4 === 0 ? -1 : 0); this.rect(c, x, y, 2, 10, '#06030f'); } }
       else this.rect(c, 0, 60, PX_W, 12, this.suelo(sc, 1));
       if (L === 'campo' || L === 'noche') this.arbol(c, 132, 60, sc, f);
+      if (L === 'iglesia') this.iglesia(c, f);
+      if (L === 'bosque') { for (const x of [8, 26, 44, 104, 122, 142]) this.arbol(c, x, 60 + (x % 3), sc, f); this.rect(c, 0, 60, PX_W, 12, '#0f1a14'); }
+      if (L === 'cementerio') this.cementerio(c, f);
+      if (L === 'casona') this.casona(c, f);
       if (sc.est === 'invierno' && L === 'campo') for (let x = 0; x < PX_W; x += 1) this.rect(c, x, 59, 1, 1 + (x % 3 === 0 ? 1 : 0), '#f8fafc');
     }
     this.props(c, sc, est, f);
     this.actores(c, sc, est, f);
     this.efectos(c, sc, est, f);
-    if (sc.oscuro) { c.fillStyle = 'rgba(5,6,20,0.55)'; c.fillRect(-4, -4, PX_W + 8, PX_H + 8); const fl = f % 4 < 2 ? 1 : 0; c.fillStyle = 'rgba(253,224,71,0.18)'; c.beginPath(); c.arc(80, 50, 22 + fl, 0, 7); c.fill(); }
+    if (sc.oscuro) { c.fillStyle = sc.fx.length || sc.props.length ? 'rgba(3,4,12,0.9)' : 'rgba(5,6,20,0.55)'; c.fillRect(-4, -4, PX_W + 8, PX_H + 8); const fl = f % 4 < 2 ? 1 : 0; c.fillStyle = sc.fx.length || sc.props.length ? 'rgba(253,224,71,0.1)' : 'rgba(253,224,71,0.18)'; c.beginPath(); c.arc(80, 50, 22 + fl, 0, 7); c.fill(); }
+    this.postfx(c, sc, est, f);
     if (sc.fx.includes('relampago') && f % 40 < 2) { c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(0, 0, PX_W, PX_H); }
     c.restore();
   },
@@ -171,11 +220,11 @@ const Pixel = {
     this.rect(c, x - 6 + s, y - 22, 15, 10, copa); this.rect(c, x - 4 + s, y - 25, 11, 4, copa); this.rect(c, x - 2 + s, y - 21, 3, 2, this.osc(copa.length === 7 ? copa : '#15803d', 1.25));
   },
   /* Personaje de 8×16 con su pelo, piel y ropa; de niño, más bajo; de mayor, canas y bastón */
-  persona(c, r, x, y, f, mov) {
+  persona(c, r, x, y, f, mov, ropaX) {
     const L = Avatar.look(r), e = r.edad || 0, bebe = e < 3, nino = e < 13, viejo = e >= 60, F = r.genero === 'F';
-    const pelo = e >= 72 ? '#e7e5e4' : e >= 58 ? '#a8a29e' : L.pelo, piel = L.piel, ropa = L.ropa, pant = this.osc(ropa, 0.45);
+    const pelo = e >= 72 ? '#e7e5e4' : e >= 58 ? '#a8a29e' : L.pelo, piel = L.piel, ropa = ropaX || L.ropa, pant = this.osc(ropa, 0.45);
     const paso = mov !== 'quieto' ? Math.floor(f / 2) % 2 : 0;
-    const salto = mov === 'salta' ? [0, -2, -3, -2][Math.floor(f / 2) % 4] : 0;
+    const salto = mov === 'salta' ? [0, -2, -3, -2][Math.floor(f / 2) % 4] : mov === 'flota' ? -6 - Math.round(Math.min(f, 60) / 6) + Math.round(Math.sin(f / 4)) : 0;
     y += salto;
     if (bebe) { this.rect(c, x + 1, y - 7, 5, 4, piel); this.rect(c, x + 1, y - 8, 5, 1, pelo); this.rect(c, x, y - 3, 7, 3, '#fde68a'); this.rect(c, x + 2, y - 6, 1, 1, '#1f2937'); this.rect(c, x + 4, y - 6, 1, 1, '#1f2937'); return; }
     const alto = nino ? 12 : 16, cab = y - alto;
@@ -193,6 +242,9 @@ const Pixel = {
     const piernas = alto - 5 - cuerpo;
     this.rect(c, x + 2 + (paso ? 0 : 1), cab + 5 + cuerpo, 2, piernas, pant); this.rect(c, x + 5 - (paso ? 0 : 1), cab + 5 + cuerpo, 2, piernas, pant);
     if (viejo) this.rect(c, x + 9, cab + 7, 1, alto - 7, '#78350f');
+    if (ropaX === '#0b0b10') this.rect(c, x + 2, cab + 2, 5, 1, '#000');
+    if (ropaX === '#1e1b4b') { this.rect(c, x + 1, cab - 2, 7, 1, '#111827'); this.rect(c, x + 7, cab - 1, 1, 3, '#facc15'); }
+    if (ropaX === '#f8fafc' && F) this.rect(c, x + 1, cab - 1, 7, 1, '#e2e8f0');
   },
   animal(c, tipo, x, y, f, mov) {
     const col = tipo === 'perro' ? '#a16207' : '#9ca3af', osc = this.osc(col, 0.7);
@@ -208,7 +260,7 @@ const Pixel = {
       let x = base + i * 18;
       if (g.mov === 'corre') x = (f * 2 + i * 40) % (PX_W + 30) - 15;
       const y = sc.lugar === 'escenario' ? 46 : 62;
-      if (g.r.animal) this.animal(c, g.r.animal, x, y, f, g.mov); else this.persona(c, g.r, x, y, f, g.mov);
+      if (g.r.animal) this.animal(c, g.r.animal, x, y, f, g.mov); else this.persona(c, g.r, x, y, f, g.mov, g.ropa);
     });
   },
   props(c, sc, est, f) {
@@ -229,6 +281,14 @@ const Pixel = {
         case 'cuadro': this.rect(c, 96, 40, 14, 12, '#fff'); this.rect(c, 98, 46, 4, 4, '#f97316'); this.rect(c, 103, 43, 5, 7, '#3b82f6'); break;
         case 'jarron': this.rect(c, 100, 52, 6, 6, '#60a5fa'); this.rect(c, 108, 56, 3, 2, '#60a5fa'); this.rect(c, 98, 57, 2, 1, '#60a5fa'); break;
         case 'semaforo': this.rect(c, 120, 30, 2, 30, '#334155'); this.rect(c, 117, 24, 8, 16, '#111827'); this.rect(c, 119, 26, 4, 3, f % 36 < 18 ? '#ef4444' : '#3f1d1d'); this.rect(c, 119, 34, 4, 3, f % 36 >= 18 ? '#22c55e' : '#14351f'); break;
+        case 'arco': for (let i = 0; i < 26; i++) { const a = Math.PI * i / 25, ax = 70 + Math.cos(a) * 20, ay = 58 - Math.sin(a) * 26; this.rect(c, ax, ay, 2, 2, ['#f9a8d4', '#fef3c7', '#f43f5e'][i % 3]); } break;
+        case 'globos': for (let i = 0; i < 3; i++) { const gx2 = 30 + i * 8, gy = 14 + i * 3 + Math.round(Math.sin((f + i * 10) / 6) * 2); this.rect(c, gx2, gy, 5, 6, ['#f43f5e', '#60a5fa', '#facc15'][i]); this.rect(c, gx2 + 2, gy + 6, 1, 14, '#cbd5e1'); } break;
+        case 'fogata': this.rect(c, 96, 58, 12, 2, '#78350f'); for (let i = 0; i < 4; i++) this.rect(c, 98 + i * 2, 52 + ((f + i) % 3), 2, 6 - ((f + i) % 3), (f + i) % 2 ? '#f97316' : '#fde047'); c.fillStyle = 'rgba(251,146,60,0.12)'; c.beginPath(); c.arc(102, 54, 20 + (f % 3), 0, 7); c.fill(); break;
+        case 'ouija': this.rect(c, 84, 50, 24, 8, '#a16207'); this.rect(c, 86, 52, 20, 1, '#422006'); this.rect(c, 86, 55, 20, 1, '#422006'); { const px2 = 88 + Math.round((Math.sin(f / 7) + 1) * 7); this.rect(c, px2, 51, 4, 3, '#fef3c7'); } break;
+        case 'muneca': { const gira = f % 120 > 80; this.rect(c, 104, 48, 7, 9, '#be185d'); this.rect(c, 105, 42, 5, 6, '#fde2cf'); this.rect(c, 104, 41, 7, 2, '#7c2d12'); if (gira) { this.rect(c, 106, 44, 1, 1, '#000'); this.rect(c, 108, 44, 1, 1, '#000'); } else this.rect(c, 105, 42, 5, 5, '#7c2d12'); break; }
+        case 'cama': this.rect(c, 50, 48, 50, 8, '#e2e8f0'); this.rect(c, 48, 40, 4, 18, '#57534e'); this.rect(c, 98, 44, 4, 14, '#57534e'); this.rect(c, 52, 44, 12, 4, '#f8fafc'); this.rect(c, 56, 40, 6, 5, S.p ? Avatar.look(S.p).piel : '#e0ac69'); this.rect(c, 64, 46, 34, 4, '#6366f1'); break;
+        case 'fragmento': { const g = 0.4 + Math.sin(f / 4) * 0.3; c.fillStyle = `rgba(56,189,248,${g * 0.4})`; c.beginPath(); c.arc(104, 54, 10, 0, 7); c.fill(); this.rect(c, 102, 50, 4, 8, '#38bdf8'); this.rect(c, 103, 48, 2, 2, '#7dd3fc'); this.rect(c, 103, 52, 1, 3, '#e0f2fe'); break; }
+        case 'cofre': this.rect(c, 96, 50, 16, 10, '#92400e'); this.rect(c, 96, 48 - (f % 30 < 15 ? 0 : 2), 16, 3, '#b45309'); this.rect(c, 103, 52, 2, 3, '#facc15'); this.rect(c, 98, 47, 12, 2, '#fde047'); break;
         case 'mesa': this.rect(c, 72, 48, 20, 3, '#92400e'); this.rect(c, 74, 51, 2, 9, '#78350f'); this.rect(c, 88, 51, 2, 9, '#78350f'); for (let i = 0; i < 4; i++) this.rect(c, 75 + i * 4, 46, 2, 2, i % 2 ? '#111' : '#fff'); break;
       }
     }
@@ -249,8 +309,42 @@ const Pixel = {
       if (fx === 'agua') { const nivel = 64 - Math.min(8, f / 12); for (let y = nivel; y < PX_H; y++) this.rect(c, 0, y, PX_W, 1, (y + Math.floor(f / 2)) % 3 ? 'rgba(37,99,235,0.7)' : 'rgba(96,165,250,0.7)'); }
       if (fx === 'rayos') { if (f % 8 < 4) { this.rect(c, 72, 26, 2, 2, '#ef4444'); this.rect(c, 76, 24, 1, 3, '#ef4444'); this.rect(c, 70, 23, 1, 2, '#ef4444'); } }
       if (fx === 'avion') { const ax = PX_W - (f * 2) % (PX_W + 30); this.rect(c, ax, 12, 10, 2, '#f8fafc'); this.rect(c, ax + 3, 10, 3, 6, '#e2e8f0'); for (let i = 1; i < 8; i++) this.rect(c, ax + 10 + i * 3, 13, 2, 1, 'rgba(255,255,255,0.5)'); }
+      if (fx === 'petalos') for (const [x, y, k] of est.particulas.slice(0, 18)) { const yy = (y + f * (0.6 + k * 0.6)) % PX_H, xx = x + Math.sin((f + k * 40) / 5) * 4; this.rect(c, xx, yy, 2, 1, k > 0.5 ? '#f9a8d4' : '#fff1f2'); }
+      if (fx === 'birretes') for (let i = 0; i < 5; i++) { const t = (f + i * 9) % 40, h = t < 20 ? t : 40 - t, bx = 40 + i * 18 + Math.round(Math.sin((f + i) / 5) * 2), by = 40 - h * 1.6; this.rect(c, bx, by, 6, 1, '#111827'); this.rect(c, bx + 1, by + 1, 4, 2, '#1f2937'); this.rect(c, bx + 5, by + 1, 1, 2, '#facc15'); }
+      if (fx === 'fuegos') for (let i = 0; i < 3; i++) { const per = 36, t = (f + i * 12) % per, cx = 30 + i * 50 + (i * 17 % 20), cy = 14 + (i % 2) * 8; const col = ['#f43f5e', '#facc15', '#38bdf8'][i]; if (t < 10) this.rect(c, cx, 60 - t * 4.6, 1, 3, '#fde68a'); else if (t < 26) { const rr = (t - 10) * 1.2; for (let a = 0; a < 10; a++) { const an = a / 10 * Math.PI * 2; this.rect(c, cx + Math.cos(an) * rr, cy + Math.sin(an) * rr + (t - 10) * 0.2, 1, 1, t > 21 && a % 2 ? '#fff' : col); } } }
+      if (fx === 'ovni') { const ox = sc.fx.includes('haz') ? 61 : 60 + Math.round(Math.sin(f / 20) * 30), oy = 12 + Math.round(Math.sin(f / 7) * 2); this.rect(c, ox, oy + 3, 22, 3, '#94a3b8'); this.rect(c, ox + 3, oy + 6, 16, 2, '#64748b'); this.rect(c, ox + 6, oy, 10, 3, '#a5f3fc'); for (let i = 0; i < 4; i++) this.rect(c, ox + 3 + i * 5, oy + 4, 2, 1, (f + i) % 4 < 2 ? '#fde047' : '#ef4444'); if (!sc.fx.includes('haz') && f % 60 < 20) { c.fillStyle = 'rgba(165,243,252,0.18)'; c.beginPath(); c.moveTo(ox + 6, oy + 8); c.lineTo(ox - 6, 62); c.lineTo(ox + 28, 62); c.lineTo(ox + 16, oy + 8); c.fill(); } }
+      if (fx === 'haz') { c.fillStyle = `rgba(165,243,252,${0.2 + (f % 6) / 40})`; c.beginPath(); c.moveTo(66, 20); c.lineTo(56, 64); c.lineTo(88, 64); c.lineTo(78, 20); c.fill(); }
       if (fx === 'burbujas') for (const [x, , k] of est.particulas.slice(0, 10)) { const t = (f * 0.7 + k * 70) % 70, yy = PX_H - t; c.strokeStyle = 'rgba(191,219,254,0.9)'; c.strokeRect(Math.round(x) + 0.5, Math.round(yy) + 0.5, 3, 3); }
     }
+  },
+  iglesia(c, f) {
+    this.rect(c, 104, 26, 40, 34, '#f1f5f9'); for (let i = 0; i < 22; i++) this.rect(c, 102 + i, 26 - i * 0.6, 44 - i * 2, 1, '#b91c1c');
+    this.rect(c, 120, 6, 8, 20, '#e2e8f0'); this.rect(c, 123, 0, 2, 7, '#facc15'); this.rect(c, 121, 2, 6, 2, '#facc15');
+    const b = Math.round(Math.sin(f / 3) * 2); this.rect(c, 122 + b, 14, 4, 4, '#ca8a04'); this.rect(c, 123 + b, 18, 2, 1, '#a16207');
+    this.rect(c, 118, 44, 12, 16, '#7c2d12'); this.rect(c, 123, 44, 1, 16, '#431407'); this.rect(c, 108, 34, 6, 8, '#93c5fd'); this.rect(c, 134, 34, 6, 8, '#93c5fd');
+  },
+  cementerio(c, f) {
+    this.rect(c, 0, 60, PX_W, 12, '#1c2a24');
+    for (const [x, h, cruz] of [[10, 10, 0], [30, 8, 1], [100, 11, 0], [118, 9, 1], [140, 10, 0], [56, 7, 0]]) {
+      if (cruz) { this.rect(c, x + 2, 60 - h - 4, 2, h + 4, '#9ca3af'); this.rect(c, x, 60 - h - 1, 6, 2, '#9ca3af'); }
+      else { this.rect(c, x, 60 - h, 8, h, '#6b7280'); this.rect(c, x + 1, 60 - h - 1, 6, 1, '#6b7280'); this.rect(c, x + 2, 60 - h + 3, 4, 1, '#4b5563'); }
+    }
+    this.rect(c, 84, 36, 2, 24, '#292524'); this.rect(c, 80, 40, 5, 1, '#292524'); this.rect(c, 85, 44, 6, 1, '#292524'); this.rect(c, 78, 37, 2, 3, '#292524');
+  },
+  casona(c, f) {
+    this.rect(c, 92, 22, 52, 38, '#1c1917'); for (let i = 0; i < 16; i++) this.rect(c, 90 + i, 22 - i, 56 - i * 2, 1, '#0c0a09'); this.rect(c, 132, 4, 6, 14, '#0c0a09');
+    const luz = (f % 50 < 3 || (f % 50 > 6 && f % 50 < 8)) ? '#fde68a' : '#3f3a2a';
+    this.rect(c, 100, 30, 8, 8, luz); this.rect(c, 126, 30, 8, 8, '#292524'); this.rect(c, 113, 44, 10, 16, '#0c0a09'); this.rect(c, 100, 46, 8, 8, '#292524');
+    if (f % 90 > 60 && f % 90 < 75) { this.rect(c, 128, 32, 2, 2, '#fef2f2'); this.rect(c, 131, 32, 2, 2, '#fef2f2'); }
+  },
+  /* Efectos que brillan por encima de la oscuridad */
+  postfx(c, sc, est, f) {
+    const fx = sc.fx;
+    if (fx.includes('ojos')) for (const [x, y, k] of est.particulas.slice(0, 4)) { const t = (f + Math.floor(k * 60)) % 60; if (t < 44 && !(t > 20 && t < 23)) { const ex = Math.round(x % 150) + 4, ey = 24 + Math.round(y % 26); this.rect(c, ex, ey, 1, 1, '#fde047'); this.rect(c, ex + 3, ey, 1, 1, '#fde047'); } }
+    if (fx.includes('sombra')) { const a = Math.min(0.85, (f % 140) / 90); c.fillStyle = `rgba(0,0,0,${a})`; const sx = 128; if (a > 0.3) { c.fillStyle = `rgba(30,0,0,${a * 0.3})`; c.fillRect(sx - 6, 20, 25, 42); c.fillStyle = `rgba(0,0,0,${a})`; } c.fillRect(sx, 22, 9, 8); c.fillRect(sx - 2, 30, 13, 30); c.fillRect(sx - 4, 32, 2, 16); c.fillRect(sx + 11, 32, 2, 16); if (a > 0.5) { this.rect(c, sx + 2, 25, 1, 1, '#ef4444'); this.rect(c, sx + 6, 25, 1, 1, '#ef4444'); } }
+    if (fx.includes('fantasma')) { const fy = 26 + Math.round(Math.sin(f / 6) * 3), fxx = 110 + Math.round(Math.sin(f / 15) * 8); c.fillStyle = 'rgba(226,232,240,0.55)'; c.fillRect(fxx, fy, 10, 12); c.fillRect(fxx + 1, fy - 2, 8, 2); for (let i = 0; i < 5; i++) c.fillRect(fxx + i * 2, fy + 12 + ((i + (f >> 2)) % 2), 1, 2); this.rect(c, fxx + 2, fy + 3, 2, 2, '#1e293b'); this.rect(c, fxx + 6, fy + 3, 2, 2, '#1e293b'); this.rect(c, fxx + 4, fy + 7, 2, 2, '#1e293b'); }
+    if (fx.includes('parpadeo') && (f % 47 < 2 || f % 83 === 5)) { c.fillStyle = 'rgba(0,0,0,0.7)'; c.fillRect(-4, -4, PX_W + 8, PX_H + 8); }
+    if (fx.includes('niebla')) for (let i = 0; i < 4; i++) { const x = ((f * (0.4 + i * 0.15) + i * 50) % (PX_W + 60)) - 60; c.fillStyle = 'rgba(203,213,225,0.13)'; c.fillRect(x, 50 + i * 4, 60, 4); c.fillRect(x + 8, 48 + i * 4, 40, 2); }
   },
   corazon(c, x, y) { const col = '#f43f5e'; this.rect(c, x, y, 2, 2, col); this.rect(c, x + 3, y, 2, 2, col); this.rect(c, x, y + 1, 5, 2, col); this.rect(c, x + 1, y + 3, 3, 1, col); this.rect(c, x + 2, y + 4, 1, 1, col); },
 };
@@ -259,7 +353,8 @@ const Pixel = {
 (() => {
   const mostrar = Modal.mostrar.bind(Modal);
   Modal.mostrar = cfg => {
-    if (Pixel.evento && !cfg.espera && !cfg.pixel && cfg.opciones && Pixel.activo()) { cfg.pixel = Pixel.escena(Pixel.evento, cfg.ic); Pixel.evento = null; }
+    if (Pixel.evento && !cfg.espera && !cfg.pixel && cfg.opciones && cfg.clase !== 'terror' && Pixel.activo()) { cfg.pixel = Pixel.escena(Pixel.evento, cfg.ic); Pixel.evento = null; }
+    else if (cfg.clase === 'celebra' && !cfg.pixel) cfg.pixel = Pixel.momento(cfg.ic);
     return mostrar(cfg);
   };
   const pintar = Modal.pintar.bind(Modal);

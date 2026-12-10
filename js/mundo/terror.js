@@ -113,7 +113,7 @@ const Terror = {
   mostrar({ ic = '👁️', titulo, lineas, opciones, susto = null, ambiente = 'noche' }) {
     const conSusto = susto && this.sustos();
     const cfg = {
-      ic, titulo, clase: 'terror', opciones,
+      ic, titulo, clase: 'terror', opciones, pixel: typeof Pixel !== 'undefined' ? Pixel.terror(ic, ambiente) : null,
       html: `<div class="terror-tx">${lineas.map(() => '<p></p>').join('')}</div><p class="nota terror-saltar">Toca para continuar…</p>`,
       alAbrir: m => {
         document.querySelector('#modal-fondo').classList.add('oscuro');

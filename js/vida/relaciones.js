@@ -306,6 +306,7 @@ const Relaciones = {
     h.int = adoptado ? statAleatoria() : clamp(Math.round((p.st.inteligencia + (otro ? otro.int : 50)) / 2 + R.int(-15, 15)));
     h.otroPadre = otro ? otro.id : null; h.adoptado = adoptado;
     Modal.mostrar({
+      pixel: typeof Pixel !== 'undefined' ? Pixel.momento(adoptado ? '🧸' : '👶') : null,
       ic: g === 'F' ? '👧' : '👦', titulo: adoptado ? '¡Nueva familia!' : `¡Es un${g === 'F' ? 'a niña' : ' niño'}!`,
       texto: `<p>¿Cómo se llamará ${adoptado ? `tu hij${gx(h, 'o', 'a')} adoptiv${gx(h, 'o', 'a')}` : 'el bebé'}?</p>`,
       html: `<input type="text" id="m-txt" maxlength="20" value="${h.nombre}">`,

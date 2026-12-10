@@ -1,7 +1,7 @@
 /* Service worker de Otra Vida: permite instalar el juego y jugar sin internet.
    Estrategia: responde desde la caché al instante y actualiza en segundo plano.
    No lo edites a mano: la lista y la versión las genera `npm run construir`. */
-const VERSION = 'otravida-fe58ced0a6';
+const VERSION = 'otravida-e95e93eee7';
 const ARCHIVOS = [
   './', 'index.html', 'manifest.json', 'css/estilos.css', 'iconos/icono-192.png', 'iconos/icono-512.png',
   'iconos/icono.svg', 'retratos/f_a1.png', 'retratos/f_a1_b.png', 'retratos/f_a1_m.png', 'retratos/f_a1_p.png', 'retratos/f_a1_r.png',
