@@ -1,0 +1,276 @@
+'use strict';
+/* =========================================================
+   ESCENAS EN PIXEL ART para los eventos aleatorios.
+   Todo se dibuja con código en un lienzo diminuto (160×72)
+   que se agranda sin suavizar: paleta corta, capas (cielo,
+   montañas, ciudad, suelo), 12 cuadros por segundo y tu
+   personaje con su pelo, piel y ropa de verdad.
+   ========================================================= */
+const PX_W = 160, PX_H = 72, PX_FPS = 12;
+
+/* Qué escena va con cada evento: por id primero, luego por icono */
+const PIXEL_IDS = {
+  perro: { lugar: 'campo', actores: ['yo', 'perro*'] }, c_lluviaEstrellas: { lugar: 'noche', fx: ['fugaces'] },
+  c_nieve: { lugar: 'campo', est: 'invierno', fx: ['nieve'], props: ['muneco'] }, d_terremoto: { lugar: 'ciudad', fx: ['sismo'], noche: true },
+  d_eclipse: { lugar: 'campo', fx: ['eclipse'] }, d_mundial: { lugar: 'estadio', fx: ['confeti'] }, d_inundacion: { lugar: 'ciudad', fx: ['lluvia', 'agua'] },
+  c_apagon: { lugar: 'casa', oscuro: true, props: ['vela'] }, c_cocina: { lugar: 'casa', props: ['sarten'], fx: ['humo'] }, c_concierto: { lugar: 'escenario', fx: ['notas', 'focos'] },
+  c_maratón: { lugar: 'ciudad', actores: ['yo*', 'otro*'], fx: ['confeti'] }, c_bici: { lugar: 'campo', actores: ['yo*'], props: ['bici'] },
+  d_mascotaEscapa: { lugar: 'ciudad', actores: ['yo', 'perro>'] }, d_viajeSorpresa: { lugar: 'playa', actores: ['yo', 'pareja'], fx: ['corazones'] },
+  c_viralTeen: { lugar: 'casa', props: ['celu'], fx: ['corazones'] }, c_cripto: { lugar: 'oficina', fx: ['billetes'] }, d_fiestaOficina: { lugar: 'oficina', fx: ['confeti', 'focos'] },
+  f_fiestaPromo: { lugar: 'escenario', fx: ['focos', 'confeti'] }, f_paseoPromo: { lugar: 'playa', actores: ['yo', 'otro', 'otro2'] }, c_excursion: { lugar: 'campo', actores: ['yo', 'otro', 'otro2'] },
+  c_examenSorpresa: { lugar: 'escuela' }, f_feriaCiencias: { lugar: 'escuela', fx: ['brillo'] }, c_bandaColegio: { lugar: 'escenario', fx: ['notas'] },
+  d_elecciones: { lugar: 'ciudad', props: ['urna'] }, c_vecinoRuidoso: { lugar: 'ciudad', noche: true, fx: ['notas', 'focos'] }, f_fiestaBarrio: { lugar: 'ciudad', fx: ['confeti', 'notas'] },
+  f_robo: { lugar: 'ciudad', actores: ['yo', 'otro>'] }, f_gatoArbol: { lugar: 'campo', props: ['gatoArbol'] }, e_rebajas: { lugar: 'tienda', fx: ['billetes'] },
+  e_compraImpulsiva: { lugar: 'casa', oscuro: true, props: ['celu'] }, d_chequeo: { lugar: 'hospital' }, d_padreEnfermo: { lugar: 'hospital', fx: ['zzz'] },
+  c_billetera: { lugar: 'ciudad', props: ['billetera'] }, c_sorteo: { lugar: 'tienda', fx: ['confeti', 'brillo'] }, loteriaRegalo: { lugar: 'casa', fx: ['billetes', 'brillo'] },
+  c_baile: { lugar: 'escenario', actores: ['yo*', 'otro*'], fx: ['notas', 'focos'] }, c_jardinVejez: { lugar: 'campo', est: 'primavera', props: ['flores'] },
+  f_artistaCalle: { lugar: 'ciudad', fx: ['notas'] }, d_aniversario: { lugar: 'noche', actores: ['yo', 'pareja'], fx: ['corazones'] }, c_crush: { lugar: 'escuela', fx: ['corazones'] },
+};
+const PIXEL_ICONOS = {
+  '🐕': { lugar: 'campo', actores: ['yo', 'perro*'] }, '🐈': { lugar: 'casa', actores: ['yo', 'gato'] }, '🌠': { lugar: 'noche', fx: ['fugaces'] },
+  '🎤': { lugar: 'escenario', fx: ['notas', 'focos'] }, '🎸': { lugar: 'escenario', fx: ['notas'] }, '🎉': { lugar: 'casa', fx: ['confeti', 'focos'] }, '🎊': { lugar: 'ciudad', fx: ['confeti'] },
+  '🎂': { lugar: 'casa', fx: ['confeti'], props: ['torta'] }, '💞': { lugar: 'noche', actores: ['yo', 'pareja'], fx: ['corazones'] }, '💌': { lugar: 'escuela', fx: ['corazones'] },
+  '💘': { lugar: 'noche', actores: ['yo', 'pareja'], fx: ['corazones'] }, '💍': { lugar: 'noche', actores: ['yo', 'pareja'], fx: ['corazones', 'brillo'] },
+  '📝': { lugar: 'escuela' }, '🏫': { lugar: 'escuela' }, '🍎': { lugar: 'escuela' }, '🔬': { lugar: 'escuela', fx: ['brillo'] }, '🎓': { lugar: 'escenario', fx: ['confeti'] },
+  '🏥': { lugar: 'hospital' }, '🩺': { lugar: 'hospital' }, '🤢': { lugar: 'casa', fx: ['zzz'] }, '🚭': { lugar: 'ciudad', fx: ['humo'] },
+  '🌎': { lugar: 'ciudad', fx: ['sismo'] }, '🌊': { lugar: 'ciudad', fx: ['lluvia', 'agua'] }, '🌑': { lugar: 'campo', fx: ['eclipse'] }, '⚽': { lugar: 'estadio', fx: ['confeti'] },
+  '🗳️': { lugar: 'ciudad', props: ['urna'] }, '🕯️': { lugar: 'casa', oscuro: true, props: ['vela'] }, '🔥': { lugar: 'casa', props: ['sarten'], fx: ['humo'] },
+  '📱': { lugar: 'casa', props: ['celu'] }, '🤳': { lugar: 'casa', props: ['celu'], fx: ['corazones'] }, '📲': { lugar: 'casa', props: ['celu'] }, '📧': { lugar: 'oficina', props: ['celu'] },
+  '💼': { lugar: 'oficina' }, '📈': { lugar: 'oficina', fx: ['billetes'] }, '📞': { lugar: 'oficina', props: ['celu'] }, '😬': { lugar: 'oficina' }, '✊': { lugar: 'ciudad', actores: ['yo', 'otro', 'otro2'] },
+  '🏠': { lugar: 'casa' }, '🛋️': { lugar: 'casa' }, '📦': { lugar: 'ciudad', actores: ['yo', 'otro'], props: ['cajas'] }, '🔊': { lugar: 'ciudad', noche: true, fx: ['notas', 'focos'] },
+  '🏃': { lugar: 'ciudad', actores: ['yo*', 'otro*'] }, '🏅': { lugar: 'estadio', fx: ['confeti'] }, '🚗': { lugar: 'ciudad', props: ['auto'] }, '🚲': { lugar: 'campo', actores: ['yo*'], props: ['bici'] },
+  '☃️': { lugar: 'campo', est: 'invierno', fx: ['nieve'], props: ['muneco'] }, '🌹': { lugar: 'campo', est: 'primavera', props: ['flores'] }, '🌍': { lugar: 'playa' }, '✈️': { lugar: 'playa', fx: ['avion'] },
+  '🦷': { lugar: 'casa', fx: ['brillo'] }, '🎅': { lugar: 'casa', est: 'invierno', fx: ['nieve'] }, '🖍️': { lugar: 'casa', props: ['cuadro'] }, '🫧': { lugar: 'campo', fx: ['burbujas'] },
+  '👛': { lugar: 'ciudad', props: ['billetera'] }, '🎟️': { lugar: 'tienda', fx: ['confeti', 'brillo'] }, '🏷️': { lugar: 'tienda', fx: ['billetes'] }, '💳': { lugar: 'casa', oscuro: true, props: ['celu'] },
+  '🪙': { lugar: 'oficina', fx: ['billetes'] }, '📜': { lugar: 'casa', fx: ['brillo'] }, '☕': { lugar: 'ciudad', actores: ['yo', 'otro'] }, '🤝': { lugar: 'campo', actores: ['yo', 'otro'], fx: ['corazones'] },
+  '🥪': { lugar: 'escuela', actores: ['yo', 'otro'] }, '🏺': { lugar: 'casa', props: ['jarron'] }, '🎒': { lugar: 'playa', actores: ['yo', 'otro', 'otro2'] }, '🗯️': { lugar: 'casa', actores: ['yo', 'pareja'], fx: ['rayos'] },
+  '🍲': { lugar: 'casa', actores: ['yo', 'otro', 'otro2'], fx: ['humo'] }, '🤲': { lugar: 'casa', actores: ['yo', 'otro'], fx: ['billetes'] }, '📒': { lugar: 'casa', props: ['sarten'] },
+  '👣': { lugar: 'casa', actores: ['yo', 'bebe*'], fx: ['corazones'] }, '🚪': { lugar: 'casa', actores: ['yo', 'otro'], fx: ['rayos'] }, '🤵': { lugar: 'escenario', fx: ['corazones', 'confeti'] },
+  '🎄': { lugar: 'oficina', fx: ['confeti', 'focos'] }, '🔍': { lugar: 'ciudad', actores: ['yo', 'perro>'] }, '🎻': { lugar: 'ciudad', fx: ['notas'] }, '🚦': { lugar: 'ciudad', actores: ['yo', 'otro'], props: ['semaforo'] },
+  '📵': { lugar: 'ciudad', actores: ['yo', 'otro>'] }, '📖': { lugar: 'casa', actores: ['yo', 'bebe'] }, '💃': { lugar: 'escenario', actores: ['yo*', 'otro*'], fx: ['notas', 'focos'] },
+  '♟️': { lugar: 'campo', actores: ['yo', 'otro'], props: ['mesa'] }, '✍️': { lugar: 'casa', props: ['mesa'] }, '🧳': { lugar: 'playa', fx: ['avion'] }, '🏍️': { lugar: 'ciudad', props: ['auto'] },
+  '🏛️': { lugar: 'escuela' }, '📑': { lugar: 'escuela', fx: ['zzz'] }, '🏢': { lugar: 'oficina' }, '🦇': { lugar: 'noche' },
+};
+/* Paletas: cortas y por momento del día */
+const PX_CIELOS = {
+  dia: ['#4f8fe0', '#6fa8ec', '#94c2f2', '#bfdcf7'], tarde: ['#3b2a6b', '#7a3b7d', '#d0607a', '#f3a26b'],
+  noche: ['#0b1026', '#141a3a', '#1e2650', '#2a3366'], tormenta: ['#2e3646', '#3d4658', '#4f586b', '#626b7e'],
+};
+
+const Pixel = {
+  evento: null,
+  activo() { return Ajustes.get('pixel') !== false; },
+  rnd(sem) { let s = sem >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); },
+  escena(ev, ic) {
+    const base = PIXEL_IDS[ev.id] || PIXEL_ICONOS[ic] || null;
+    const p = S.p, e = p.edad;
+    const def = { lugar: e < 18 && R.chance(0.5) ? 'escuela' : R.pick(['campo', 'ciudad', 'casa']) };
+    const sc = { ...(base || def) };
+    sc.actores = sc.actores || ['yo'];
+    sc.fx = sc.fx || [];
+    sc.props = sc.props || [];
+    if (!sc.est) sc.est = typeof Escena !== 'undefined' ? Escena.estacion() : 'verano';
+    if (sc.noche == null) sc.noche = sc.lugar === 'noche' || (sc.lugar === 'escenario');
+    if (!base && p.st.felicidad < 25) sc.fx = ['lluvia'];
+    sc.sem = (S.anio * 31 + e * 7 + (ev.id || '').length * 131) >>> 0;
+    return sc;
+  },
+  /* Crea el lienzo y arranca la animación; se detiene sola al cerrar la ventana */
+  montar(cont, sc) {
+    const cv = document.createElement('canvas');
+    cv.width = PX_W; cv.height = PX_H; cv.className = 'pixel-escena'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Escena animada del evento');
+    cont.prepend(cv);
+    const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const est = this.preparar(sc);
+    let f = 0;
+    const dibujar = () => { try { this.cuadro(ctx, sc, est, f++); } catch (e) { Errores.registrar(e, 'pixel'); clearInterval(id); } };
+    dibujar();
+    if (Ajustes.reducido()) return cv;
+    const id = setInterval(() => { if (!cv.isConnected) return clearInterval(id); dibujar(); }, 1000 / PX_FPS);
+    return cv;
+  },
+  /* Datos fijos de la escena (edificios, estrellas, colinas…) */
+  preparar(sc) {
+    const r = this.rnd(sc.sem), est = {};
+    est.estrellas = Array.from({ length: 40 }, () => [Math.floor(r() * PX_W), Math.floor(r() * 36), r()]);
+    est.edificios = []; for (let x = -4; x < PX_W;) { const w = 10 + Math.floor(r() * 14), h = 14 + Math.floor(r() * 30); est.edificios.push([x, w, h, r()]); x += w + 1; }
+    est.colinas = [r() * 6, r() * 6, r() * 6];
+    est.particulas = Array.from({ length: 36 }, () => [r() * PX_W, r() * PX_H, r(), r()]);
+    est.cartas = Array.from({ length: 6 }, () => [Math.floor(r() * PX_W), r()]);
+    const p = S.p;
+    est.gente = sc.actores.map((a, i) => {
+      const nombre = a.replace(/[*>]/g, ''), mov = a.endsWith('*') ? 'salta' : a.endsWith('>') ? 'corre' : 'quieto';
+      let r2;
+      if (nombre === 'yo') r2 = p;
+      else if (nombre === 'pareja') r2 = (typeof pareja === 'function' && pareja()) || { id: 'px-pareja', genero: p.genero === 'F' ? 'M' : 'F', edad: p.edad };
+      else if (nombre === 'bebe') r2 = { id: 'px-bebe' + sc.sem, genero: R.chance(0.5) ? 'F' : 'M', edad: 1 };
+      else if (nombre === 'perro' || nombre === 'gato') r2 = { animal: nombre };
+      else r2 = { id: 'px-' + nombre + sc.sem, genero: R.chance(0.5) ? 'F' : 'M', edad: Math.max(8, p.edad + R.int(-6, 6)) };
+      return { r: r2, mov, x: 0, i };
+    });
+    return est;
+  },
+  /* ---------- Dibujo ---------- */
+  rect(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); },
+  disco(c, cx, cy, rad, col) { for (let y = -rad; y <= rad; y++) { const w = Math.round(Math.sqrt(rad * rad - y * y + rad * 0.6)); this.rect(c, cx - w, cy + y, w * 2 + 1, 1, col); } },
+  osc(hex, k) { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; },
+  cielo(c, pal) { const h = 46, b = h / pal.length; pal.forEach((col, i) => { this.rect(c, 0, i * b, PX_W, Math.ceil(b), col); /* borde tramado entre bandas */ if (i < pal.length - 1) for (let x = (i % 2); x < PX_W; x += 2) this.rect(c, x, (i + 1) * b - 1, 1, 1, pal[i + 1]); }); },
+  cuadro(c, sc, est, f) {
+    const sacudir = sc.fx.includes('sismo') ? [Math.round(Math.sin(f * 1.7) * 2), Math.round(Math.cos(f * 2.3))] : [0, 0];
+    c.save(); c.translate(sacudir[0], sacudir[1]);
+    const L = sc.lugar;
+    const pal = sc.fx.includes('lluvia') ? PX_CIELOS.tormenta : sc.noche ? PX_CIELOS.noche : (S.p.edad >= 60 ? PX_CIELOS.tarde : PX_CIELOS.dia);
+    if (['casa', 'escuela', 'hospital', 'oficina', 'tienda'].includes(L)) this.interior(c, sc, est, f, L);
+    else {
+      this.cielo(c, pal);
+      if (sc.noche || pal === PX_CIELOS.noche) { for (const [x, y, k] of est.estrellas) if ((f + k * 20) % 24 > 3) this.rect(c, x, y, 1, 1, k > 0.8 ? '#fff7c2' : '#c7d2fe'); this.disco(c, 131, 11, 4, '#f1f5f9'); this.disco(c, 133, 10, 3, pal[0]); }
+      else if (!sc.fx.includes('lluvia') && !sc.fx.includes('eclipse')) { if ((f >> 2) % 2) this.disco(c, 24, 14, 7, 'rgba(253,224,71,.25)'); this.disco(c, 24, 14, 5, '#fde047'); this.disco(c, 23, 13, 2, '#fef9c3'); }
+      if (sc.fx.includes('eclipse')) { const t = (f % 120) / 120, mx = Math.round(56 + t * 48), cubre = 1 - Math.min(1, Math.abs(mx - 80) / 14); this.disco(c, 80, 14, 10 + Math.round(cubre * 3), `rgba(254,243,199,${0.25 + cubre * 0.5})`); this.disco(c, 80, 14, 7, '#fde047'); this.disco(c, mx, 14, 7, '#111827'); if (cubre > 0.6) { c.fillStyle = `rgba(2,6,23,${(cubre - 0.6) * 1.2})`; c.fillRect(0, 0, PX_W, PX_H); } }
+      if (L !== 'estadio' && L !== 'escenario') {
+        // Montañas lejanas y colinas cercanas (capas)
+        for (let x = 0; x < PX_W; x++) { const h1 = 18 + Math.sin(x / 13 + est.colinas[0]) * 6 + Math.sin(x / 5 + est.colinas[1]) * 2; this.rect(c, x, 58 - h1, 1, h1, sc.noche ? '#1b2145' : '#7c8db5'); }
+        if (L === 'ciudad') for (const [x, w, h, k] of est.edificios) { this.rect(c, x, 60 - h, w, h, sc.noche ? '#151a33' : '#5b6582'); for (let wy = 60 - h + 3; wy < 56; wy += 4) for (let wx = x + 2; wx < x + w - 2; wx += 3) { const on = ((wx * 7 + wy * 13 + Math.floor(f / 18 + k * 9)) % 5) > 1; this.rect(c, wx, wy, 1, 2, on ? (sc.noche ? '#fcd34d' : '#cbd5e1') : (sc.noche ? '#1f2547' : '#4b5470')); } }
+        for (let x = 0; x < PX_W; x++) { const h2 = 10 + Math.sin(x / 9 + est.colinas[2]) * 3; this.rect(c, x, 62 - h2, 1, h2, this.suelo(sc, 0.85)); }
+      }
+      if (L === 'playa') { for (let y = 50; y < 60; y++) this.rect(c, 0, y, PX_W, 1, y % 3 ? '#2b7bd0' : '#3e90e0'); for (let x = (f % 8); x < PX_W; x += 8) this.rect(c, x, 50 + ((x + f) % 3), 3, 1, '#dbeafe'); this.rect(c, 0, 60, PX_W, 12, '#f3d99a'); for (let x = 3; x < PX_W; x += 7) this.rect(c, x, 64 + (x % 4), 1, 1, '#d6b46a'); }
+      else if (L === 'estadio') { this.rect(c, 0, 0, PX_W, 30, '#1e293b'); for (let x = 0; x < PX_W; x += 2) for (let y = 8; y < 28; y += 3) this.rect(c, x, y, 1, 2, ['#ef4444', '#f8fafc', '#facc15', '#60a5fa'][(x + y + Math.floor(f / 3)) % 4]); for (let y = 30; y < PX_H; y += 4) this.rect(c, 0, y, PX_W, 4, (y / 4) % 2 ? '#16a34a' : '#22c55e'); this.rect(c, 0, 44, PX_W, 1, '#f0fdf4'); this.rect(c, 72, 36, 16, 16, 'rgba(255,255,255,0)'); }
+      else if (L === 'escenario') { this.rect(c, 0, 0, PX_W, PX_H, '#0f0a1e'); this.rect(c, 20, 46, 120, 6, '#3b2a6b'); this.rect(c, 20, 52, 120, 2, '#1e1440'); for (let x = 0; x < PX_W; x += 3) { const y = 62 + ((x * 5 + f) % 4 === 0 ? -1 : 0); this.rect(c, x, y, 2, 10, '#06030f'); } }
+      else this.rect(c, 0, 60, PX_W, 12, this.suelo(sc, 1));
+      if (L === 'campo' || L === 'noche') this.arbol(c, 132, 60, sc, f);
+      if (sc.est === 'invierno' && L === 'campo') for (let x = 0; x < PX_W; x += 1) this.rect(c, x, 59, 1, 1 + (x % 3 === 0 ? 1 : 0), '#f8fafc');
+    }
+    this.props(c, sc, est, f);
+    this.actores(c, sc, est, f);
+    this.efectos(c, sc, est, f);
+    if (sc.oscuro) { c.fillStyle = 'rgba(5,6,20,0.55)'; c.fillRect(-4, -4, PX_W + 8, PX_H + 8); const fl = f % 4 < 2 ? 1 : 0; c.fillStyle = 'rgba(253,224,71,0.18)'; c.beginPath(); c.arc(80, 50, 22 + fl, 0, 7); c.fill(); }
+    if (sc.fx.includes('relampago') && f % 40 < 2) { c.fillStyle = 'rgba(255,255,255,0.6)'; c.fillRect(0, 0, PX_W, PX_H); }
+    c.restore();
+  },
+  suelo(sc, k) { const base = { invierno: '#e2e8f0', otono: '#a0782c', primavera: '#5fb85a', verano: '#3f9d48' }[sc.est] || '#3f9d48'; return this.osc(sc.noche ? '#2a3a4a' : base, k); },
+  interior(c, sc, est, f, L) {
+    const pared = { casa: '#e9d5b5', escuela: '#cfe3d4', hospital: '#e8f1f5', oficina: '#d6d9e0', tienda: '#f5e1ea' }[L];
+    this.rect(c, 0, 0, PX_W, 58, pared);
+    for (let x = 0; x < PX_W; x += 8) this.rect(c, x, 0, 1, 58, this.osc(pared, 0.95));
+    this.rect(c, 0, 58, PX_W, 14, L === 'hospital' ? '#cbd5e1' : '#8b5a2b');
+    for (let x = 0; x < PX_W; x += 12) this.rect(c, x, 58, 1, 14, '#6d4520');
+    if (L === 'casa' || L === 'oficina') { // ventana con el cielo de afuera
+      const noche = sc.noche || sc.oscuro; this.rect(c, 110, 10, 30, 22, '#6b4423'); this.rect(c, 112, 12, 26, 18, noche ? '#141a3a' : '#94c2f2');
+      if (noche) for (let i = 0; i < 6; i++) this.rect(c, 114 + i * 4, 14 + (i * 7) % 12, 1, 1, '#fff'); else this.rect(c, 116, 15, 4, 4, '#fde047');
+      this.rect(c, 124, 12, 1, 18, '#6b4423'); this.rect(c, 112, 20, 26, 1, '#6b4423');
+    }
+    if (L === 'casa') { this.rect(c, 18, 44, 36, 14, '#b4533c'); this.rect(c, 18, 40, 36, 5, '#c8664e'); this.rect(c, 16, 42, 3, 16, '#9a4532'); this.rect(c, 53, 42, 3, 16, '#9a4532'); this.rect(c, 66, 30, 2, 28, '#57534e'); this.rect(c, 62, 24, 10, 6, '#fbbf24'); this.rect(c, 30, 14, 14, 10, '#7c3aed'); this.rect(c, 31, 15, 12, 8, '#c4b5fd'); }
+    if (L === 'escuela') { this.rect(c, 20, 8, 80, 30, '#5b3a1e'); this.rect(c, 22, 10, 76, 26, '#1f5135'); for (let i = 0; i < 4; i++) { const w = 20 + ((i * 17 + Math.floor(f / 30)) % 40); this.rect(c, 26, 14 + i * 5, w, 1, '#e5e7eb'); } this.rect(c, 108, 44, 22, 3, '#a16207'); this.rect(c, 110, 47, 2, 11, '#713f12'); this.rect(c, 126, 47, 2, 11, '#713f12'); this.disco(c, 122, 18, 6, '#334155'); this.disco(c, 122, 18, 5, '#f8fafc'); const ang = f / 12 * Math.PI / 6; for (let k = 1; k <= 4; k++) this.rect(c, Math.round(122 + Math.sin(ang) * k), Math.round(18 - Math.cos(ang) * k), 1, 1, '#ef4444'); this.rect(c, 122, 15, 1, 3, '#111827'); this.rect(c, 26 + (f % 40), 34, 1, 1, '#fef08a'); }
+    if (L === 'hospital') { this.rect(c, 24, 10, 12, 4, '#ef4444'); this.rect(c, 28, 6, 4, 12, '#ef4444'); this.rect(c, 96, 44, 44, 6, '#f8fafc'); this.rect(c, 96, 40, 10, 5, '#ffffff'); this.rect(c, 98, 50, 2, 8, '#94a3b8'); this.rect(c, 136, 50, 2, 8, '#94a3b8'); const b = Math.floor(f / 2) % 12; this.rect(c, 60, 16, 24, 14, '#0f172a'); for (let x = 0; x < 22; x++) { const y = x === b || x === b + 1 ? 19 : 24; this.rect(c, 61 + x, y, 1, x === b ? 5 : 1, '#22c55e'); } }
+    if (L === 'oficina') { this.rect(c, 20, 44, 50, 3, '#64748b'); this.rect(c, 22, 47, 2, 11, '#475569'); this.rect(c, 66, 47, 2, 11, '#475569'); this.rect(c, 34, 32, 20, 12, '#1e293b'); this.rect(c, 35, 33, 18, 9, f % 12 < 6 ? '#38bdf8' : '#60a5fa'); this.rect(c, 42, 44, 4, 1, '#1e293b'); }
+    if (L === 'tienda') { for (let i = 0; i < 3; i++) { this.rect(c, 12, 14 + i * 14, 60, 2, '#9d174d'); for (let k = 0; k < 9; k++) this.rect(c, 14 + k * 6, 8 + i * 14, 4, 6, ['#f472b6', '#60a5fa', '#facc15', '#34d399'][(k + i) % 4]); } this.rect(c, 100, 8, 40, 8, '#ef4444'); for (let k = 0; k < 4; k++) this.rect(c, 104 + k * 9, 10, 6, 4, '#fff'); }
+  },
+  arbol(c, x, y, sc, f) {
+    const copa = sc.noche ? '#14532d' : { primavera: '#4ade80', verano: '#15803d', otono: '#ea580c', invierno: '#cbd5e1' }[sc.est];
+    const s = Math.round(Math.sin(f / 6));
+    this.rect(c, x, y - 12, 3, 12, '#6b3e1d');
+    this.rect(c, x - 6 + s, y - 22, 15, 10, copa); this.rect(c, x - 4 + s, y - 25, 11, 4, copa); this.rect(c, x - 2 + s, y - 21, 3, 2, this.osc(copa.length === 7 ? copa : '#15803d', 1.25));
+  },
+  /* Personaje de 8×16 con su pelo, piel y ropa; de niño, más bajo; de mayor, canas y bastón */
+  persona(c, r, x, y, f, mov) {
+    const L = Avatar.look(r), e = r.edad || 0, bebe = e < 3, nino = e < 13, viejo = e >= 60, F = r.genero === 'F';
+    const pelo = e >= 72 ? '#e7e5e4' : e >= 58 ? '#a8a29e' : L.pelo, piel = L.piel, ropa = L.ropa, pant = this.osc(ropa, 0.45);
+    const paso = mov !== 'quieto' ? Math.floor(f / 2) % 2 : 0;
+    const salto = mov === 'salta' ? [0, -2, -3, -2][Math.floor(f / 2) % 4] : 0;
+    y += salto;
+    if (bebe) { this.rect(c, x + 1, y - 7, 5, 4, piel); this.rect(c, x + 1, y - 8, 5, 1, pelo); this.rect(c, x, y - 3, 7, 3, '#fde68a'); this.rect(c, x + 2, y - 6, 1, 1, '#1f2937'); this.rect(c, x + 4, y - 6, 1, 1, '#1f2937'); return; }
+    const alto = nino ? 12 : 16, cab = y - alto;
+    // cabeza
+    this.rect(c, x + 2, cab, 5, 5, piel);
+    this.rect(c, x + 2, cab - 1, 5, 2, pelo);
+    if (F) { this.rect(c, x + 1, cab, 1, nino ? 4 : 6, pelo); this.rect(c, x + 7, cab, 1, nino ? 4 : 6, pelo); }
+    this.rect(c, x + 3, cab + 2, 1, 1, '#1f2937'); this.rect(c, x + 5, cab + 2, 1, 1, '#1f2937');
+    if (L.lentes) this.rect(c, x + 3, cab + 2, 3, 1, '#334155');
+    // cuerpo y brazos
+    const cuerpo = nino ? 4 : 6;
+    this.rect(c, x + 2, cab + 5, 5, cuerpo, ropa);
+    this.rect(c, x + 1, cab + 5 + (paso ? 1 : 0), 1, cuerpo - 1, piel); this.rect(c, x + 7, cab + 5 + (paso ? 0 : 1), 1, cuerpo - 1, piel);
+    // piernas que caminan
+    const piernas = alto - 5 - cuerpo;
+    this.rect(c, x + 2 + (paso ? 0 : 1), cab + 5 + cuerpo, 2, piernas, pant); this.rect(c, x + 5 - (paso ? 0 : 1), cab + 5 + cuerpo, 2, piernas, pant);
+    if (viejo) this.rect(c, x + 9, cab + 7, 1, alto - 7, '#78350f');
+  },
+  animal(c, tipo, x, y, f, mov) {
+    const col = tipo === 'perro' ? '#a16207' : '#9ca3af', osc = this.osc(col, 0.7);
+    const paso = mov !== 'quieto' ? Math.floor(f / 2) % 2 : 0, salto = mov === 'salta' ? [0, -2, -3, -2][Math.floor(f / 2) % 4] : 0;
+    y += salto;
+    this.rect(c, x, y - 6, 8, 4, col); this.rect(c, x + 7, y - 9, 4, 4, col); this.rect(c, x + 8, y - 10, 1, 1, osc); this.rect(c, x + 10, y - 10, 1, 1, osc);
+    this.rect(c, x + 9, y - 8, 1, 1, '#111'); this.rect(c, x - 1, y - 7 - (f % 4 < 2 ? 1 : 0), 2, 1, col);
+    this.rect(c, x + (paso ? 0 : 1), y - 2, 1, 2, osc); this.rect(c, x + 6 - (paso ? 0 : 1), y - 2, 1, 2, osc);
+  },
+  actores(c, sc, est, f) {
+    const n = est.gente.length, base = 70 - n * 9;
+    est.gente.forEach((g, i) => {
+      let x = base + i * 18;
+      if (g.mov === 'corre') x = (f * 2 + i * 40) % (PX_W + 30) - 15;
+      const y = sc.lugar === 'escenario' ? 46 : 62;
+      if (g.r.animal) this.animal(c, g.r.animal, x, y, f, g.mov); else this.persona(c, g.r, x, y, f, g.mov);
+    });
+  },
+  props(c, sc, est, f) {
+    for (const p of sc.props) {
+      switch (p) {
+        case 'muneco': this.rect(c, 100, 50, 10, 10, '#f8fafc'); this.rect(c, 102, 43, 7, 7, '#f8fafc'); this.rect(c, 104, 45, 1, 1, '#111'); this.rect(c, 106, 45, 1, 1, '#111'); this.rect(c, 105, 47, 2, 1, '#f97316'); this.rect(c, 101, 41, 9, 2, '#1e293b'); break;
+        case 'vela': this.rect(c, 78, 46, 4, 8, '#fef3c7'); this.rect(c, 79, 42 - (f % 3 === 0 ? 1 : 0), 2, 4, f % 2 ? '#f59e0b' : '#fde047'); break;
+        case 'sarten': this.rect(c, 96, 46, 14, 3, '#1f2937'); this.rect(c, 110, 47, 8, 1, '#1f2937'); this.rect(c, 98, 44, 10, 2, f % 4 < 2 ? '#ef4444' : '#f97316'); break;
+        case 'celu': this.rect(c, 98, 40, 6, 10, '#111827'); this.rect(c, 99, 41, 4, 8, f % 8 < 4 ? '#38bdf8' : '#a78bfa'); break;
+        case 'bici': this.rect(c, 40, 56, 5, 5, '#1f2937'); this.rect(c, 54, 56, 5, 5, '#1f2937'); this.rect(c, 42, 54, 14, 1, '#ef4444'); break;
+        case 'urna': this.rect(c, 100, 46, 14, 12, '#e2e8f0'); this.rect(c, 103, 46, 8, 1, '#334155'); this.rect(c, 104, 40 + (f % 12) / 2, 6, 4, '#fff'); break;
+        case 'billetera': this.rect(c, 104, 58, 8, 4, '#78350f'); if (f % 12 < 6) this.rect(c, 110, 56, 1, 1, '#fde047'); break;
+        case 'flores': for (let i = 0; i < 10; i++) { this.rect(c, 12 + i * 11, 57, 1, 4, '#15803d'); this.rect(c, 11 + i * 11, 55, 3, 2, ['#f43f5e', '#f472b6', '#facc15'][i % 3]); } break;
+        case 'gatoArbol': this.animal(c, 'gato', 128, 40, f, 'quieto'); break;
+        case 'cajas': this.rect(c, 104, 50, 10, 10, '#b45309'); this.rect(c, 114, 52, 8, 8, '#d97706'); this.rect(c, 106, 44, 8, 6, '#c2410c'); break;
+        case 'auto': { const ax = (f * 3) % (PX_W + 40) - 30; this.rect(c, ax, 54, 22, 5, '#dc2626'); this.rect(c, ax + 5, 50, 12, 4, '#ef4444'); this.rect(c, ax + 7, 51, 3, 2, '#bae6fd'); this.rect(c, ax + 3, 59, 4, 3, '#111'); this.rect(c, ax + 15, 59, 4, 3, '#111'); break; }
+        case 'torta': this.rect(c, 96, 48, 14, 8, '#f9a8d4'); this.rect(c, 96, 48, 14, 2, '#fff'); this.rect(c, 102, 44, 1, 4, '#60a5fa'); this.rect(c, 102, 42 - (f % 3 === 0 ? 1 : 0), 1, 2, '#fde047'); break;
+        case 'cuadro': this.rect(c, 96, 40, 14, 12, '#fff'); this.rect(c, 98, 46, 4, 4, '#f97316'); this.rect(c, 103, 43, 5, 7, '#3b82f6'); break;
+        case 'jarron': this.rect(c, 100, 52, 6, 6, '#60a5fa'); this.rect(c, 108, 56, 3, 2, '#60a5fa'); this.rect(c, 98, 57, 2, 1, '#60a5fa'); break;
+        case 'semaforo': this.rect(c, 120, 30, 2, 30, '#334155'); this.rect(c, 117, 24, 8, 16, '#111827'); this.rect(c, 119, 26, 4, 3, f % 36 < 18 ? '#ef4444' : '#3f1d1d'); this.rect(c, 119, 34, 4, 3, f % 36 >= 18 ? '#22c55e' : '#14351f'); break;
+        case 'mesa': this.rect(c, 72, 48, 20, 3, '#92400e'); this.rect(c, 74, 51, 2, 9, '#78350f'); this.rect(c, 88, 51, 2, 9, '#78350f'); for (let i = 0; i < 4; i++) this.rect(c, 75 + i * 4, 46, 2, 2, i % 2 ? '#111' : '#fff'); break;
+      }
+    }
+  },
+  efectos(c, sc, est, f) {
+    for (const fx of sc.fx) {
+      if (fx === 'lluvia') for (const [x, y, k] of est.particulas) { const yy = (y + f * (5 + k * 3)) % PX_H, xx = (x - f * 1.5) % PX_W; this.rect(c, (xx + PX_W) % PX_W, yy, 1, 3, '#93c5fd'); }
+      if (fx === 'nieve') for (const [x, y, k] of est.particulas) { const yy = (y + f * (0.6 + k)) % PX_H, xx = x + Math.sin((f + k * 50) / 8) * 3; this.rect(c, xx, yy, 1 + (k > 0.7 ? 1 : 0), 1 + (k > 0.7 ? 1 : 0), '#f8fafc'); }
+      if (fx === 'confeti') for (const [x, y, k, k2] of est.particulas) { const yy = (y + f * (1 + k * 1.5)) % PX_H, xx = x + Math.sin((f + k2 * 40) / 4) * 2; this.rect(c, xx, yy, 2, 1 + (f + Math.floor(k * 9)) % 2, ['#f43f5e', '#facc15', '#22d3ee', '#a3e635', '#c084fc'][Math.floor(k2 * 5)]); }
+      if (fx === 'corazones') for (const [x, , k] of est.particulas.slice(0, 8)) { const t = (f * 0.8 + k * 72) % 72, yy = PX_H - t, xx = 40 + x / 2 + Math.sin((f + k * 30) / 5) * 2; this.corazon(c, xx, yy); }
+      if (fx === 'notas') for (const [x, , k] of est.particulas.slice(0, 7)) { const t = (f + k * 60) % 60, yy = 50 - t * 0.8, xx = 30 + (x % 100) + Math.sin((f + k * 40) / 4) * 3; this.rect(c, xx, yy, 2, 2, '#fde047'); this.rect(c, xx + 1, yy - 4, 1, 4, '#fde047'); this.rect(c, xx + 2, yy - 4, 2, 1, '#fde047'); }
+      if (fx === 'fugaces') { const t = f % 30; if (t < 10) for (let i = 0; i < 8; i++) this.rect(c, 40 + t * 6 - i * 2, 6 + t * 2 - i, 1, 1, i ? 'rgba(255,255,255,0.6)' : '#fff'); const t2 = (f + 15) % 45; if (t2 < 9) for (let i = 0; i < 6; i++) this.rect(c, 100 + t2 * 5 - i * 2, 3 + t2 * 2 - i, 1, 1, '#fde68a'); }
+      if (fx === 'focos') { const a = Math.sin(f / 5); c.fillStyle = 'rgba(253,224,71,0.18)'; c.beginPath(); c.moveTo(30, 0); c.lineTo(50 + a * 30, 60); c.lineTo(70 + a * 30, 60); c.closePath(); c.fill(); c.fillStyle = 'rgba(244,114,182,0.18)'; c.beginPath(); c.moveTo(130, 0); c.lineTo(90 - a * 30, 60); c.lineTo(110 - a * 30, 60); c.closePath(); c.fill(); }
+      if (fx === 'humo') for (let i = 0; i < 5; i++) { const t = (f + i * 7) % 35; this.rect(c, 100 - t / 3 + Math.sin((f + i * 9) / 4) * 2, 42 - t, 2 + Math.floor(t / 10), 2 + Math.floor(t / 10), `rgba(203,213,225,${0.8 - t / 45})`); }
+      if (fx === 'billetes') for (const [x, y, k] of est.particulas.slice(0, 12)) { const yy = (y + f * (0.8 + k)) % PX_H; this.rect(c, x + Math.sin((f + k * 30) / 5) * 3, yy, 4, 2, '#4ade80'); this.rect(c, x + 1 + Math.sin((f + k * 30) / 5) * 3, yy, 1, 1, '#166534'); }
+      if (fx === 'brillo') for (const [x, y, k] of est.particulas.slice(0, 10)) if ((f + Math.floor(k * 20)) % 12 < 3) { this.rect(c, x, y % 50, 1, 3, '#fef08a'); this.rect(c, x - 1, (y % 50) + 1, 3, 1, '#fef08a'); }
+      if (fx === 'zzz') { const t = f % 36; this.rect(c, 112 + t / 4, 30 - t / 2, 3, 1, '#64748b'); this.rect(c, 114 + t / 4, 31 - t / 2, 1, 1, '#64748b'); this.rect(c, 112 + t / 4, 32 - t / 2, 3, 1, '#64748b'); }
+      if (fx === 'agua') { const nivel = 64 - Math.min(8, f / 12); for (let y = nivel; y < PX_H; y++) this.rect(c, 0, y, PX_W, 1, (y + Math.floor(f / 2)) % 3 ? 'rgba(37,99,235,0.7)' : 'rgba(96,165,250,0.7)'); }
+      if (fx === 'rayos') { if (f % 8 < 4) { this.rect(c, 72, 26, 2, 2, '#ef4444'); this.rect(c, 76, 24, 1, 3, '#ef4444'); this.rect(c, 70, 23, 1, 2, '#ef4444'); } }
+      if (fx === 'avion') { const ax = PX_W - (f * 2) % (PX_W + 30); this.rect(c, ax, 12, 10, 2, '#f8fafc'); this.rect(c, ax + 3, 10, 3, 6, '#e2e8f0'); for (let i = 1; i < 8; i++) this.rect(c, ax + 10 + i * 3, 13, 2, 1, 'rgba(255,255,255,0.5)'); }
+      if (fx === 'burbujas') for (const [x, , k] of est.particulas.slice(0, 10)) { const t = (f * 0.7 + k * 70) % 70, yy = PX_H - t; c.strokeStyle = 'rgba(191,219,254,0.9)'; c.strokeRect(Math.round(x) + 0.5, Math.round(yy) + 0.5, 3, 3); }
+    }
+  },
+  corazon(c, x, y) { const col = '#f43f5e'; this.rect(c, x, y, 2, 2, col); this.rect(c, x + 3, y, 2, 2, col); this.rect(c, x, y + 1, 5, 2, col); this.rect(c, x + 1, y + 3, 3, 1, col); this.rect(c, x + 2, y + 4, 1, 1, col); },
+};
+
+/* Engancha las escenas a la ventana del evento */
+(() => {
+  const mostrar = Modal.mostrar.bind(Modal);
+  Modal.mostrar = cfg => {
+    if (Pixel.evento && !cfg.espera && !cfg.pixel && cfg.opciones && Pixel.activo()) { cfg.pixel = Pixel.escena(Pixel.evento, cfg.ic); Pixel.evento = null; }
+    return mostrar(cfg);
+  };
+  const pintar = Modal.pintar.bind(Modal);
+  Modal.pintar = cfg => {
+    pintar(cfg);
+    if (cfg.pixel && !cfg.espera) {
+      const m = $('#modal'), ic = m.querySelector('.m-ic');
+      const marco = document.createElement('div'); marco.className = 'pixel-marco';
+      if (ic) ic.replaceWith(marco); else m.prepend(marco);
+      Pixel.montar(marco, cfg.pixel);
+      const chip = document.createElement('span'); chip.className = 'pixel-ic'; chip.textContent = cfg.ic || ''; marco.append(chip);
+    }
+  };
+})();

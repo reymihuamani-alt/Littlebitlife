@@ -202,7 +202,9 @@ const Eventos = {
       if (ev.cond && !ev.cond()) continue;
       if (!R.chance(ev.p)) continue;
       p.vistos[ev.id] = (p.vistos[ev.id] || 0) + 1;
+      if (typeof Pixel !== 'undefined') Pixel.evento = ev;
       ev.fn(p); n++;
+      if (typeof Pixel !== 'undefined') Pixel.evento = null;
     }
   },
 };

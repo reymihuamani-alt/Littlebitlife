@@ -217,6 +217,23 @@ function servidor() {
     const cont = document.querySelector('#jg-cont'); if (cont) cont.click();
     return { abren, total: JUEGOS_SALA.length, jugado: (S.p.cont.juegos || []).includes('memoria'), record: Interactivos.records().memoria };
   });
+  // 7. Escenas pixel art: los eventos aleatorios abren con una escena animada
+  const px = await pg.evaluate(async () => {
+    while (Modal.activo) Modal.elegir((Modal.cfg.opciones || [])[0] || {});
+    Ajustes.set('animaciones', 'completas'); Ajustes.set('pixel', true);
+    let con = 0, total = 0;
+    for (const ev of EVENTOS.filter(e => (!e.cond || e.cond(S.p)) && S.p.edad >= e.edad[0] && S.p.edad <= e.edad[1]).slice(0, 25)) {
+      while (Modal.activo) Modal.elegir((Modal.cfg.opciones || [])[0] || {});
+      Pixel.evento = ev; try { ev.fn(S.p); } catch (e) { } Pixel.evento = null;
+      if (Modal.activo && (Modal.cfg.opciones || []).length) { total++; if (document.querySelector('#modal canvas.pixel-escena')) con++; }
+    }
+    const cv = document.querySelector('#modal canvas.pixel-escena'); const a = cv && cv.toDataURL();
+    await new Promise(r => setTimeout(r, 500));
+    const mueve = !!cv && cv.toDataURL() !== a;
+    while (Modal.activo) Modal.elegir((Modal.cfg.opciones || [])[0] || {});
+    return { con, total, mueve };
+  });
+  ok(px.total > 5 && px.con === px.total && px.mueve, `escenas pixel art: ${px.con}/${px.total} eventos con escena animada`);
   ok(mj.abren === mj.total && mj.jugado && mj.record === 6, `minijuegos interactivos: ${mj.total} juegos se abren y la memoria se completa con premio y récord`);
   ok(av.musica, 'la música de fondo generativa suena');
   ok(av.estaciones === 4 && av.animada, 'la escena tiene 4 estaciones y animaciones');

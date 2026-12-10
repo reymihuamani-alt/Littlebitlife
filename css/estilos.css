@@ -386,3 +386,9 @@ body.reducido .anio.nuevo,body.reducido .anio.nuevo p,body.reducido .barra i::af
 .jg-cita .cara svg{width:84px;height:84px}
 .jg-reac{font-size:48px;animation:anio-entra .3s both}
 .jg-dice{text-align:center;font-style:italic;min-height:28px}
+
+/* ===== Escenas pixel art en los eventos ===== */
+.pixel-marco{position:relative;margin:-18px -18px 12px;border-radius:18px 18px 0 0;overflow:hidden;background:#0b1026;line-height:0}
+.pixel-escena{display:block;width:100%;height:auto;aspect-ratio:160/72;image-rendering:pixelated;image-rendering:crisp-edges}
+.pixel-ic{position:absolute;left:8px;bottom:8px;font-size:22px;line-height:1;background:rgba(15,23,42,.55);border-radius:10px;padding:4px 6px;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+.pixel-marco::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px)}
