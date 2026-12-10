@@ -72,13 +72,17 @@ function render() {
   $('#barra-objetivo').innerHTML = `${Tiempo.texto() ? `<span class="horas">${Tiempo.texto()}</span> ` : ''}${ob.ic} Objetivo: <b>${ob.nombre}</b>${p.objCumplido ? ' ✅' : ''} — ${esc(Objetivos.pista())}${re && re.id !== 'ninguno' ? ` · ${re.ic} Reto: <b>${re.nombre}</b>${p.retoCumplido ? ' ✅' : ''}` : ''}`;
   // registro
   const reg = $('#registro');
+  const ultLog = p.log[p.log.length - 1], firma = `${p.nombre}|${p.log.length}|${ultLog ? ultLog.l.length + '|' + ultLog.edad + '|' + !!ultLog.res : ''}`;
+  if (render._firma !== firma || !reg.children.length) {
+  render._firma = firma;
   reg.innerHTML = p.log.slice(-60).map(e => `<div class="anio"><h4>Edad ${e.edad} · ${e.anio}${e.mes ? ` · 🧟 mes ${e.mes}` : ''}</h4>${resumenAnio(e)}${e.l.map(([t, c]) => `<p class="${c}">${t}</p>`).join('') || `<p class="gris">${e.mes ? 'Un mes sin novedades.' : 'Un año tranquilo.'}</p>`}</div>`).join('');
   // Cada año se tiñe según cómo te fue; el año recién vivido entra con animación
   for (const c of reg.children) { const b = c.querySelectorAll('p.bueno').length, m = c.querySelectorAll('p.malo').length, r = c.querySelectorAll('p.raro').length; c.classList.add(r && r >= b && r >= m ? 'tono-raro' : b > m ? 'tono-bueno' : m > b ? 'tono-malo' : 'tono-neutro'); }
   const clave = `${p.nombre}|${p.edad}|${S.anio}`, ult = reg.lastElementChild;
   if (ult && render._anio !== clave && render._anio) ult.classList.add('nuevo');
   render._anio = clave;
-  reg.scrollTop = reg.scrollHeight;
+  if (!render._scroll) render._scroll = requestAnimationFrame(() => { render._scroll = 0; reg.scrollTop = reg.scrollHeight; });
+  }
   // stats
   const keys = ['felicidad', 'salud', 'inteligencia', 'apariencia', 'estres', 'fama'];
   const deFamilia = p.edad < 18 && personas('padre', 'madre').length;

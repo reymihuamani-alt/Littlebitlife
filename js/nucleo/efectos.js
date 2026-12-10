@@ -20,19 +20,29 @@ const Efectos = {
       if (!el || !d) continue;
       const bueno = k === 'estres' ? d < 0 : d > 0;
       this.chip(el, `${d > 0 ? '+' : ''}${d}`, bueno ? 'ok' : 'mal');
-      el.classList.remove('flash-ok', 'flash-mal'); void el.offsetWidth; el.classList.add(bueno ? 'flash-ok' : 'flash-mal');
+      el.classList.remove('flash-ok', 'flash-mal'); requestAnimationFrame(() => { const e2 = el.isConnected ? el : document.querySelector(`.stat[data-k="${k}"]`); if (e2) e2.classList.add(bueno ? 'flash-ok' : 'flash-mal'); });
     }
     this.pend = {};
   },
   chip(el, txt, tipo) {
     if (!el || Ajustes.reducido()) return;
-    const r = el.getBoundingClientRect();
-    if (!r.width) return;
-    const c = document.createElement('div');
-    c.className = 'chip ' + tipo; c.textContent = txt;
-    c.style.left = (r.left + r.width / 2) + 'px'; c.style.top = (r.top - 4) + 'px';
-    document.body.appendChild(c);
-    setTimeout(() => c.remove(), 1500);
+    // Se agrupan y se miden una sola vez por cuadro (evita recalcular el diseño en cada cambio)
+    (this._chips = this._chips || []).push([el, txt, tipo]);
+    if (this._chips.length > 10) this._chips.shift();
+    if (this._raf) return;
+    this._raf = requestAnimationFrame(() => {
+      this._raf = 0; const cola = this._chips; this._chips = [];
+      for (let [e, t, k] of cola) {
+        if (!e.isConnected && e.dataset && e.dataset.k) e = document.querySelector(`.stat[data-k="${e.dataset.k}"]`);
+        if (!e || !e.isConnected) continue;
+        const r = e.getBoundingClientRect(); if (!r.width) continue;
+        const c = document.createElement('div');
+        c.className = 'chip ' + k; c.textContent = t;
+        c.style.left = (r.left + r.width / 2) + 'px'; c.style.top = (r.top - 4) + 'px';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 1500);
+      }
+    });
   },
   vibrar(patron = 35) { try { if (Ajustes.get('vibracion') && navigator.vibrate) navigator.vibrate(patron); } catch (e) {} },
   /* Pantalla de espera con puntitos antes de revelar un resultado */
