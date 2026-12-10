@@ -28,6 +28,7 @@ const Actividades = {
         a('🧸', 'Jugar con mis juguetes', '+felicidad', () => { if (!usar('jugar', 3)) return; mod({ felicidad: 3 }); log('Jugaste con tus juguetes.'); });
         a('😭', 'Hacer un berrinche', '', () => { if (!usar('berrinche', 1)) return; personas('padre', 'madre').forEach(x => x.cercania = clamp(x.cercania - 3)); mod({ felicidad: 1 }); log('Hiciste un berrinche monumental en el supermercado.'); });
         if (e >= 3) a('📖', 'Pedir que me lean un cuento', '+inteligencia', () => { if (!usar('cuento', 2)) return; mod({ inteligencia: 1, felicidad: 2 }); log('Tus padres te leyeron un cuento antes de dormir.'); });
+        if (e >= 4) a('🃏', 'Juego de memoria', 'Encuentra las parejas de cartas', () => Interactivos.lanzar('memoria', true));
         a('🩺', 'Médico', '', () => Salud.panel());
         return its;
       }
@@ -45,6 +46,7 @@ const Actividades = {
       its.push({ sec: 'Ocio' });
       if (e >= 12) a('🧺', 'Mercado de pulgas', 'Cachivaches… y muy de vez en cuando, un tesoro', () => Coleccion.bazar());
       if (e >= 12 && e < 18) a('🏬', 'Centro comercial', 'Gasta tus ahorros: ropa, tecnología, regalos…', () => CentroComercial.abrir());
+      if (e >= 6) a('🕹️', 'Sala de juegos', 'Trivia, pesca, memoria, ahorcado, Simón musical…', () => Interactivos.panel());
       a('🎨', 'Pasatiempos', 'Pintar, pescar, karaoke, ajedrez, senderismo…', () => Pasatiempos.abrir());
       a('🎬', 'Ir al cine', '+felicidad', () => { if (!usar('cine', 2)) return; p.dinero -= e >= 18 ? Math.round(10 * eco()) : 0; mod({ felicidad: 3 }); log(`Fuiste a ver una película de ${R.pick(GENEROS_CINE).toLowerCase()}.`); });
       if (e >= 18) {

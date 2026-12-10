@@ -68,12 +68,14 @@ const Relaciones = {
       }
       if (r.tipo === 'pareja') {
         a('🌹', 'Salir en una cita romántica', accion('cita', 2, () => { const c = Math.round(R.int(50, 300) * eco()); p.dinero -= c; r.cercania = clamp(r.cercania + R.int(5, 12)); mod({ felicidad: 5 }); log(`Saliste en una cita romántica con ${r.nombre}.`); }));
+        a('💬', 'Charla profunda', () => Interactivos.lanzar('charla', true), 'Minijuego: descubre lo que le encanta');
         a('💍', 'Proponer matrimonio', () => this.proponer(r), '', p.edad < 18 ? 'Debes ser mayor de edad.' : false);
         a('👶', 'Intentar tener un hijo', () => this.tenerHijo(r), '', p.edad < 18 ? 'Eres menor de edad.' : false);
         a('💔', 'Terminar la relación', () => this.terminar(r));
       }
       if (r.tipo === 'conyuge') {
         a('👶', 'Intentar tener un hijo', () => this.tenerHijo(r));
+        a('💬', 'Charla profunda', () => Interactivos.lanzar('charla', true), 'Minijuego: descubre lo que le encanta');
         a('✈️', 'Viaje romántico', accion('viajeRom', 1, () => { const c = Math.round(3000 * eco()); if (p.dinero < c) return toast('No te alcanza.'); p.dinero -= c; r.cercania = clamp(r.cercania + 15); mod({ felicidad: 8, estres: -8 }); p.cont.viajes++; log(`Hiciste un viaje romántico con ${r.nombre}.`, 'bueno'); }));
         a('🛋️', 'Terapia de pareja', accion('terapiaP', 1, () => { const c = Math.round(1500 * eco()); p.dinero -= c; r.cercania = clamp(r.cercania + R.int(6, 18)); log('Fueron a terapia de pareja.'); }));
         a('📄', 'Pedir el divorcio', () => this.divorcio(r));

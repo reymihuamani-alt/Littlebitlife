@@ -333,3 +333,56 @@ body.temblor #app,body.temblor #modal-fondo{animation:temblor .08s linear 8}
 @keyframes modal-entra{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.anio.nuevo,.anio.nuevo p,.barra i::after,#inicio,#modal,#dinero-jugador.sube{animation:none}}
 body.reducido .anio.nuevo,body.reducido .anio.nuevo p,body.reducido .barra i::after,body.reducido #inicio,body.reducido #modal{animation:none}
+
+/* ===== Minijuegos interactivos ===== */
+.jg{margin:12px 0}
+.jg-salir{margin-top:14px}
+.jg-marcador{text-align:center;font-weight:700;color:var(--txt2);margin:8px 0}
+.jg-barra{height:8px;background:var(--sup2);border-radius:99px;overflow:hidden;margin-bottom:12px}
+.jg-barra i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ok),#facc15,var(--mal))}
+.jg-preg{background:var(--sup);border:1px solid var(--borde);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.jg-preg p{margin:4px 0 0;font-size:17px}
+.jg-ops{display:grid;gap:8px}
+.jg-ops .btn{margin:0}
+.jg-ops .btn.bien,.jg-ingr button.bien,.jg-teclado button.bien{background:var(--ok);color:#fff;border-color:var(--ok)}
+.jg-ops .btn.mal,.jg-ingr button.mal,.jg-teclado button.mal{background:var(--mal);color:#fff;border-color:var(--mal)}
+.jg-fin{text-align:center;padding:24px 12px;background:var(--sup);border:1px solid var(--borde);border-radius:18px;margin:16px 0;animation:anio-entra .4s both}
+.jg-fin.ok{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
+.jg-ic{font-size:64px;line-height:1.1}
+.jg-cartas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:0 auto}
+.carta{aspect-ratio:3/4;border:0;border-radius:12px;background:linear-gradient(135deg,var(--pri2),color-mix(in srgb,var(--pri2) 60%,#000));font-size:30px;cursor:pointer;transition:transform .25s;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.carta span{opacity:0;transition:opacity .15s}
+.carta.vista,.carta.par{background:var(--sup);border:2px solid var(--borde);transform:rotateY(180deg) scaleX(-1)}
+.carta.vista span,.carta.par span{opacity:1}
+.carta.par{border-color:var(--ok);opacity:.75}
+.jg-agua{position:relative;height:70px;border-radius:14px;background:linear-gradient(180deg,#7dd3fc,#0369a1);overflow:hidden;margin:10px 0}
+.jg-zona{position:absolute;top:0;bottom:0;background:rgba(74,222,128,.55);border-left:2px solid #16a34a;border-right:2px solid #16a34a}
+.jg-anzuelo{position:absolute;top:18px;font-size:26px;will-change:left}
+.jg-red{text-align:center;min-height:24px;margin-bottom:8px}
+.jg-simon{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:300px;margin:12px auto}
+.jg-simon button{aspect-ratio:1;border:0;border-radius:22px;opacity:.55;transition:opacity .1s,transform .1s;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2)}
+.jg-simon button.on{opacity:1;transform:scale(1.05);box-shadow:0 0 24px currentColor}
+.jg-receta{display:flex;align-items:center;justify-content:center;gap:4px;font-size:30px;flex-wrap:wrap;background:var(--sup);border-radius:14px;padding:10px}
+.jg-receta i{font-size:14px;color:var(--txt2);font-style:normal}
+.jg-olla{text-align:center;font-size:54px}
+.jg-ingr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:0 auto}
+.jg-ingr button{font-size:30px;padding:10px;border-radius:14px;border:1px solid var(--borde);background:var(--sup)}
+.jg-ingr button:disabled{opacity:.5}
+.jg-reflejo{display:block;width:100%;height:220px;border:0;border-radius:20px;font-size:28px;font-weight:800;color:#fff;background:#64748b}
+.jg-reflejo.rojo{background:#dc2626}
+.jg-reflejo.verde{background:#16a34a}
+.jg-ahorcado{text-align:center;font-size:64px}
+.jg-palabra{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0}
+.jg-palabra span{min-width:22px;border-bottom:3px solid var(--txt);text-align:center;font-size:22px;font-weight:800;height:32px}
+.jg-palabra i{width:14px}
+.jg-teclado{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.jg-teclado button{padding:10px 0;border-radius:8px;border:1px solid var(--borde);background:var(--sup);font-weight:700;color:var(--txt)}
+.jg-teclado button:disabled{opacity:.6}
+.jg-modelo{display:grid;grid-template-columns:repeat(3,22px);gap:2px;justify-content:center;font-size:16px;opacity:.8}
+.jg-puzzle{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:280px;margin:0 auto}
+.jg-puzzle button{aspect-ratio:1;font-size:38px;border-radius:14px;border:1px solid var(--borde);background:var(--sup);box-shadow:0 2px 4px rgba(0,0,0,.1)}
+.jg-puzzle button.hueco{background:transparent;border-style:dashed;box-shadow:none}
+.jg-cita{display:flex;align-items:center;justify-content:center;gap:12px}
+.jg-cita .cara svg{width:84px;height:84px}
+.jg-reac{font-size:48px;animation:anio-entra .3s both}
+.jg-dice{text-align:center;font-style:italic;min-height:28px}

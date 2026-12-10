@@ -230,6 +230,7 @@ const Educacion = {
     if (etapa) {
       its.push({ barra: [`Notas en ${etapa}`, e.notas] });
       its.push({ ic: '📖', t: 'Estudiar más', s: `+inteligencia, +notas (${usosRestantes('estudiar', 3)} restantes este año)`, fn: () => this.estudiar() });
+      its.push({ ic: '📝', t: 'Dar un examen', s: `🕹️ Interactivo: tus respuestas cambian tus notas (${usosRestantes('examenJ', 2)} restantes)`, fn: () => Interactivos.examen() });
       its.push({ ic: '🧑‍🏫', t: 'Hablar con un profesor', s: 'Pedir ayuda o consejo', fn: () => this.profesor() });
       its.push({ ic: '🏃', t: 'Faltar a clases', s: 'Más diversión, peores notas', fn: () => { if (!usar('faltar', 2)) return; mod({ felicidad: 4 }); e.notas = clamp(e.notas - R.int(5, 10)); log('Faltaste a clases para ir a pasear.'); if (R.chance(0.3)) { log('Tus padres se enteraron y se enojaron contigo.', 'malo'); personas('padre', 'madre').forEach(x => x.cercania = clamp(x.cercania - 8)); } } });
       its.push({ ic: '🎭', t: e.club ? `Club: ${{ deportes: 'Deportes', teatro: 'Teatro', debate: 'Debate', musica: 'Música', robotica: 'Robótica' }[e.club]}` : 'Unirse a un club', s: 'Los clubes mejoran estadísticas cada año', fn: () => this.club() });

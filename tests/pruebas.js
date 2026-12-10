@@ -188,6 +188,7 @@ function servidor() {
     const musica = Melodia.paso >= 24 && Melodia.compas >= 3;
     ['toque', 'cumple', 'boda', 'bebe', 'graduacion', 'logro', 'caja', 'muerte', 'amor', 'alarma', 'triste'].forEach(t => { Sonido.ultimoGrande = 0; Sonido.tocar(t); });
     Melodia.detener();
+    Ajustes.set('animaciones', 'completas'); Ajustes.set('escena', true); // las vidas al azar pueden haberlas cambiado
     const estaciones = new Set(); for (let a = 2026; a < 2030; a++) { S.anio = a; estaciones.add(Escena.estacion()); render(); }
     const animada = !!document.querySelector('#escena svg animateTransform, #escena svg animate');
     const ids = EVENTOS.filter(e => e.id.startsWith('c_')).length;
@@ -203,8 +204,22 @@ function servidor() {
     const ids3 = EVENTOS.filter(e => /^[ef]_/.test(e.id)).length;
     return { musica, estaciones: estaciones.size, animada, ids: ids + ids2 + ids3, hob, trabajos: TRABAJOS.length, compras, cc, mias: CentroComercial.mias().length, tiendas: TIENDAS.length, articulos: TIENDAS.reduce((t, x) => t + x.items.length, 0) };
   });
+  // 6. Minijuegos interactivos: cada uno se abre, el de memoria se juega entero y da su premio
+  const mj = await pg.evaluate(async () => {
+    Estado.nuevaVida({ genero: 'F', pais: 'Perú' }); Inicio.entrarJuego(); let n = 0; while (Modal.activo && n++ < 50) Modal.elegir((Modal.cfg.opciones || [])[0] || {});
+    S.p.edad = 25; S.p.rel.push({ id: uid(), tipo: 'pareja', nombre: 'Ana', apellido: 'Ríos', genero: 'F', edad: 25, vivo: true, cercania: 50, chispa: 50 });
+    let abren = 0;
+    for (const j of JUEGOS_SALA) { Interactivos.lanzar(j.id, true); if (document.querySelector('#minijuego .jg')) abren++; document.querySelector('.jg-salir').click(); }
+    Interactivos.lanzar('memoria', true);
+    const cs = [...document.querySelectorAll('.carta')], v = cs.map(c => c.textContent), hecho = new Set();
+    for (let i = 0; i < cs.length; i++) { if (hecho.has(i)) continue; const k = v.findIndex((x, q) => q !== i && x === v[q === i ? -1 : q] && x === v[i]); cs[i].click(); cs[k].click(); hecho.add(i); hecho.add(k); }
+    await new Promise(r => setTimeout(r, 900));
+    const cont = document.querySelector('#jg-cont'); if (cont) cont.click();
+    return { abren, total: JUEGOS_SALA.length, jugado: (S.p.cont.juegos || []).includes('memoria'), record: Interactivos.records().memoria };
+  });
+  ok(mj.abren === mj.total && mj.jugado && mj.record === 6, `minijuegos interactivos: ${mj.total} juegos se abren y la memoria se completa con premio y récord`);
   ok(av.musica, 'la música de fondo generativa suena');
-  ok(av.estaciones === 4 && av.animada, `la escena tiene 4 estaciones y animaciones (${av.estaciones}, ${av.animada})`);
+  ok(av.estaciones === 4 && av.animada, 'la escena tiene 4 estaciones y animaciones');
   ok(av.ids >= 80 && av.hob >= 12 && av.trabajos >= 50, `contenido nuevo: ${av.ids} eventos, ${av.hob} pasatiempos y ${av.trabajos} trabajos`);
   ok(av.compras === av.tiendas && av.mias >= 5 && av.cc > 10, `centro comercial: ${av.tiendas} tiendas, ${av.articulos} artículos y regalos`);
   ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
