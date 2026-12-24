@@ -55,15 +55,66 @@ function resumenAnio(e) {
   if (Math.abs(r.pt || 0) >= 1) chips.push(`<span class="${r.pt > 0 ? 'ok' : 'mal'}">💰 ${r.pt > 0 ? '+' : '−'}${fmt$(Math.abs(r.pt))}</span>`);
   return chips.length ? `<div class="resumen">${chips.join('')}</div>` : '';
 }
+/* El dinero de la cabecera cuenta hasta su nuevo valor */
+function contarDinero(d, desde, hasta) {
+  cancelAnimationFrame(d._raf);
+  if (desde == null || Math.round(desde) === Math.round(hasta) || Ajustes.reducido() || document.hidden) { d.textContent = fmt$(hasta); return; }
+  const t0 = performance.now(), dur = 700;
+  const paso = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); d.textContent = fmt$(Math.round(desde + (hasta - desde) * e)); if (k < 1) d._raf = requestAnimationFrame(paso); };
+  d.textContent = fmt$(desde); d._raf = requestAnimationFrame(paso);
+}
+/* Pistas de lo que puede cambiar una opción, leídas de su propio código (mod({...}) y el dinero) */
+function pistasOpcion(fn) {
+  if (typeof fn !== 'function') return '';
+  const src = String(fn), sig = {};
+  const ICS = { felicidad: '😊', salud: '❤️', inteligencia: '🧠', apariencia: '✨', estres: '😣', fama: '🌟', karma: '☯️' };
+  for (const m of src.matchAll(/mod\(\{([^}]*)\}/g)) for (const [, k, v] of m[1].matchAll(/(\w+)\s*:\s*(-?)/g)) if (ICS[k]) (sig[k] = sig[k] || new Set()).add(v ? '-' : '+');
+  if (/dinero\s*-=|dinero\s*=\s*[^=;]*-\s*/.test(src)) (sig.dinero = sig.dinero || new Set()).add('-');
+  if (/dinero\s*\+=/.test(src)) (sig.dinero = sig.dinero || new Set()).add('+');
+  const ks = Object.keys(sig); if (!ks.length) return '';
+  const bueno = (k, s) => k === 'estres' ? s === '-' : s === '+';
+  return `<span class="pistas">${ks.slice(0, 5).map(k => { const s = [...sig[k]], dos = s.length > 1; return `<i class="${dos ? 'quizas' : bueno(k, s[0]) ? 'sube' : 'baja'}">${k === 'dinero' ? '💰' : ICS[k]}${dos ? '±' : s[0] === '+' ? '▲' : '▼'}</i>`; }).join('')}</span>`;
+}
+/* Horas que cuesta una acción (se lee de la clave que usa) */
+function horasDe(fn) {
+  if (typeof Tiempo === 'undefined' || !S || Tiempo.sinLimite()) return 0;
+  const m = fn._horas !== undefined ? fn._horas : (fn._horas = (String(fn).match(/usar\(['"`](\w+)/) || [])[1] || null);
+  return m ? Tiempo.costo(m) : 0;
+}
+/* Mini gráfica con la tendencia de los últimos años */
+function tendencia(p, k, actual) {
+  const campo = { felicidad: 'f', salud: 's', inteligencia: 'i', apariencia: 'a', estres: 'es', fama: 'fa' }[k];
+  const vals = (p.hist || []).slice(-6).map(h => h[campo]).filter(v => v != null);
+  vals.push(actual);
+  if (vals.length < 3) return '';
+  const w = 40, h = 14, pts = vals.map((v, i) => `${(i / (vals.length - 1) * w).toFixed(1)},${(h - 1 - v / 100 * (h - 2)).toFixed(1)}`).join(' ');
+  return `<svg class="st-tend" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+/* Ícono que resume el año: el del suceso más llamativo */
+function iconoAnio(e) {
+  const orden = ['raro', 'bueno', 'malo', 'info', ''];
+  const lineas = [...e.l].sort((a, b) => orden.indexOf(a[1] || '') - orden.indexOf(b[1] || ''));
+  for (const [t] of lineas) { const m = String(t).replace(/<[^>]+>/g, '').trim().match(/^\p{Extended_Pictographic}\uFE0F?/u); if (m) return m[0]; }
+  return e.mes ? '🧟' : '•';
+}
+/* Detalle de un año del registro */
+function detalleAnio(e) {
+  Modal.mostrar({ ic: iconoAnio(e), titulo: `Edad ${e.edad} · ${e.anio}`, html: `<div class="detalle-anio">${resumenAnio(e)}${e.l.map(([t, c]) => `<p class="${c}">${t}</p>`).join('') || '<p class="gris">Un año tranquilo.</p>'}</div>`, opciones: [{ t: 'Cerrar' }] });
+}
 function render() {
   if (!S) return;
   const p = S.p;
-  $('#avatar').innerHTML = avatarDe(p);
+  const av = $('#avatar'), avHtml = avatarDe(p);
+  if (av._html !== avHtml) { av.innerHTML = avHtml; av._html = avHtml; }
+  // Anillo: color según el ánimo y relleno según la edad (como un reloj de la vida)
+  const fel = p.st.felicidad;
+  av.style.setProperty('--anillo', fel >= 70 ? '#4ade80' : fel >= 45 ? '#facc15' : fel >= 25 ? '#fb923c' : '#f87171');
+  av.style.setProperty('--vida', Math.min(1, p.edad / 90).toFixed(3));
   Escena.pintar();
   document.body.classList.toggle('reducido', Ajustes.reducido());
   $('#nombre-jugador').textContent = `${p.nombre} ${p.apellido}`;
   $('#sub-jugador').textContent = `${PAISES[p.pais].bandera} ${p.edad} años · ${ocupacionTexto()}`;
-  const d = $('#dinero-jugador'); d.textContent = fmt$(p.dinero); d.classList.toggle('neg', p.dinero < 0);
+  const d = $('#dinero-jugador'); contarDinero(d, render._quien === p ? render._din : p.dinero, p.dinero); d.classList.toggle('neg', p.dinero < 0);
   // Ganancia grande de dinero: caja registradora y destello
   if (render._quien === p && p.dinero - render._din > Math.max(1000 * eco(), Math.abs(render._din) * 0.25)) { Sonido.tocar('caja'); d.classList.remove('sube'); void d.offsetWidth; d.classList.add('sube'); }
   render._quien = p; render._din = p.dinero;
@@ -75,10 +126,12 @@ function render() {
   const ultLog = p.log[p.log.length - 1], firma = `${p.nombre}|${p.log.length}|${ultLog ? ultLog.l.length + '|' + ultLog.edad + '|' + !!ultLog.res : ''}`;
   if (render._firma !== firma || !reg.children.length) {
   render._firma = firma;
-  reg.innerHTML = p.log.slice(-60).map(e => `<div class="anio"><h4>Edad ${e.edad} · ${e.anio}${e.mes ? ` · 🧟 mes ${e.mes}` : ''}</h4>${resumenAnio(e)}${e.l.map(([t, c]) => `<p class="${c}">${t}</p>`).join('') || `<p class="gris">${e.mes ? 'Un mes sin novedades.' : 'Un año tranquilo.'}</p>`}</div>`).join('');
+  const ini = Math.max(0, p.log.length - 60);
+  reg.innerHTML = p.log.slice(-60).map((e, k) => `${!e.mes && e.edad >= 10 && e.edad % 10 === 0 ? `<div class="decada"><span>Tus ${e.edad}s</span></div>` : ''}<div class="anio" data-li="${ini + k}"><span class="a-ic">${iconoAnio(e)}</span><h4>Edad ${e.edad} · ${e.anio}${e.mes ? ` · 🧟 mes ${e.mes}` : ''}</h4>${resumenAnio(e)}${e.l.map(([t, c]) => `<p class="${c}">${t}</p>`).join('') || `<p class="gris">${e.mes ? 'Un mes sin novedades.' : 'Un año tranquilo.'}</p>`}</div>`).join('');
   // Cada año se tiñe según cómo te fue; el año recién vivido entra con animación
-  for (const c of reg.children) { const b = c.querySelectorAll('p.bueno').length, m = c.querySelectorAll('p.malo').length, r = c.querySelectorAll('p.raro').length; c.classList.add(r && r >= b && r >= m ? 'tono-raro' : b > m ? 'tono-bueno' : m > b ? 'tono-malo' : 'tono-neutro'); }
+  for (const c of reg.querySelectorAll('.anio')) { const b = c.querySelectorAll('p.bueno').length, m = c.querySelectorAll('p.malo').length, r = c.querySelectorAll('p.raro').length; c.classList.add(r && r >= b && r >= m ? 'tono-raro' : b > m ? 'tono-bueno' : m > b ? 'tono-malo' : 'tono-neutro'); }
   const clave = `${p.nombre}|${p.edad}|${S.anio}`, ult = reg.lastElementChild;
+  if (!reg._toque) { reg._toque = true; reg.addEventListener('click', ev => { const a = ev.target.closest('.anio'); if (a && S && S.p.log[+a.dataset.li]) detalleAnio(S.p.log[+a.dataset.li]); }); }
   if (ult && render._anio !== clave && render._anio) ult.classList.add('nuevo');
   render._anio = clave;
   if (!render._scroll) render._scroll = requestAnimationFrame(() => { render._scroll = 0; reg.scrollTop = reg.scrollHeight; });
@@ -87,7 +140,7 @@ function render() {
   const keys = ['felicidad', 'salud', 'inteligencia', 'apariencia', 'estres', 'fama'];
   const deFamilia = p.edad < 18 && personas('padre', 'madre').length;
   const rq = deFamilia ? Barras.riquezaDe(personas('padre', 'madre').reduce((t, x) => t + x.dinero, 0) + p.dinero) : Barras.riqueza();
-  $('#stats').innerHTML = keys.map(k => { const v = p.st[k]; const [emo, ...nom] = NOMBRE_STAT[k].split(' '); return `<div class="stat" data-k="${k}" style="--c:${colorStat(k, v)}"><span class="st-ic">${emo}</span><div class="fila"><span>${nom.join(' ')}</span><b>${v}%</b></div><div class="barra"><i style="width:${v}%;background:${colorStat(k, v)}"></i></div></div>`; }).join('') + `<div class="stat ancho" data-k="riqueza"><div class="fila"><span>${rq.ic} Riqueza${deFamilia ? ' familiar' : ''}: <b>${rq.nombre}</b></span><b>${rq.sig ? '→ ' + rq.sig : '🏆'}</b></div><div class="barra"><i style="width:${rq.pct}%;background:linear-gradient(90deg,#16a34a,#eab308)"></i></div></div>`;
+  $('#stats').innerHTML = keys.map(k => { const v = p.st[k]; const [emo, ...nom] = NOMBRE_STAT[k].split(' '); const peligro = (k === 'salud' && v < 20) || (k === 'felicidad' && v < 15) || (k === 'estres' && v > 85); return `<div class="stat${peligro ? ' peligro' : ''}" data-k="${k}" style="--c:${colorStat(k, v)}"><span class="st-ic">${emo}</span>${tendencia(p, k, v)}<div class="fila"><span>${nom.join(' ')}</span><b>${v}%</b></div><div class="barra"><i style="width:${v}%;background:${colorStat(k, v)}"></i></div></div>`; }).join('') + `<div class="stat ancho" data-k="riqueza"><div class="fila"><span>${rq.ic} Riqueza${deFamilia ? ' familiar' : ''}: <b>${rq.nombre}</b></span><b>${rq.sig ? '→ ' + rq.sig : '🏆'}</b></div><div class="barra"><i style="width:${rq.pct}%;background:linear-gradient(90deg,#16a34a,#eab308)"></i></div></div>`;
   $('#nav-ocupacion').textContent = p.carcel ? 'Prisión' : (p.edad < 18 || p.edu.enCurso) && !p.trabajo ? 'Escuela' : 'Trabajo';
   document.querySelector('[data-nav="ocupacion"] span').textContent = p.carcel ? '⛓️' : (p.edad < 18 || p.edu.enCurso) && !p.trabajo ? '🎓' : '💼';
   $('#btn-edad').classList.toggle('muerto', !p.vivo);
@@ -127,7 +180,7 @@ function ocupacionTexto() {
 /* ---------- Paneles apilables ---------- */
 const Panel = {
   pila: [], fns: [],
-  abrir(titulo, fn) { this.pila.push({ titulo, fn }); this.pintar(); },
+  abrir(titulo, fn, opts) { this.pila.push({ titulo, fn, opts: opts || {} }); this.pintar(); },
   atras() { this.pila.pop(); this.pintar(); },
   cerrar() { this.pila = []; this.pintar(); },
   reemplazar(titulo, fn) { this.pila.pop(); this.abrir(titulo, fn); },
@@ -143,12 +196,14 @@ const Panel = {
     const html = items.filter(Boolean).map(it => {
       if (it.sec) { tono = TONOS[++nSec % TONOS.length]; return `<div class="seccion" style="--h:${tono}">${it.sec}</div>`; }
       if (it.info) return `<div class="infobox">${it.info}</div>`;
+      if (it.hero) return `<div class="hero" style="--h:${it.h ?? 160}">${it.hero}</div>`;
       if (it.kv) return `<div class="infobox">${it.kv.map(([k, v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
       if (it.barra) { const [lab, v, col] = it.barra; return `<div class="infobox mini-barra"><div class="stat"><div class="fila"><span>${lab}</span><b>${Math.round(v)}%</b></div><div class="barra"><i style="width:${clamp(v)}%;background:${col || colorStat('x', v)}"></i></div></div></div>`; }
       const i = this.fns.push(it) - 1;
-      return `<button class="item ${it.dis ? 'dis' : ''} ${it.cls || ''}" data-i="${i}" style="--h:${tono || TONOS[0]}"><span class="ic">${it.ic || '•'}</span><span class="tx"><b>${it.t}</b>${it.s ? `<small>${it.s}</small>` : ''}</span>${it.der ? `<span class="der">${it.der}</span>` : ''}${it.fn && !it.dis ? '<span class="der">›</span>' : ''}</button>`;
+      const h = it.fn && !it.dis ? horasDe(it.fn) : 0;
+      return `<button class="item${h ? ' con-horas' : ''} ${it.dis ? 'dis' : ''} ${it.cls || ''}" data-i="${i}" style="--h:${tono || TONOS[0]}"><span class="ic">${it.ic || '•'}</span><span class="tx"><b>${it.t}</b>${it.s ? `<small>${it.s}</small>` : ''}</span>${h ? `<span class="horas-tag">⏳ ${h} h</span>` : ''}${it.der ? `<span class="der">${it.der}</span>` : ''}${it.fn && !it.dis ? '<span class="der">›</span>' : ''}</button>`;
     }).join('');
-    el.innerHTML = `<div class="panel-cab" data-n="${this.pila.length}"><button id="p-atras">‹ ${this.pila.length > 1 ? 'Atrás' : 'Cerrar'}</button><h2>${titulo}</h2>${this.pila.length > 1 ? '<button id="p-cerrar">✕</button>' : ''}</div><div class="panel-cuerpo">${html}</div>`;
+    el.innerHTML = `<div class="panel-cab" data-n="${this.pila.length}"><button id="p-atras">‹ ${this.pila.length > 1 ? 'Atrás' : 'Cerrar'}</button><h2>${titulo}</h2>${this.pila.length > 1 ? '<button id="p-cerrar">✕</button>' : ''}</div><div class="panel-cuerpo${top.opts && top.opts.mosaico ? ' mosaico' : ''}">${html}</div>`;
     el.classList.remove('oculto');
     const cuerpo = el.querySelector('.panel-cuerpo');
     cuerpo.scrollTop = this._scroll && this._scrollTitulo === titulo ? this._scroll : 0;
@@ -187,11 +242,18 @@ const Modal = {
       return;
     }
     const ops = cfg.opciones && cfg.opciones.length ? cfg.opciones : [{ t: 'Aceptar' }];
-    $('#modal').innerHTML = `${cfg.ic ? `<div class="m-ic">${cfg.ic}</div>` : ''}<h3>${cfg.titulo || ''}</h3><div class="m-tx">${cfg.texto || ''}${cfg.html || ''}</div><div class="m-ops">${ops.map((o, i) => `<button class="btn ${o.cls || (ops.length > 1 ? 'sec' : '')}" data-o="${i}" ${o.dis ? 'disabled' : ''}>${o.t}</button>`).join('')}</div>`;
+    $('#modal').innerHTML = `${cfg.ic ? `<div class="m-ic">${cfg.ic}</div>` : ''}<h3>${cfg.titulo || ''}</h3><div class="m-tx">${cfg.texto || ''}${cfg.html || ''}</div><div class="m-ops">${ops.map((o, i) => `<button class="btn ${o.cls || (ops.length > 1 ? 'sec' : '')}" data-o="${i}" ${o.dis ? 'disabled' : ''}>${o.t}${cfg.pixel && ops.length > 1 ? pistasOpcion(o.fn) : ''}</button>`).join('')}</div>`;
     $('#modal-fondo').classList.remove('oculto');
     $('#modal').scrollTop = 0;
     if (cfg.alAbrir) cfg.alAbrir($('#modal'));
-    $('#modal').querySelectorAll('[data-o]').forEach(b => b.onclick = () => this.elegir(ops[+b.dataset.o]));
+    // En los eventos con varias opciones: un instante de suspenso antes del resultado
+    const suspenso = cfg.pixel && ops.length > 1 && !Ajustes.reducido();
+    $('#modal').querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+      if (!suspenso) return this.elegir(ops[+b.dataset.o]);
+      const m = $('#modal'); if (m.classList.contains('eligiendo')) return;
+      m.classList.add('eligiendo'); b.classList.add('elegida');
+      setTimeout(() => { if (this.cfg === cfg) { m.classList.remove('eligiendo'); this.elegir(ops[+b.dataset.o]); } }, 420);
+    });
   },
   elegir(op) {
     this.extra = [];

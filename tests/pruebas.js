@@ -168,7 +168,7 @@ function servidor() {
     HTMLAnchorElement.prototype.click = orig;
     Album.abrir(); const abierto = !!document.querySelector('#modal .album'); Modal.elegir({});
     Ajustes.set('escena', true); render();
-    return { fotos: S.p.album.length, png, abierto, escena: !!document.querySelector('#escena svg') };
+    return { fotos: S.p.album.length, png, abierto, escena: !!document.querySelector('#escena svg, #escena canvas.pixel-escena') };
   });
   ok(alb.fotos >= 4 && alb.abierto && alb.png, `álbum: ${alb.fotos} fotos, se abre y se comparte como imagen`);
   ok(r.arcos === 12, `arcos largos jugados de principio a fin (${r.arcos})`);
@@ -190,7 +190,7 @@ function servidor() {
     Melodia.detener();
     Ajustes.set('animaciones', 'completas'); Ajustes.set('escena', true); // las vidas al azar pueden haberlas cambiado
     const estaciones = new Set(); for (let a = 2026; a < 2030; a++) { S.anio = a; estaciones.add(Escena.estacion()); render(); }
-    const animada = !!document.querySelector('#escena svg animateTransform, #escena svg animate');
+    const animada = !!document.querySelector('#escena svg animateTransform, #escena svg animate, #escena canvas.pixel-escena');
     const ids = EVENTOS.filter(e => e.id.startsWith('c_')).length;
     S.p.edad = 30; S.p.vivo = true; Pasatiempos.abrir(); const hob = document.querySelectorAll('#panel .item').length; document.querySelector('#panel .item').click(); Panel.cerrar();
     const ids2 = EVENTOS.filter(e => e.id.startsWith('d_')).length;

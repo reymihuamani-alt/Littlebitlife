@@ -65,7 +65,7 @@ const Vida = {
     if (s && e && !e.mes) e.res = { felicidad: st.felicidad - s.felicidad, salud: st.salud - s.salud, inteligencia: st.inteligencia - s.inteligencia, apariencia: st.apariencia - s.apariencia, fama: st.fama - s.fama, estres: st.estres - s.estres, pt: pt - s.pt };
     p.snap = { felicidad: st.felicidad, salud: st.salud, inteligencia: st.inteligencia, apariencia: st.apariencia, fama: st.fama, estres: st.estres, pt };
     if (!p.hist) p.hist = [];
-    p.hist.push({ e: p.edad, pt: Math.round(pt), f: st.felicidad, s: st.salud });
+    p.hist.push({ e: p.edad, pt: Math.round(pt), f: st.felicidad, s: st.salud, i: st.inteligencia, a: st.apariencia, es: st.estres, fa: st.fama });
   },
   economia() {
     const e = S.eco;
@@ -171,6 +171,7 @@ const Vida = {
     </div>`;
     el.classList.remove('oculto');
     el.scrollTop = 0;
+    if (typeof Creditos !== 'undefined' && !p.creditosVistos) { p.creditosVistos = true; Errores.seguro('Créditos', () => Creditos.mostrar(p)); }
     el.querySelectorAll('[data-hijo]').forEach(b => b.onclick = () => this.continuarComo(hs.find(h => h.id === b.dataset.hijo)));
     $('#btn-nueva').onclick = () => { Estado.borrar(); Inicio.mostrar(); };
     if ($('#btn-legado')) $('#btn-legado').onclick = () => Legado.panel();

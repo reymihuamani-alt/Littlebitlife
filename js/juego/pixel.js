@@ -96,7 +96,11 @@ const Pixel = {
   evento: null,
   activo() { return Ajustes.get('pixel') !== false; },
   /* Escena decorativa de la portada (no necesita partida) */
-  portada(cont) { if (!cont || cont.querySelector('canvas')) return; Pixel.montar(cont, { lugar: 'ciudad', noche: true, actores: ['otro>', 'otro2>', 'perro>'], fx: ['fuegos', 'fugaces'], props: [], est: 'verano', sem: 2026 }); },
+  portada(cont) {
+    if (!cont || cont.querySelector('canvas')) return;
+    const h = new Date().getHours(), noche = h >= 20 || h < 6, tarde = h >= 17 && h < 20, manana = h >= 6 && h < 9;
+    Pixel.montar(cont, { lugar: 'ciudad', noche, tarde: tarde || manana, actores: ['otro>', 'otro2>', 'perro>'], fx: noche ? ['fuegos', 'fugaces'] : ['avion'], props: [], est: 'verano', sem: 2026 });
+  },
   /* Escena de un gran momento (boda, bebé, graduación…) o de una noche de miedo */
   momento(k) { if (!this.activo() || !S || !S.p) return null; return this.escena({ id: PIXEL_MOMENTOS[k] ? k : '_celebra' }, ''); },
   terror(ic, ambiente) { if (!this.activo() || !S || !S.p) return null; const k = ambiente === 'nino' ? 'tnino' : PIXEL_MOMENTOS['t' + ic] ? 't' + ic : 't_'; return this.escena({ id: k }, ''); },
@@ -119,7 +123,7 @@ const Pixel = {
   /* Crea el lienzo y arranca la animación; se detiene sola al cerrar la ventana */
   montar(cont, sc) {
     const cv = document.createElement('canvas');
-    cv.width = PX_W; cv.height = PX_H; cv.className = 'pixel-escena'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Escena animada del evento');
+    cv.width = PX_W; cv.height = sc.hogar ? 48 : PX_H; cv.className = 'pixel-escena'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Escena animada del evento');
     cont.prepend(cv);
     const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
     const est = this.preparar(sc);
@@ -162,10 +166,11 @@ const Pixel = {
   osc(hex, k) { const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; },
   cielo(c, pal) { const h = 46, b = h / pal.length; pal.forEach((col, i) => { this.rect(c, 0, i * b, PX_W, Math.ceil(b), col); /* borde tramado entre bandas */ if (i < pal.length - 1) for (let x = (i % 2); x < PX_W; x += 2) this.rect(c, x, (i + 1) * b - 1, 1, 1, pal[i + 1]); }); },
   cuadro(c, sc, est, f) {
+    if (sc.hogar) return this.hogarCuadro(c, sc, est, f);
     const sacudir = sc.fx.includes('sismo') ? [Math.round(Math.sin(f * 1.7) * 2), Math.round(Math.cos(f * 2.3))] : [0, 0];
     c.save(); c.translate(sacudir[0], sacudir[1]);
     const L = sc.lugar;
-    const pal = sc.fx.includes('lluvia') ? PX_CIELOS.tormenta : sc.noche ? PX_CIELOS.noche : (S.p.edad >= 60 ? PX_CIELOS.tarde : PX_CIELOS.dia);
+    const pal = sc.fx.includes('lluvia') ? PX_CIELOS.tormenta : sc.noche ? PX_CIELOS.noche : sc.tarde || (S && S.p && S.p.edad >= 60) ? PX_CIELOS.tarde : PX_CIELOS.dia;
     if (['casa', 'escuela', 'hospital', 'oficina', 'tienda'].includes(L)) this.interior(c, sc, est, f, L);
     else {
       this.cielo(c, pal);
@@ -338,6 +343,70 @@ const Pixel = {
     const luz = (f % 50 < 3 || (f % 50 > 6 && f % 50 < 8)) ? '#fde68a' : '#3f3a2a';
     this.rect(c, 100, 30, 8, 8, luz); this.rect(c, 126, 30, 8, 8, '#292524'); this.rect(c, 113, 44, 10, 16, '#0c0a09'); this.rect(c, 100, 46, 8, 8, '#292524');
     if (f % 90 > 60 && f % 90 < 75) { this.rect(c, 128, 32, 2, 2, '#fef2f2'); this.rect(c, 131, 32, 2, 2, '#fef2f2'); }
+  },
+  /* ---------- Escena del hogar (cabecera del juego) ---------- */
+  hogarEscena(p) {
+    const et = Escena.etapa(p), apoc = typeof Apocalipsis !== 'undefined' && Apocalipsis.activo();
+    const fam = ['yo>'];
+    const pa = typeof pareja === 'function' && pareja(); if (pa && !p.carcel) fam.push('pareja>');
+    const hs = (typeof hijos === 'function' ? hijos() : []).filter(h => h.vivo !== false && h.edad < 18 && h.viveCon !== 'otro').slice(0, 2);
+    const mas = (p.mascotas || []).filter(m => m.vivo !== false).slice(0, 2);
+    const sc = { hogar: true, tipo: Escena.casa(p), et, apoc, carcel: !!p.carcel, est: Escena.estacion(), fel: p.st.felicidad, vivo: p.vivo,
+      actores: p.carcel || !p.vivo ? [] : fam, hijos: hs, mascotas: mas.map(m => /gato/i.test(m.t || '') ? 'gato' : 'perro'), fx: [], props: [], sem: (p.id || '').length * 97 + S.anio };
+    sc.noche = et === 'fin'; sc.lugar = 'hogar';
+    if (p.st.felicidad < 20 && p.vivo) sc.fx.push('lluvia'); else if (sc.est === 'invierno' && !apoc) sc.fx.push('nieve'); else if (sc.est === 'otono' && !apoc) sc.fx.push('hojas');
+    sc.clave = [sc.tipo, et, apoc, sc.carcel, sc.est, sc.fx.join(), fam.length, hs.length, sc.mascotas.join(), p.vivo, p.edad >= 60, p.edad >= 13].join('|');
+    return sc;
+  },
+  hogarCuadro(c, sc, est, f) {
+    const W = PX_W, S0 = 44, pal = sc.apoc ? ['#57534e', '#78716c', '#a8a29e', '#d6d3d1'] : sc.carcel ? ['#475569', '#64748b', '#94a3b8', '#cbd5e1'] : sc.fx.includes('lluvia') ? PX_CIELOS.tormenta : sc.noche ? PX_CIELOS.noche : sc.et === 'vejez' ? PX_CIELOS.tarde : PX_CIELOS.dia;
+    pal.forEach((col, i) => this.rect(c, 0, i * 9, W, 9, col));
+    if (sc.noche) { for (const [x, y, k] of est.estrellas) if ((f + k * 20) % 24 > 3) this.rect(c, x, y % 30, 1, 1, '#e0e7ff'); this.disco(c, 24, 9, 4, '#f1f5f9'); this.disco(c, 26, 8, 3, pal[0]); }
+    else if (!sc.fx.includes('lluvia') && !sc.apoc) { const sx = sc.et === 'vejez' ? 20 : 26, sy = sc.et === 'vejez' ? 20 : 9; if ((f >> 2) % 2) this.disco(c, sx, sy, 7, 'rgba(253,224,71,.25)'); this.disco(c, sx, sy, 5, sc.et === 'vejez' ? '#fb923c' : '#fde047'); }
+    // Nubes que viajan
+    const nubes = sc.fel < 30 ? 4 : sc.fel < 60 ? 2 : 1, nc = sc.fel < 30 ? '#cbd5e1' : '#fff';
+    for (let i = 0; i < nubes; i++) { const x = ((f * (0.15 + i * 0.05) + i * 55) % (W + 30)) - 20, y = 5 + (i % 2) * 6; this.rect(c, x, y + 2, 16, 3, nc); this.rect(c, x + 3, y, 8, 3, nc); }
+    // Pájaros
+    if (!sc.noche && sc.fel >= 40 && sc.est !== 'invierno' && !sc.apoc) for (let i = 0; i < 2; i++) { const x = ((f * 0.8 + i * 70) % (W + 20)) - 10, y = 12 + i * 4, a = (f >> 2) % 2; this.rect(c, x, y + a, 2, 1, '#334155'); this.rect(c, x + 2, y + 1 - a, 2, 1, '#334155'); }
+    // Colinas en capas
+    for (let x = 0; x < W; x++) { const h = 8 + Math.sin(x / 11 + est.colinas[0]) * 3 + Math.sin(x / 4 + est.colinas[1]); this.rect(c, x, S0 - 6 - h, 1, h + 6, sc.noche ? '#1b2145' : sc.apoc ? '#57534e' : '#8aa0c8'); }
+    const suelo = sc.apoc ? '#57534e' : this.suelo(sc, 1);
+    this.rect(c, 0, S0, W, 4, suelo); this.rect(c, 0, S0, W, 1, this.osc(sc.apoc ? '#78716c' : ({ invierno: '#f1f5f9', otono: '#b8893a', primavera: '#6fd06a', verano: '#4fb85a' }[sc.est] || '#4fb85a'), 1));
+    if (sc.tipo !== 'carcel' && sc.tipo !== 'torre' && sc.tipo !== 'alquiler') this.arbol(c, 14, S0, sc, f);
+    this.casaPx(c, sc, f, 96, S0);
+    // Humo de chimenea
+    if (['padres', 'cabana', 'mansion', 'vinedo', 'piscina'].includes(sc.tipo) && !sc.apoc) for (let i = 0; i < 4; i++) { const t = (f + i * 8) % 32; this.rect(c, 132 - t / 5, 10 - t / 2 + 6, 2, 2, `rgba(226,232,240,${0.7 - t / 46})`); }
+    // La familia pasea frente a la casa; las mascotas los siguen
+    const gente = est.gente || [];
+    gente.forEach((g, i) => { const rango = 62, t = (f * 0.6 + i * 14) % (rango * 2), x = 22 + (t < rango ? t : rango * 2 - t) - i * 6; this.persona(c, g.r, x, S0, f, 'camina', g.ropa); });
+    (sc.hijos || []).forEach((h, i) => { const t = (f * 0.9 + 30 + i * 20) % 100, x = 26 + (t < 50 ? t : 100 - t); this.persona(c, h, x, S0, f, i % 2 ? 'salta' : 'camina'); });
+    (sc.mascotas || []).forEach((m, i) => { const t = (f * 0.6 + 40 + i * 10) % 124, x = 16 + (t < 62 ? t : 124 - t) - 12; this.animal(c, m, x, S0, f, 'camina'); });
+    if (!sc.vivo) { this.rect(c, 50, S0 - 10, 8, 10, '#9ca3af'); this.rect(c, 51, S0 - 11, 6, 1, '#9ca3af'); this.rect(c, 53, S0 - 8, 2, 4, '#4b5563'); this.rect(c, 52, S0 - 7, 4, 1, '#4b5563'); for (let i = 0; i < 5; i++) this.rect(c, 46 + i * 4, S0 - 1, 1, 1, ['#f43f5e', '#facc15', '#f9a8d4'][i % 3]); }
+    // Clima
+    for (const fx of sc.fx) {
+      if (fx === 'lluvia') for (const [x, y, k] of est.particulas) this.rect(c, (x - f * 1.5 % W + W) % W, (y + f * (5 + k * 3)) % 48, 1, 3, '#93c5fd');
+      if (fx === 'nieve') for (const [x, y, k] of est.particulas) this.rect(c, x + Math.sin((f + k * 50) / 8) * 3, (y + f * (0.5 + k)) % 48, 1, 1, '#f8fafc');
+      if (fx === 'hojas') for (const [x, y, k] of est.particulas.slice(0, 10)) this.rect(c, x + Math.sin((f + k * 40) / 6) * 5, (y + f * (0.4 + k * 0.4)) % 48, 2, 1, k > 0.5 ? '#f97316' : '#facc15');
+    }
+    if (sc.apoc) for (const [x, y, k] of est.particulas.slice(0, 16)) this.rect(c, x + f * 0.3 % W, (y + f * 0.4) % 48, 1, 1, '#d6d3d1');
+    if (sc.noche || sc.carcel) { c.fillStyle = 'rgba(8,10,30,.25)'; c.fillRect(0, 0, W, 48); }
+  },
+  casaPx(c, sc, f, x, y) {
+    const R = (a, b, w, h, col) => this.rect(c, x + a, y - b, w, h, col);
+    const luz = sc.noche || sc.fel < 50, win = k => (k + Math.floor(f / 40)) % 3 === 0 && luz ? '#fde68a' : '#93c5fd';
+    const techo = (a, b, w, alto, col) => { for (let i = 0; i < alto; i++) R(a + i, b + i, w - i * 2, 1, col); };
+    switch (sc.tipo) {
+      case 'calle': R(-6, 22, 58, 2, '#94a3b8'); R(-2, 20, 3, 20, '#64748b'); R(44, 20, 3, 20, '#64748b'); R(6, 4, 22, 4, '#a16207'); R(10, 7, 10, 3, '#78350f'); break;
+      case 'carcel': R(-10, 26, 64, 26, '#78716c'); R(-10, 28, 64, 2, '#57534e'); for (let i = 0; i < 12; i++) R(-6 + i * 5, 22, 1, 18, '#292524'); R(-14, 34, 4, 34, '#57534e'); R(-14, 36, 1, 2, f % 20 < 10 ? '#ef4444' : '#7f1d1d'); break;
+      case 'alquiler': case 'torre': { const alto = sc.tipo === 'torre' ? 40 : 30, ancho = sc.tipo === 'torre' ? 30 : 40; R(4, alto, ancho, alto, sc.tipo === 'torre' ? '#334155' : '#cbd5e1'); if (sc.tipo === 'torre') R(2, alto + 2, ancho + 4, 2, '#fbbf24'); for (let i = 0; i < ancho / 6 - 1; i++) for (let j = 0; j < alto / 6 - 1; j++) R(8 + i * 6, alto - 4 - j * 6, 3, 3, win(i + j * 2)); R(4 + ancho / 2 - 2, 6, 5, 6, '#475569'); break; }
+      case 'cabana': techo(-4, 26, 50, 10, '#7c2d12'); R(0, 16, 42, 16, '#a16207'); for (let j = 0; j < 4; j++) R(0, 16 - j * 4, 42, 1, '#854d0e'); R(18, 9, 6, 9, '#422006'); R(6, 12, 6, 5, win(1)); R(30, 12, 6, 5, win(2)); R(34, 30, 4, 8, '#57534e'); break;
+      case 'mansion': techo(-6, 32, 64, 10, '#475569'); R(-4, 22, 60, 22, '#f8fafc'); for (let i = 0; i < 5; i++) R(0 + i * 12, 22, 2, 22, '#e2e8f0'); for (let i = 0; i < 4; i++) { R(4 + i * 12, 18, 6, 6, win(i)); R(4 + i * 12, 9, 6, 6, win(i + 1)); } R(22, 8, 8, 8, '#78350f'); R(34, 36, 4, 8, '#64748b'); break;
+      case 'castillo': for (const [a, h, w] of [[-8, 30, 16], [10, 40, 20], [32, 30, 16]]) { R(a, h, w, h, '#a8a29e'); for (let k = 0; k < w; k += 4) R(a + k, h + 2, 2, 2, '#a8a29e'); R(a + w / 2 - 2, h - 8, 4, 5, win(a)); } R(16, 12, 8, 12, '#57534e'); R(19, 46, 1, 8, '#57534e'); R(20, 46, 6, 4, f % 16 < 8 ? '#dc2626' : '#b91c1c'); break;
+      case 'villa': R(-20, 1, 80, 2, '#38bdf8'); for (let i = 0; i < 80; i += 4) R(-20 + i + (f % 4), 1, 2, 1, '#e0f2fe'); R(-2, 20, 52, 18, '#fff7ed'); R(-4, 22, 56, 2, '#ea580c'); for (let i = 0; i < 4; i++) R(2 + i * 12, 16, 7, 6, win(i)); R(46, 30, 2, 14, '#a16207'); R(40, 32, 14, 3, '#16a34a'); break;
+      case 'piscina': techo(-4, 30, 52, 10, '#b91c1c'); R(0, 20, 44, 20, '#fef3c7'); R(6, 15, 7, 6, win(1)); R(30, 15, 7, 6, win(2)); R(18, 10, 8, 10, '#78350f'); R(-30, 2, 26, 3, '#38bdf8'); R(-28 + (f % 20), 2, 3, 1, '#e0f2fe'); break;
+      case 'vinedo': techo(-4, 28, 52, 9, '#9a3412'); R(0, 19, 44, 19, '#fed7aa'); R(6, 14, 7, 6, win(1)); R(30, 14, 7, 6, win(2)); R(18, 10, 8, 10, '#78350f'); for (let i = 0; i < 4; i++) { R(-36 + i * 8, 8, 1, 8, '#78350f'); R(-38 + i * 8, 10, 5, 3, '#15803d'); R(-37 + i * 8, 7, 2, 2, '#7e22ce'); } break;
+      default: techo(-4, 28, 50, 10, '#dc2626'); R(0, 18, 42, 18, '#fef9c3'); R(6, 13, 7, 6, win(1)); R(29, 13, 7, 6, win(2)); R(18, 10, 7, 10, '#92400e'); R(23, 5, 1, 1, '#facc15'); R(32, 30, 4, 7, '#57534e');
+    }
   },
   /* Efectos que brillan por encima de la oscuridad */
   postfx(c, sc, est, f) {

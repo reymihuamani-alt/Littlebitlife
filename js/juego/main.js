@@ -16,6 +16,7 @@ const Inicio = {
     const g = R.chance(0.5) ? 'M' : 'F';
     el.innerHTML = `<div class="inicio-caja">
       <div class="logo"><div id="logo-escena"></div><h1><span>Otra</span> Vida</h1><p>Un simulador de vida real: cada decisión cuenta.</p></div>
+      ${typeof Creditos !== 'undefined' && Creditos.vidas().length ? `<div class="seccion">Tus últimas vidas</div><div class="ultimas-vidas">${Creditos.vidas().map(v => `<div class="vida-mini"><em>${v.e >= 80 ? '🌳' : v.e >= 50 ? '🕊️' : '🥀'}</em><b>${esc(v.n)}</b><span>${v.e} años · ${v.a - v.e}–${v.a}</span><span>${esc(v.c)}</span></div>`).join('')}</div>` : ''}
       <div class="tarjeta"><h3>💾 Tus partidas</h3>${ranuras.map(({ n, s }) => s ? `<div class="ranura"><button class="btn ${s.p.vivo ? 'ok' : 'sec'}" data-cont="${n}" ${s.p.vivo ? '' : 'disabled'}>${s.p.vivo ? '▶️' : '🪦'} ${esc(s.p.nombre)} ${esc(s.p.apellido)} · ${s.p.edad} años ${PAISES[s.p.pais] ? PAISES[s.p.pais].bandera : ''}${s.p.generacion > 1 ? ` · gen. ${s.p.generacion}` : ''}${s.p.vivo ? '' : ' (terminada)'}</button><button class="btn sec" data-del="${n}" aria-label="Borrar ranura ${n}">🗑️</button></div>` : `<p class="nota">Ranura ${n}: vacía</p>`).join('')}<button class="btn sec" id="btn-importar">📥 Importar una partida</button></div>
       ${Semanal.tarjeta()}
       <div class="tarjeta"><h3>1. ¿Quién serás?</h3>

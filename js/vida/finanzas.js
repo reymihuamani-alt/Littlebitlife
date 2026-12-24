@@ -121,7 +121,13 @@ const Finanzas = {
       const p = S.p, its = [];
       const totInv = Object.values(p.inv).reduce((s, v) => s + v, 0);
       const totDeu = p.deudas.reduce((s, d) => s + d.saldo, 0);
-      its.push({ kv: [['💵 Efectivo', fmt$(p.dinero)], ['📊 Inversiones', fmt$(totInv)], ['🏠 Bienes', fmt$(p.bienes.reduce((s, b) => s + b.valor, 0))], ['🏢 Empresas', fmt$(p.negocios.reduce((s, n) => s + n.valor * n.participacion, 0))], ['💳 Deudas', fmt$(totDeu)], ['🧾 Patrimonio neto', `<b>${fmt$(patrimonio())}</b>`]] });
+      const vBienes = p.bienes.reduce((s, b) => s + b.valor, 0), vEmp = p.negocios.reduce((s, n) => s + n.valor * n.participacion, 0);
+      const partes = [['💵 Efectivo', Math.max(0, p.dinero), '#22c55e'], ['📊 Inversiones', totInv, '#3b82f6'], ['🏠 Bienes', vBienes, '#f59e0b'], ['🏢 Empresas', vEmp, '#a855f7']];
+      const tot = partes.reduce((s, x) => s + x[1], 0);
+      let acc = 0; const conic = tot > 0 ? partes.filter(x => x[1] > 0).map(x => { const a = acc; acc += x[1] / tot * 100; return `${x[2]} ${a.toFixed(2)}% ${acc.toFixed(2)}%`; }).join(',') : 'rgba(255,255,255,.2) 0 100%';
+      const fichas = p.bienes.slice(0, 12).map(b => `<div class="ficha"><span>${b.ic}</span><b>${esc(b.n)}</b><small>${fmt$(b.valor)}${p.casaId === b.id ? ' · 🏡' : ''}</small></div>`).join('');
+      its.push({ h: 150, hero: `<div class="hero-pat"><div class="dona" style="background:radial-gradient(closest-side,hsl(150 55% 24%) 64%,transparent 66% 100%),conic-gradient(${conic})"><small>Patrimonio</small><b>${fmt$(patrimonio())}</b></div>
+        <div class="leyenda">${partes.map(x => `<div><i style="background:${x[2]}"></i><span>${x[0]}</span><b>${fmt$(x[1])}</b></div>`).join('')}${totDeu ? `<div class="deuda"><i></i><span>💳 Deudas</span><b>−${fmt$(totDeu)}</b></div>` : ''}${p.dinero < 0 ? `<div class="deuda"><i></i><span>💵 En rojo</span><b>${fmt$(p.dinero)}</b></div>` : ''}</div></div>${fichas ? `<div class="fichas">${fichas}</div>` : ''}` });
       its.push(Barras.itemRiqueza());
       if (p.esp.org && p.esp.org.dineroSucio > 0) its.push({ info: `🕶️ Dinero sin lavar: <b>${fmt$(p.esp.org.dineroSucio)}</b> (no cuenta en tu patrimonio).` });
       if (p.edad < 18) { its.push({ info: 'Eres menor de edad: tus padres administran el hogar. Puedes pedirles dinero desde Relaciones.' }); if (p.negocios.length) { its.push({ sec: 'Empresas familiares' }, { info: 'Un administrador gestiona tus empresas hasta que cumplas 18. Los dividendos llegan a tu cuenta.' }); for (const n of p.negocios) its.push({ ic: n.ic, t: n.nombre, s: `${n.sectorN} · valor ${fmt$(n.valor)}` }); } }

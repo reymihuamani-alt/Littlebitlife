@@ -141,8 +141,14 @@ const Escena = {
   pintar() {
     const el = $('#escena'); if (!el || !S || !S.p) return;
     document.body.dataset.etapa = this.etapa(S.p);
-    if (this.oculta()) { el.innerHTML = '<button class="escena-mini" aria-label="Mostrar escena">🏠 Mostrar mi hogar</button>'; el.classList.add('cerrada'); }
-    else { el.innerHTML = this.svg(); el.classList.remove('cerrada'); }
+    if (this.oculta()) { this._clave = null; el.innerHTML = '<button class="escena-mini" aria-label="Mostrar escena">🏠 Mostrar mi hogar</button>'; el.classList.add('cerrada'); }
+    else if (typeof Pixel !== 'undefined' && Pixel.activo()) {
+      // Escena en pixel art: solo se rehace cuando cambia algo visible (casa, familia, estación, clima…)
+      const sc = Pixel.hogarEscena(S.p), clave = S.p.id + '|' + sc.clave;
+      if (this._clave !== clave || !el.querySelector('canvas')) { this._clave = clave; el.innerHTML = ''; Pixel.montar(el, sc); }
+      el.classList.remove('cerrada'); el.classList.add('pixel');
+    }
+    else { this._clave = null; el.classList.remove('pixel'); el.innerHTML = this.svg(); el.classList.remove('cerrada'); }
     el.onclick = () => this.alternar();
   },
 };

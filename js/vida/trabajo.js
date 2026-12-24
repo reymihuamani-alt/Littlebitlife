@@ -135,9 +135,11 @@ const Trabajo = {
     if (p.trabajo) {
       const t = p.trabajo, d = this.def(t.id);
       its.push({ sec: 'Trabajo' });
-      its.push({ kv: [['Puesto', `${d.ic} ${d.niveles[t.nivel]}`], ['Sueldo', fmt$(this.salario()) + '/año'], ['Años en el puesto', t.anios], ['Siguiente puesto', d.niveles[t.nivel + 1] || '— (cima)']] });
-      its.push({ barra: ['Desempeño', t.desempeno] });
-      if (d.niveles[t.nivel + 1]) its.push({ barra: [`📈 Camino al ascenso: ${d.niveles[t.nivel + 1]}`, clamp(Math.min(t.anios, 2) * 25 + Math.max(0, t.desempeno - 30)), 'var(--ok)'] });
+      const asc = d.niveles[t.nivel + 1] ? clamp(Math.min(t.anios, 2) * 25 + Math.max(0, t.desempeno - 30)) : 100;
+      const anillo = (v, col, lab) => `<div class="anillo" style="--v:${Math.round(v)};--col:${col}"><b>${Math.round(v)}%</b><small>${lab}</small></div>`;
+      its.push({ hero: `<div class="hero-top"><span class="hero-ic">${d.ic || "💼"}</span><div><small>Tu puesto</small><b>${d.niveles[t.nivel]}</b><span>${fmt$(this.salario())} al año · ${t.anios} año${t.anios === 1 ? '' : 's'} en el puesto</span></div></div>
+        <div class="hero-anillos">${anillo(t.desempeno, t.desempeno >= 60 ? '#4ade80' : t.desempeno >= 35 ? '#facc15' : '#f87171', 'Desempeño')}${anillo(asc, '#60a5fa', d.niveles[t.nivel + 1] ? 'Ascenso' : 'En la cima')}</div>
+        <div class="hero-pie">${d.niveles.map((n, i) => `<i class="${i < t.nivel ? 'hecho' : i === t.nivel ? 'aqui' : ''}" title="${n}"></i>`).join('')}</div><small class="hero-nota">${d.niveles[t.nivel + 1] ? `Siguiente: <b>${d.niveles[t.nivel + 1]}</b>` : '🏆 Llegaste a lo más alto de esta carrera'}</small>` });
       its.push({ ic: '💪', t: 'Trabajar más duro', s: '+desempeño, +estrés', fn: () => { if (!usar('duro', 2)) return; t.desempeno = clamp(t.desempeno + R.int(6, 12)); mod({ estres: 5, felicidad: -1 }); log('Trabajaste más duro que nunca.'); toast('💪 +desempeño'); } });
       its.push({ ic: '⏰', t: 'Hacer horas extra', s: '+dinero, +estrés, −salud', fn: () => { if (!usar('extra', 2)) return; const g = Math.round(this.salario() * 0.06); p.dinero += g; mod({ estres: 7, salud: -2 }); t.desempeno = clamp(t.desempeno + 3); log(`Hiciste horas extra y ganaste ${fmt$(g)}.`); } });
       its.push({ ic: '📈', t: 'Pedir un ascenso', dis: !d.niveles[t.nivel + 1] ? 'Ya estás en la cima.' : false, fn: () => this.pedirAscenso() });
@@ -189,6 +191,8 @@ const Ocupacion = {
       const p = S.p;
       if (p.carcel) return [{ info: 'Estás en prisión.' }];
       const its = [...Trabajo.items(), ...Educacion.items()];
+      const ec = p.edu.enCurso;
+      if (ec) { const pct = clamp(((ec.anio - 1) / Math.max(1, ec.dur)) * 100 + 100 / Math.max(1, ec.dur) / 2); its.unshift({ h: 30, hero: `<div class="hero-top"><span class="hero-ic">🎓</span><div><small>Estudias</small><b>${esc(ec.nombre)}</b><span>Año ${ec.anio} de ${ec.dur}${ec.costo ? ` · ${fmt$(ec.costo)} al año` : ''}</span></div></div><div class="hero-prog"><i style="width:${pct}%"></i></div><small class="hero-nota">Notas: <b>${Math.round(p.edu.notas ?? 0)}</b>/100</small>` }); }
       const esp = Carreras.resumenItems();
       if (esp.length) its.push({ sec: 'Carreras especiales' }, ...esp);
       return its;

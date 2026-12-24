@@ -15,7 +15,7 @@ const Relaciones = {
   panel() {
     Panel.abrir('Relaciones', () => {
       const p = S.p, its = [];
-      const grupo = (titulo, lista) => { if (!lista.length) return; its.push({ sec: titulo }); for (const r of lista) its.push({ ic: this.icono(r), t: `${r.nombre} ${r.apellido}${r.titulo ? ' · ' + r.titulo : ''}`, s: `${r.vivo ? Caracter.de(r).ic + ' ' : ''}${etiquetaRel(r)} · ${r.vivo ? r.edad + ' años' : 'fallecid' + gx(r, 'o', 'a')}${r.profesion && r.vivo && r.edad >= 18 ? ' · ' + r.profesion : ''}`, der: r.vivo ? `${r.edad >= 18 ? Barras.icono(r.dinero) + ' ' : ''}❤️ ${r.cercania}%` : '', fn: r.vivo ? () => this.persona(r) : null }); };
+      const grupo = (titulo, lista) => { if (!lista.length) return; its.push({ sec: titulo }); for (const r of lista) its.push({ ic: this.icono(r), t: `${r.nombre} ${r.apellido}${r.titulo ? ' · ' + r.titulo : ''}`, s: `${r.vivo ? Caracter.de(r).ic + ' ' : ''}${etiquetaRel(r)} · ${r.vivo ? r.edad + ' años' : 'fallecid' + gx(r, 'o', 'a')}${r.profesion && r.vivo && r.edad >= 18 ? ' · ' + r.profesion : ''}`, cls: r.vivo && r.cercania < 20 ? 'extrana' : '', der: r.vivo ? `<span class="cerca" style="--v:${r.cercania};--col:${r.cercania >= 60 ? '#22c55e' : r.cercania >= 30 ? '#eab308' : '#ef4444'}">${r.edad >= 18 ? `<em>${Barras.icono(r.dinero)}</em>` : ''}<i></i><small>${r.cercania}%</small></span>` : '', fn: r.vivo ? () => this.persona(r) : null }); };
       grupo('Padres', p.rel.filter(r => r.tipo === 'padre' || r.tipo === 'madre'));
       grupo('Hermanos', p.rel.filter(r => r.tipo === 'hermano' && r.edad >= 0));
       grupo('Pareja', p.rel.filter(r => (r.tipo === 'pareja' || r.tipo === 'conyuge') && r.vivo));
