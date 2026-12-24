@@ -4,7 +4,7 @@
    ventanas emergentes. Se guardan en este navegador.
    ========================================================= */
 const CLAVE_AJUSTES = 'otravida_ajustes_v1';
-const AJUSTES_DEF = { animaciones: 'completas', vibracion: true, sonido: true, moneda: true, ventanas: 'normales', retratos: 'dibujos', escena: true, terror: 'inquietante', musica: true, pixel: true };
+const AJUSTES_DEF = { fluent: true, animaciones: 'completas', vibracion: true, sonido: true, moneda: true, ventanas: 'normales', retratos: 'dibujos', escena: true, terror: 'inquietante', musica: true, pixel: true };
 const Ajustes = {
   _c: null,
   todos() {
@@ -16,6 +16,15 @@ const Ajustes = {
   reducido() { return this.get('animaciones') === 'reducidas' || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches); },
   /* Máximo de celebraciones y "últimas horas" en ventana por año */
   limiteVentanas() { return this.get('ventanas') === 'minimas' ? 1 : 2; },
+  creditos() {
+    const R_ = [
+      ['🎨', 'Fluent Emoji', 'Microsoft', 'MIT', 'Los iconos de colores de botones, tarjetas y ventanas.', 'iconos/fluent/LICENCIA.txt'],
+      ['🚀', 'Space Kit', 'Kenney (kenney.nl)', 'CC0 (dominio público)', 'La nave, los meteoritos, los cristales, los astronautas y las antenas de Patrulla estelar.', 'modelos/espacio/LICENCIA-kenney.txt'],
+      ['🧊', 'Three.js', 'Autores de three.js', 'MIT', 'El motor de los juegos 3D.', 'lib/LICENCIA-three.txt'],
+      ['🔤', 'Fredoka y Nunito', 'Google Fonts', 'SIL Open Font License', 'Las tipografías de títulos y textos.', 'css/fuentes/LICENCIA-fredoka.txt'],
+    ];
+    Modal.mostrar({ ic: '📜', titulo: 'Créditos y licencias', texto: `<p>Otra Vida usa estos diseños gratuitos. ¡Gracias a sus autores!</p>${R_.map(([ic, n, a, l, d, f]) => `<div class="credito"><b>${ic} ${n}</b><small>${a} · ${l}</small><p>${d}</p><a href="${f}" target="_blank" rel="noopener">Ver licencia</a></div>`).join('')}<p class="nota">Las escenas pixel art, los retratos, la música y los sonidos se generan con código propio del juego.</p>`, opciones: [{ t: 'Cerrar', fn: () => {} }] });
+  },
   panel() {
     Panel.abrir('Ajustes', () => {
       const a = this.todos();
@@ -25,6 +34,7 @@ const Ajustes = {
         alt('✨', 'Animaciones', 'Confeti, números flotantes y destellos', 'animaciones', ['completas', 'reducidas'], ['completas', 'reducidas']),
         alt('🪟', 'Ventanas emergentes', 'Mínimas: menos celebraciones y noticias interrumpiendo', 'ventanas', ['normales', 'minimas'], ['normales', 'mínimas']),
         alt('🖼️', 'Retratos', 'Dibujos a mano (adolescentes y adultos) o ilustraciones generadas', 'retratos', ['dibujos', 'ilustrados'], ['dibujos', 'ilustrados']),
+        { ic: '🎨', t: `Iconos Fluent: ${a.fluent === false ? 'desactivados' : 'activados'}`, s: 'Iconos de colores iguales en todos los teléfonos (Fluent Emoji de Microsoft)', fn: () => { this.set('fluent', a.fluent === false); if (a.fluent === false) document.querySelectorAll('img.fe').forEach(i => i.replaceWith(document.createTextNode(i.alt))); else Iconos.pintar(); } },
         alt('👾', 'Escenas pixel art', 'Animación en pixel art arriba de cada evento aleatorio', 'pixel', [true, false], ['activadas', 'desactivadas']),
         alt('🏠', 'Escena del hogar', 'El dibujo de tu casa y tu familia en la pantalla principal', 'escena', [true, false], ['visible', 'oculta']),
         { ic: '👻', t: `Nivel de terror: ${{ apagado: 'apagado', inquietante: 'inquietante', terror: 'terror (con sustos)' }[a.terror || 'inquietante']}`, s: 'Casas embrujadas, OVNIs, noches de miedo. "Terror" incluye sustos con grito y figura', fn: () => { const v = ['apagado', 'inquietante', 'terror'], n = v[(v.indexOf(a.terror || 'inquietante') + 1) % 3]; this.set('terror', n); if (n === 'terror') toast('⚠️ Sustos con sonido fuerte y vibración. Baja el volumen si estás en público.'); } },
@@ -36,6 +46,7 @@ const Ajustes = {
         { ic: '🌃', t: 'Tema neón', s: document.documentElement.dataset.neon ? 'Activado: noche de ciudad con luces' : 'Desactivado', fn: () => { const r = document.documentElement; if (r.dataset.neon) { delete r.dataset.neon; } else { r.dataset.neon = '1'; r.dataset.theme = 'dark'; } try { localStorage.setItem('otravida_neon', r.dataset.neon ? '1' : ''); localStorage.setItem('otravida_tema', r.dataset.theme || ''); } catch (e) {} } },
         { ic: '🌓', t: 'Tema claro / oscuro', fn: () => { const r = document.documentElement; const oscuro = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = oscuro ? 'light' : 'dark'; if (oscuro) delete r.dataset.neon; try { localStorage.setItem('otravida_neon', r.dataset.neon ? '1' : ''); } catch (e) {} try { localStorage.setItem('otravida_tema', r.dataset.theme); } catch (e) {} } },
         { sec: 'Ayuda' },
+        { ic: '📜', t: 'Créditos y licencias', s: 'Los diseños gratuitos que usa el juego', fn: () => Ajustes.creditos() },
         { ic: '🐞', t: `Registro de errores (${Errores.lista().length})`, s: 'Si algo falla, copia esto y envíalo para poder arreglarlo', fn: () => this.errores() },
       ];
     });

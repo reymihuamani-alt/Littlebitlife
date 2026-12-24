@@ -13,6 +13,13 @@ const Arcade3D = {
     });
     return this.cargando;
   },
+  /* Modelos 3D gratuitos (Kenney Space Kit, CC0) con su cargador */
+  _gltf: null, _modelos: {},
+  modelos(nombres) {
+    if (!this._gltf) this._gltf = new Promise((ok, mal) => { if (THREE.GLTFLoader) return ok(); const s = document.createElement('script'); s.src = 'lib/three-gltf.js'; s.onload = ok; s.onerror = () => { this._gltf = null; mal(new Error('sin cargador')); }; document.head.append(s); });
+    return this._gltf.then(() => Promise.all(nombres.map(n => this._modelos[n] || (this._modelos[n] = new THREE.GLTFLoader().loadAsync(`modelos/espacio/${n}.glb`).then(g => g.scene).catch(() => { delete this._modelos[n]; return null; })))))
+      .then(l => Object.fromEntries(nombres.map((n, i) => [n, l[i]])));
+  },
   hayWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } },
 
   /* Monta la pantalla, el renderizador y el bucle. iniciar(k) devuelve { paso(dt), toque(x,y,tipo), tecla(k) } */
@@ -277,7 +284,105 @@ const Arcade3D = {
   },
 };
 
+/* ---------------- 🚀 Patrulla estelar (modelos de Kenney) ---------------- */
+Arcade3D.espacio = function ({ alFin }) {
+  return this.abrir('🚀 Patrulla estelar', 'Arrastra el dedo para pilotear tu nave. Esquiva los meteoritos, junta cristales y rescata astronautas.', alFin, k => {
+    const { escena, cam, THREE } = k;
+    escena.background = new THREE.Color(0x03020a);
+    escena.fog = new THREE.Fog(0x0b0620, 40, 140);
+    escena.add(new THREE.AmbientLight(0x8b9cff, 0.55));
+    const sol = new THREE.DirectionalLight(0xfff4e0, 1.1); sol.position.set(6, 8, 4); escena.add(sol);
+    const rim = new THREE.PointLight(0xff3df2, 1.2, 40); rim.position.set(-6, -2, 2); escena.add(rim);
+    // Estrellas que pasan
+    const N = 1400, pos = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 120; pos[i * 3 + 1] = (Math.random() - 0.5) * 80; pos[i * 3 + 2] = -Math.random() * 160; }
+    const gEst = new THREE.BufferGeometry(); gEst.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const estrellas = new THREE.Points(gEst, new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, sizeAttenuation: true, fog: false }));
+    escena.add(estrellas);
+    // Un planeta enorme al fondo y una nebulosa
+    const planeta = new THREE.Mesh(new THREE.SphereGeometry(30, 48, 32), new THREE.MeshStandardMaterial({ map: Arcade3D.degradado([[0, '#f0abfc'], [0.35, '#a855f7'], [0.6, '#4338ca'], [1, '#0c0a3e']], 4, 256), roughness: 1, fog: false }));
+    planeta.position.set(-62, 22, -175); escena.add(planeta);
+    const anillo = new THREE.Mesh(new THREE.RingGeometry(38, 52, 64), new THREE.MeshBasicMaterial({ color: 0xc4b5fd, side: THREE.DoubleSide, transparent: true, opacity: 0.35, fog: false }));
+    anillo.position.copy(planeta.position); anillo.rotation.x = 1.25; anillo.rotation.y = 0.3; escena.add(anillo);
+    const nave = new THREE.Group(); escena.add(nave);
+    const motor = new THREE.PointLight(0x22d3ee, 2, 6); motor.position.set(0, 0, 1.5); nave.add(motor);
+    const estela = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.2, 12), new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+    estela.rotation.x = -Math.PI / 2; estela.position.set(0, 0, 1.6); nave.add(estela);
+    cam.position.set(0, 2.2, 7); cam.lookAt(0, 0.4, -10);
+    let listo = false, plantillas = {};
+    k.aviso('Preparando la nave…', 4000);
+    const clonar = (n, s) => {
+      const base = plantillas[n]; if (!base) return null;
+      // Los modelos vienen desplazados: se centran dentro de un grupo
+      if (!base.userData.centro) base.userData.centro = new THREE.Box3().setFromObject(base).getCenter(new THREE.Vector3());
+      const g = new THREE.Group(), m = base.clone(true); m.position.sub(base.userData.centro); g.add(m); g.scale.setScalar(s); return g;
+    };
+    Arcade3D.modelos(['craft_speederA', 'meteor', 'meteor_detailed', 'meteor_half', 'rock_crystals', 'astronautA', 'satelliteDish']).then(m => {
+      if (!k.ctx.vivo()) return;
+      plantillas = m;
+      const casco = clonar('craft_speederA', 1.1);
+      if (casco) { casco.rotation.y = Math.PI; nave.add(casco); }
+      else { const c = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.8, 6), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.6 })); c.rotation.x = -Math.PI / 2; nave.add(c); }
+      for (let i = 0; i < 3; i++) { const d = clonar('satelliteDish', 2.5); if (d) { d.position.set((i - 1) * 22 + (Math.random() - 0.5) * 6, 6 + Math.random() * 6, -60 - i * 30); d.rotation.set(Math.random(), Math.random() * 6, 0); d.userData.gira = 0.2 + Math.random() * 0.3; escena.add(d); deco.push(d); } }
+      listo = true; k.aviso('¡Despegue!', 900);
+    });
+    const deco = [], cosas = [];
+    const tipos = () => { const r = Math.random(); return r < 0.06 ? 'astro' : r < 0.36 ? 'cristal' : 'meteoro'; };
+    const crear = z => {
+      const t = tipos(); let m;
+      if (t === 'meteoro') { m = clonar(R.pick(['meteor', 'meteor_detailed', 'meteor_half']), 1.6 + Math.random() * 1.6) || new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0x8b6b4a, flatShading: true })); }
+      else if (t === 'cristal') { m = clonar('rock_crystals', 1.3) || new THREE.Mesh(new THREE.OctahedronGeometry(0.6), new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490 })); }
+      else { m = clonar('astronautA', 1.4) || new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.6, 4, 8), new THREE.MeshStandardMaterial({ color: 0xffffff })); }
+      m.position.set((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 5.5, z);
+      m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+      m.userData = { t, gx: (Math.random() - 0.5) * 2, gy: (Math.random() - 0.5) * 2, r: t === 'meteoro' ? m.scale.x * 0.55 : 0.9 };
+      escena.add(m); cosas.push(m);
+    };
+    let tx = 0, ty = 0, vel = 18, dist = 0, cristales = 0, rescates = 0, escudos = 3, fin = false, sig = 0, t = 0, golpe = 0;
+    const terminar = () => {
+      fin = true; k.vibrar(300); k.son(90, 0.6, 'sawtooth', 0.08); k.aviso('¡Nave destruida!', 1500);
+      const pts = Math.round(dist) + cristales * 30 + rescates * 150;
+      setTimeout(() => Arcade3D.final(k, { ic: pts > 2500 ? '🏆' : pts > 900 ? '🚀' : '☄️', titulo: `${pts} puntos`, texto: `<p>Volaste <b>${Math.round(dist)} km</b>, juntaste <b>${cristales}</b> cristales y rescataste <b>${rescates}</b> astronauta${rescates === 1 ? '' : 's'}.</p>`, ok: pts > 900, r: { pts, rescates } }, alFin), 1300);
+    };
+    return {
+      toque(x, y) { tx = (x - 0.5) * 9; ty = (0.5 - y) * 6; },
+      tecla(key) { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[key]; if (!d) return; tx = Math.max(-4.5, Math.min(4.5, tx + d[0] * 1.2)); ty = Math.max(-3, Math.min(3, ty + d[1] * 1.2)); return true; },
+      paso(dt) {
+        t += dt;
+        planeta.rotation.y += dt * 0.03; estela.scale.y = 0.8 + Math.sin(t * 30) * 0.2;
+        deco.forEach(d => { d.rotation.y += dt * d.userData.gira; });
+        if (fin) { nave.rotation.z += dt * 6; nave.position.y -= dt * 2; return; }
+        if (!listo) return;
+        vel = Math.min(48, vel + dt * 0.6); const d = vel * dt; dist += d * 0.5;
+        const p = estrellas.geometry.attributes.position;
+        for (let i = 0; i < N; i++) { let z = p.getZ(i) + d * 1.6; if (z > 8) z -= 160; p.setZ(i, z); }
+        p.needsUpdate = true;
+        nave.position.x += (tx - nave.position.x) * Math.min(1, dt * 5); nave.position.y += (ty - nave.position.y) * Math.min(1, dt * 5);
+        nave.rotation.z = -(tx - nave.position.x) * 0.3; nave.rotation.x = (ty - nave.position.y) * 0.12;
+        cam.position.x += (nave.position.x * 0.45 - cam.position.x) * dt * 3; cam.position.y += (nave.position.y * 0.35 + 2.2 - cam.position.y) * dt * 3;
+        if (golpe > 0) { golpe -= dt; nave.visible = Math.floor(golpe * 12) % 2 === 0; } else nave.visible = true;
+        sig -= d; if (sig <= 0) { crear(-120); sig = Math.max(3.5, 9 - vel / 9); }
+        for (let i = cosas.length - 1; i >= 0; i--) {
+          const c = cosas[i], u = c.userData; c.position.z += d;
+          c.rotation.x += dt * u.gx; c.rotation.y += dt * u.gy;
+          if (Math.abs(c.position.z - nave.position.z) < 1.4 && Math.hypot(c.position.x - nave.position.x, c.position.y - nave.position.y) < u.r + 0.7) {
+            escena.remove(c); cosas.splice(i, 1);
+            if (u.t === 'cristal') { cristales++; k.son(1400, 0.08, 'triangle'); }
+            else if (u.t === 'astro') { rescates++; k.son(988, 0.1, 'triangle'); setTimeout(() => k.son(1319, 0.15, 'triangle'), 90); k.aviso('¡Astronauta rescatado!'); }
+            else if (golpe <= 0) { escudos--; golpe = 1.2; k.vibrar(150); k.son(140, 0.25, 'sawtooth'); if (escudos <= 0) return terminar(); k.aviso(`¡Impacto! Escudos: ${escudos}`); }
+            continue;
+          }
+          if (c.position.z > 10) { escena.remove(c); cosas.splice(i, 1); }
+        }
+        k.pts(Math.round(dist) + cristales * 30 + rescates * 150);
+        k.extra(`${'🛡️'.repeat(Math.max(0, escudos))} · 💎 ${cristales}${rescates ? ` · 👨‍🚀 ${rescates}` : ''}`);
+      },
+    };
+  });
+};
+
 JUEGOS_SALA.push(
+  { id: 'espacio3d', ic: '🚀', n: 'Patrulla estelar 3D', d: 'Naves y meteoritos: +felicidad', edad: 8, tresD: true, fmt: v => `${v} pts` },
   { id: 'carrera3d', ic: '🏎️', n: 'Carrera Neón 3D', d: 'Esquiva barreras a toda velocidad', edad: 8, tresD: true, fmt: v => `${v} pts` },
   { id: 'torre3d', ic: '🏗️', n: 'Torre al cielo 3D', d: 'Apila bloques con precisión: +inteligencia', edad: 6, tresD: true, fmt: v => `${v} pisos` },
   { id: 'vuelo3d', ic: '🛩️', n: 'Vuelo de aros 3D', d: 'Pilotea entre nubes: −estrés', edad: 6, tresD: true, fmt: v => `${v} aros` },
@@ -286,5 +391,6 @@ LOGROS.push(
   { id: 'arcade3d', ic: '🕶️', n: 'Jugador 3D', d: 'Juega los tres juegos del Arcade 3D en una vida.' },
   { id: 'rascacielos', ic: '🏙️', n: 'Rascacielos', d: 'Apila 25 pisos en Torre al cielo.' },
   { id: 'piloto_elite', ic: '🛩️', n: 'Piloto de élite', d: 'Pasa 30 aros en un solo vuelo.' },
+  { id: 'rescatista', ic: '👨‍🚀', n: 'Rescatista espacial', d: 'Rescata 3 astronautas en una sola partida de Patrulla estelar.' },
   { id: 'velocista', ic: '🏁', n: 'Velocista neón', d: 'Haz 1.500 puntos en Carrera Neón.' },
 );

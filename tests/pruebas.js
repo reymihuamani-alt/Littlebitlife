@@ -252,11 +252,13 @@ function servidor() {
     if (S.p.edad < 8) S.p.edad = 20;
     const juegos = JUEGOS_SALA.filter(j => j.tresD).length;
     try { await Arcade3D.cargar(); } catch (e) { return { juegos, motor: false }; }
-    let abiertos = 0;
-    for (const id of ['carrera3d', 'torre3d', 'vuelo3d']) { Interactivos.lanzar(id, true); await new Promise(r => setTimeout(r, 400)); if (document.querySelector('#minijuego .a3d')) abiertos++; const s = document.querySelector('.jg-salir'); if (s) s.click(); }
-    return { juegos, motor: !!window.THREE, abiertos, webgl: Arcade3D.hayWebGL() };
+    let abiertos = 0; const modelos = await Arcade3D.modelos(['craft_speederA', 'meteor']).then(m => Object.values(m).filter(Boolean).length).catch(() => 0);
+    for (const id of ['carrera3d', 'torre3d', 'vuelo3d', 'espacio3d']) { Interactivos.lanzar(id, true); await new Promise(r => setTimeout(r, 400)); if (document.querySelector('#minijuego .a3d')) abiertos++; const s = document.querySelector('.jg-salir'); if (s) s.click(); }
+    Ajustes.set('fluent', true); Panel.cerrar(); actualizar(); Iconos.pintar(); await new Promise(r => setTimeout(r, 300)); const fluent = document.querySelectorAll('img.fe').length;
+    return { juegos, motor: !!window.THREE, abiertos, webgl: Arcade3D.hayWebGL(), modelos, fluent };
   });
-  ok(a3.juegos === 3 && a3.motor && a3.abiertos === 3, `arcade 3D: ${a3.juegos} juegos, motor ${a3.motor ? 'cargado' : 'sin cargar'}${a3.webgl ? ' con WebGL' : ''}`);
+  ok(a3.juegos === 4 && a3.motor && a3.abiertos === 4 && a3.modelos === 2, `arcade 3D: ${a3.juegos} juegos, motor ${a3.motor ? 'cargado' : 'sin cargar'}${a3.webgl ? ' con WebGL' : ''}, ${a3.modelos}/2 modelos de Kenney`);
+  ok(a3.fluent > 5, `iconos Fluent en pantalla: ${a3.fluent}`);
   ok(!errores.length, `sin errores de JavaScript${errores.length ? ':\n   ' + [...new Set(errores)].slice(0, 10).join('\n   ') : ''}`);
 
   await navegador.close(); srv.close();
