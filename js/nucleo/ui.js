@@ -87,7 +87,7 @@ function render() {
   const keys = ['felicidad', 'salud', 'inteligencia', 'apariencia', 'estres', 'fama'];
   const deFamilia = p.edad < 18 && personas('padre', 'madre').length;
   const rq = deFamilia ? Barras.riquezaDe(personas('padre', 'madre').reduce((t, x) => t + x.dinero, 0) + p.dinero) : Barras.riqueza();
-  $('#stats').innerHTML = keys.map(k => { const v = p.st[k]; return `<div class="stat" data-k="${k}"><div class="fila"><span>${NOMBRE_STAT[k]}</span><b>${v}%</b></div><div class="barra"><i style="width:${v}%;background:${colorStat(k, v)}"></i></div></div>`; }).join('') + `<div class="stat ancho" data-k="riqueza"><div class="fila"><span>${rq.ic} Riqueza${deFamilia ? ' familiar' : ''}: <b>${rq.nombre}</b></span><b>${rq.sig ? '→ ' + rq.sig : '🏆'}</b></div><div class="barra"><i style="width:${rq.pct}%;background:linear-gradient(90deg,#16a34a,#eab308)"></i></div></div>`;
+  $('#stats').innerHTML = keys.map(k => { const v = p.st[k]; const [emo, ...nom] = NOMBRE_STAT[k].split(' '); return `<div class="stat" data-k="${k}" style="--c:${colorStat(k, v)}"><span class="st-ic">${emo}</span><div class="fila"><span>${nom.join(' ')}</span><b>${v}%</b></div><div class="barra"><i style="width:${v}%;background:${colorStat(k, v)}"></i></div></div>`; }).join('') + `<div class="stat ancho" data-k="riqueza"><div class="fila"><span>${rq.ic} Riqueza${deFamilia ? ' familiar' : ''}: <b>${rq.nombre}</b></span><b>${rq.sig ? '→ ' + rq.sig : '🏆'}</b></div><div class="barra"><i style="width:${rq.pct}%;background:linear-gradient(90deg,#16a34a,#eab308)"></i></div></div>`;
   $('#nav-ocupacion').textContent = p.carcel ? 'Prisión' : (p.edad < 18 || p.edu.enCurso) && !p.trabajo ? 'Escuela' : 'Trabajo';
   document.querySelector('[data-nav="ocupacion"] span').textContent = p.carcel ? '⛓️' : (p.edad < 18 || p.edu.enCurso) && !p.trabajo ? '🎓' : '💼';
   $('#btn-edad').classList.toggle('muerto', !p.vivo);
@@ -138,15 +138,17 @@ const Panel = {
     const titulo = typeof top.titulo === 'function' ? top.titulo() : top.titulo;
     const items = top.fn() || [];
     this.fns = [];
+    const TONOS = [234, 160, 18, 280, 340, 195, 40, 120, 260, 0];
+    let tono = 0, nSec = 0;
     const html = items.filter(Boolean).map(it => {
-      if (it.sec) return `<div class="seccion">${it.sec}</div>`;
+      if (it.sec) { tono = TONOS[++nSec % TONOS.length]; return `<div class="seccion" style="--h:${tono}">${it.sec}</div>`; }
       if (it.info) return `<div class="infobox">${it.info}</div>`;
       if (it.kv) return `<div class="infobox">${it.kv.map(([k, v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
       if (it.barra) { const [lab, v, col] = it.barra; return `<div class="infobox mini-barra"><div class="stat"><div class="fila"><span>${lab}</span><b>${Math.round(v)}%</b></div><div class="barra"><i style="width:${clamp(v)}%;background:${col || colorStat('x', v)}"></i></div></div></div>`; }
       const i = this.fns.push(it) - 1;
-      return `<button class="item ${it.dis ? 'dis' : ''} ${it.cls || ''}" data-i="${i}"><span class="ic">${it.ic || '•'}</span><span class="tx"><b>${it.t}</b>${it.s ? `<small>${it.s}</small>` : ''}</span>${it.der ? `<span class="der">${it.der}</span>` : ''}${it.fn && !it.dis ? '<span class="der">›</span>' : ''}</button>`;
+      return `<button class="item ${it.dis ? 'dis' : ''} ${it.cls || ''}" data-i="${i}" style="--h:${tono || TONOS[0]}"><span class="ic">${it.ic || '•'}</span><span class="tx"><b>${it.t}</b>${it.s ? `<small>${it.s}</small>` : ''}</span>${it.der ? `<span class="der">${it.der}</span>` : ''}${it.fn && !it.dis ? '<span class="der">›</span>' : ''}</button>`;
     }).join('');
-    el.innerHTML = `<div class="panel-cab"><button id="p-atras">‹ ${this.pila.length > 1 ? 'Atrás' : 'Cerrar'}</button><h2>${titulo}</h2>${this.pila.length > 1 ? '<button id="p-cerrar">✕</button>' : ''}</div><div class="panel-cuerpo">${html}</div>`;
+    el.innerHTML = `<div class="panel-cab" data-n="${this.pila.length}"><button id="p-atras">‹ ${this.pila.length > 1 ? 'Atrás' : 'Cerrar'}</button><h2>${titulo}</h2>${this.pila.length > 1 ? '<button id="p-cerrar">✕</button>' : ''}</div><div class="panel-cuerpo">${html}</div>`;
     el.classList.remove('oculto');
     const cuerpo = el.querySelector('.panel-cuerpo');
     cuerpo.scrollTop = this._scroll && this._scrollTitulo === titulo ? this._scroll : 0;

@@ -37,9 +37,9 @@ const todos = () => [...lista().slice(0, -1), ...NUEVOS, lista().at(-1)]; // mai
 
 function recursos() {
   const r = ['./', 'index.html', 'manifest.json', 'css/estilos.css'];
-  for (const dir of ['iconos', 'retratos', 'escenas']) {
+  for (const dir of ['iconos', 'retratos', 'escenas', 'css/fuentes']) {
     const d = path.join(RAIZ, dir);
-    if (fs.existsSync(d)) for (const f of fs.readdirSync(d).sort()) if (/\.(png|svg|webp|jpg)$/.test(f)) r.push(`${dir}/${f}`);
+    if (fs.existsSync(d)) for (const f of fs.readdirSync(d).sort()) if (/\.(png|svg|webp|jpg|woff2)$/.test(f)) r.push(`${dir}/${f}`);
   }
   return r;
 }

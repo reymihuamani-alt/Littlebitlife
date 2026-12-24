@@ -95,6 +95,8 @@ const PIXEL_MOMENTOS = {
 const Pixel = {
   evento: null,
   activo() { return Ajustes.get('pixel') !== false; },
+  /* Escena decorativa de la portada (no necesita partida) */
+  portada(cont) { if (!cont || cont.querySelector('canvas')) return; Pixel.montar(cont, { lugar: 'ciudad', noche: true, actores: ['otro>', 'otro2>', 'perro>'], fx: ['fuegos', 'fugaces'], props: [], est: 'verano', sem: 2026 }); },
   /* Escena de un gran momento (boda, bebé, graduación…) o de una noche de miedo */
   momento(k) { if (!this.activo() || !S || !S.p) return null; return this.escena({ id: PIXEL_MOMENTOS[k] ? k : '_celebra' }, ''); },
   terror(ic, ambiente) { if (!this.activo() || !S || !S.p) return null; const k = ambiente === 'nino' ? 'tnino' : PIXEL_MOMENTOS['t' + ic] ? 't' + ic : 't_'; return this.escena({ id: k }, ''); },
@@ -136,7 +138,7 @@ const Pixel = {
     est.colinas = [r() * 6, r() * 6, r() * 6];
     est.particulas = Array.from({ length: 36 }, () => [r() * PX_W, r() * PX_H, r(), r()]);
     est.cartas = Array.from({ length: 6 }, () => [Math.floor(r() * PX_W), r()]);
-    const p = S.p;
+    const p = (S && S.p) || { edad: 28, genero: 'F' };
     est.gente = sc.actores.map((a, i) => {
       const nombre = a.replace(/[*>~]/g, ''), mov = a.endsWith('*') ? 'salta' : a.endsWith('>') ? 'corre' : a.endsWith('~') ? 'flota' : 'quieto';
       let r2;

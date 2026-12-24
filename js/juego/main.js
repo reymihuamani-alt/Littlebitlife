@@ -15,7 +15,7 @@ const Inicio = {
     const ranuras = Partidas.lista();
     const g = R.chance(0.5) ? 'M' : 'F';
     el.innerHTML = `<div class="inicio-caja">
-      <div class="logo"><h1>Otra Vida</h1><p>Un simulador de vida real: cada decisión cuenta.</p></div>
+      <div class="logo"><div id="logo-escena"></div><h1><span>Otra</span> Vida</h1><p>Un simulador de vida real: cada decisión cuenta.</p></div>
       <div class="tarjeta"><h3>💾 Tus partidas</h3>${ranuras.map(({ n, s }) => s ? `<div class="ranura"><button class="btn ${s.p.vivo ? 'ok' : 'sec'}" data-cont="${n}" ${s.p.vivo ? '' : 'disabled'}>${s.p.vivo ? '▶️' : '🪦'} ${esc(s.p.nombre)} ${esc(s.p.apellido)} · ${s.p.edad} años ${PAISES[s.p.pais] ? PAISES[s.p.pais].bandera : ''}${s.p.generacion > 1 ? ` · gen. ${s.p.generacion}` : ''}${s.p.vivo ? '' : ' (terminada)'}</button><button class="btn sec" data-del="${n}" aria-label="Borrar ranura ${n}">🗑️</button></div>` : `<p class="nota">Ranura ${n}: vacía</p>`).join('')}<button class="btn sec" id="btn-importar">📥 Importar una partida</button></div>
       ${Semanal.tarjeta()}
       <div class="tarjeta"><h3>1. ¿Quién serás?</h3>
@@ -48,6 +48,7 @@ const Inicio = {
     const realFila = $('#i-real-fila');
     const actReal = () => { realFila.style.display = PAISES[$('#i-pais').value].monarquia ? '' : 'none'; if (!PAISES[$('#i-pais').value].monarquia) $('#i-real').checked = false; };
     $('#i-pais').onchange = actReal; actReal();
+    if (typeof Pixel !== 'undefined') try { Pixel.portada($('#logo-escena')); } catch (e) { }
     const consejo = () => { const o = OBJETIVOS.find(x => x.id === this.sel.objetivo); $('#i-consejo').innerHTML = o.stats.length ? `💡 Para esta meta, prioriza: <b>${o.stats.map(s => NOMBRE_STAT[s]).join(', ')}</b>. Prepárate desde la infancia.` : ''; };
     consejo();
     el.querySelectorAll('[data-obj]').forEach(b => b.onclick = () => { el.querySelectorAll('[data-obj]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); this.sel.objetivo = b.dataset.obj; consejo(); });
