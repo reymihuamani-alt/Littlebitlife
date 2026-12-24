@@ -246,6 +246,17 @@ function servidor() {
   ok(av.compras === av.tiendas && av.mias >= 5 && av.cc > 10, `centro comercial: ${av.tiendas} tiendas, ${av.articulos} artículos y regalos`);
   ok(r.media >= 65 && r.media <= 95, `esperanza de vida cuidándose: ${r.media.toFixed(1)} años (esperado 65-95)`);
   errores.push(...r.atrapados);
+  // 8. Arcade 3D: el motor carga y los tres juegos arrancan
+  const a3 = await pg.evaluate(async () => {
+    while (Modal.activo) Modal.elegir((Modal.cfg.opciones || [])[0] || {});
+    if (S.p.edad < 8) S.p.edad = 20;
+    const juegos = JUEGOS_SALA.filter(j => j.tresD).length;
+    try { await Arcade3D.cargar(); } catch (e) { return { juegos, motor: false }; }
+    let abiertos = 0;
+    for (const id of ['carrera3d', 'torre3d', 'vuelo3d']) { Interactivos.lanzar(id, true); await new Promise(r => setTimeout(r, 400)); if (document.querySelector('#minijuego .a3d')) abiertos++; const s = document.querySelector('.jg-salir'); if (s) s.click(); }
+    return { juegos, motor: !!window.THREE, abiertos, webgl: Arcade3D.hayWebGL() };
+  });
+  ok(a3.juegos === 3 && a3.motor && a3.abiertos === 3, `arcade 3D: ${a3.juegos} juegos, motor ${a3.motor ? 'cargado' : 'sin cargar'}${a3.webgl ? ' con WebGL' : ''}`);
   ok(!errores.length, `sin errores de JavaScript${errores.length ? ':\n   ' + [...new Set(errores)].slice(0, 10).join('\n   ') : ''}`);
 
   await navegador.close(); srv.close();

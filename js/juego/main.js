@@ -158,7 +158,7 @@ const Menu = {
 
 /* ---------- Arranque ---------- */
 document.addEventListener('DOMContentLoaded', () => {
-  try { const t = localStorage.getItem('otravida_tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  try { const t = localStorage.getItem('otravida_tema'); if (t) document.documentElement.dataset.theme = t; if (localStorage.getItem('otravida_neon')) { document.documentElement.dataset.neon = '1'; document.documentElement.dataset.theme = 'dark'; } } catch (e) {}
   document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
     if (!S || Modal.activo) return;
     if (!S.p.vivo) return Vida.mostrarMuerte();

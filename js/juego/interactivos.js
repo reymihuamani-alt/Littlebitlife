@@ -344,6 +344,7 @@ const Interactivos = {
     const p = S.p; p.cont.juegos = p.cont.juegos || [];
     if (!p.cont.juegos.includes(id)) p.cont.juegos.push(id);
     if (p.cont.juegos.length >= 8) Estado.darLogro('jugon');
+    if (['carrera3d', 'torre3d', 'vuelo3d'].every(j => p.cont.juegos.includes(j))) Estado.darLogro('arcade3d');
   },
   lanzar(id, premio) {
     const p = S.p, pr = premio && this.conPremio(id);
@@ -358,6 +359,9 @@ const Interactivos = {
       case 'reflejos': return Juegos.reflejos({ alFin: fin(r => { this.record('reflejos', r.media, true); mod({ salud: r.pts, felicidad: 1 }); log(`⚡ Tu tiempo de reacción: ${r.media} ms.`); }) });
       case 'ahorcado': return Juegos.ahorcado({ alFin: fin(r => { this.record('ahorcado', r.pts); mod({ inteligencia: r.gano ? 1 : 0, felicidad: r.gano ? 2 : 0 }); log(r.gano ? '🔤 Ganaste una partida de ahorcado.' : '🔤 Perdiste una partida de ahorcado.'); }) });
       case 'puzzle': return Juegos.puzzle({ alFin: fin(r => { this.record('puzzle', r.movs, true); mod({ inteligencia: 1, estres: -3 }); log(`🧩 Resolviste un rompecabezas en ${r.movs} movimientos.`, 'bueno'); }) });
+      case 'carrera3d': return Arcade3D.carrera({ alFin: fin(r => { this.record('carrera3d', r.pts); if (r.pts >= 1500) Estado.darLogro('velocista'); mod({ felicidad: Math.min(6, 1 + Math.round(r.pts / 400)), estres: -3 }); log(`🏎️ Corriste en la Carrera Neón: ${r.pts} puntos y ${r.monedas} monedas.`, r.pts > 600 ? 'bueno' : 'info'); }) });
+      case 'torre3d': return Arcade3D.torre({ alFin: fin(r => { this.record('torre3d', r.pts); if (r.pts >= 25) Estado.darLogro('rascacielos'); mod({ inteligencia: r.pts >= 15 ? 1 : 0, estres: -3, felicidad: r.pts >= 12 ? 3 : 1 }); log(`🏗️ Apilaste una torre de ${r.pts} pisos.`, r.pts >= 12 ? 'bueno' : 'info'); }) });
+      case 'vuelo3d': return Arcade3D.vuelo({ alFin: fin(r => { this.record('vuelo3d', r.pts); if (r.pts >= 30) Estado.darLogro('piloto_elite'); mod({ estres: -5, felicidad: r.pts >= 12 ? 4 : 1 }); log(`🛩️ Volaste entre las nubes y pasaste ${r.pts} aros.`, r.pts >= 12 ? 'bueno' : 'info'); }) });
       case 'charla': { const pa = pareja(); if (!pa) return toast('Necesitas tener pareja.'); return Juegos.charla({ r: pa, alFin: fin(r => { pa.cercania = clamp(pa.cercania + Math.max(-6, Math.min(12, r.pts * 2))); if (pa.chispa != null) pa.chispa = clamp(pa.chispa + Math.max(0, r.pts)); mod({ felicidad: r.pts >= 2 ? 3 : -1 }); log(r.pts >= 6 ? `💬 Tuviste una charla increíble con ${pa.nombre}.` : r.pts >= 2 ? `💬 Charlaste con ${pa.nombre} un buen rato.` : `💬 La charla con ${pa.nombre} fue un poco incómoda.`, r.pts >= 2 ? 'bueno' : ''); }) }); }
     }
   },
@@ -378,7 +382,7 @@ const Interactivos = {
     Panel.abrir('Sala de juegos', () => {
       const p = S.p, rec = this.records();
       return [{ info: 'Minijuegos que se juegan con el dedo. Las 3 primeras partidas de cada juego por año tienen premio; después puedes seguir jugando por diversión.' },
-        ...JUEGOS_SALA.filter(j => p.edad >= j.edad && (!j.cond || j.cond())).map(j => ({ ic: j.ic, t: j.n, s: `${j.d}${rec[j.id] != null ? ` · récord: ${j.fmt ? j.fmt(rec[j.id]) : rec[j.id]}` : ''} · ${this.conPremio(j.id) ? `${usosRestantes('jg_' + j.id, 3)} con premio` : 'por diversión'}`, fn: () => this.lanzar(j.id, true) }))];
+        ...JUEGOS_SALA.filter(j => p.edad >= j.edad && (!j.cond || j.cond())).sort((a, b) => !!b.tresD - !!a.tresD).flatMap((j, i, l) => [...(i === 0 && j.tresD ? [{ sec: '🕶️ Arcade 3D' }] : []), ...(!j.tresD && (i === 0 || l[i - 1].tresD) ? [{ sec: '🕹️ Clásicos' }] : []), j]).map(j => j.sec ? j : ({ cls: j.tresD ? 'tres-d' : '', ic: j.ic, t: j.n, s: `${j.d}${rec[j.id] != null ? ` · récord: ${j.fmt ? j.fmt(rec[j.id]) : rec[j.id]}` : ''} · ${this.conPremio(j.id) ? `${usosRestantes('jg_' + j.id, 3)} con premio` : 'por diversión'}`, fn: () => this.lanzar(j.id, true) }))];
     });
   },
 };
