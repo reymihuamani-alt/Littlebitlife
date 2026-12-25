@@ -49,11 +49,11 @@ const Barrio = {
   anual() {
     const p = S.p, b = this.b();
     if (p.carcel) return;
-    let enLog = 0;
+    let enLog = 0; const usados = new Set();
     for (const v of [...b.vecinos]) {
       v.edad++;
       if (v.edad > 70 && R.chance(Math.exp(-10.3 + 0.093 * v.edad))) {
-        this.novedad(v, 'falleció. El barrio lo despidió con flores.', true); enLog++;
+        this.novedad(v, `falleció. El barrio l${gx(v, 'o', 'a')} despidió con flores.`, true); enLog++;
         if (v.cercania > 60) mod({ felicidad: -6 });
         b.vecinos = b.vecinos.filter(x => x !== v); b.vecinos.push(this.vecino()); continue;
       }
@@ -62,6 +62,7 @@ const Barrio = {
         [v.pareja ? 0 : 5, 'boda'], [v.pareja && v.edad < 45 ? 5 : 0, 'bebe'], [v.pareja ? 3 : 0, 'divorcio'], [4, 'auto'], [3, 'trabajo'], [3, 'despido'],
         [1, 'loteria'], [3, 'mudanza'], [2, 'perro'], [2, 'remodela'], [2, 'pelea'], [1, 'arresto'], [2, 'negocio'], [2, 'viaje'],
       ]);
+      if (usados.has(ev)) continue; usados.add(ev);
       const verbo = gx(v, 'o', 'a');
       const T = {
         boda: () => { v.pareja = true; this.novedad(v, 'se casó. ¡Hubo fiesta en toda la cuadra!', enLog++ < 2); if (v.cercania > 50) { mod({ felicidad: 3 }); log(`💒 Fuiste invitad${gx(p, 'o', 'a')} a la boda de ${v.nombre}.`); } },
@@ -74,7 +75,7 @@ const Barrio = {
         mudanza: () => { this.novedad(v, 'se mudó a otra ciudad.', enLog++ < 2); b.vecinos = b.vecinos.filter(x => x !== v); const n = this.vecino(); b.vecinos.push(n); this.novedad(n, 'se mudó a la casa de al lado.', enLog++ < 2); },
         perro: () => this.novedad(v, 'adoptó un perro que ladra a las 5 a. m.', false),
         remodela: () => this.novedad(v, 'remodeló su casa durante meses. El ruido fue insoportable.', false),
-        pelea: () => { const o = R.pick(b.vecinos.filter(x => x !== v)); if (o) this.novedad(v, `se peleó con ${o.nombre} por un estacionamiento.`, enLog++ < 2); },
+        pelea: () => { const o = R.pick(b.vecinos.filter(x => x !== v)); if (o) this.novedad(v, `se peleó con ${o.nombre} por ${R.pick(['un estacionamiento', 'la basura en la vereda', 'la música a todo volumen', 'las ramas de un árbol', 'el perro que no deja dormir', 'una pared compartida'])}.`, enLog++ < 2); },
         arresto: () => { this.novedad(v, `fue detenid${verbo} por la policía. ¡Nadie lo esperaba!`, true); enLog++; },
         negocio: () => this.novedad(v, 'abrió una bodega en la esquina.', false),
         viaje: () => this.novedad(v, 'se fue de viaje y te dejó encargada su planta.', false),

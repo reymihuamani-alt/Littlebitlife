@@ -259,6 +259,21 @@ function servidor() {
   });
   ok(a3.juegos === 4 && a3.motor && a3.abiertos === 4 && a3.modelos === 2, `arcade 3D: ${a3.juegos} juegos, motor ${a3.motor ? 'cargado' : 'sin cargar'}${a3.webgl ? ' con WebGL' : ''}, ${a3.modelos}/2 modelos de Kenney`);
   ok(a3.fluent > 5, `iconos Fluent en pantalla: ${a3.fluent}`);
+  // 9. Vida con peso: hábitos, rutina agrupada, carrera, lecciones y causa de muerte
+  const vp = await pg.evaluate(() => {
+    while (Modal.activo) Modal.elegir((Modal.cfg.opciones || [])[0] || {});
+    const p = S.p; if (p.edad < 14) p.edad = 25;
+    p.habitos = ['correr']; p.usos = {}; p.log.push({ edad: p.edad, anio: S.anio, l: [] });
+    Habitos.aplicar(); log('Fuiste al gimnasio.');
+    const e = p.log[p.log.length - 1].l; const rutina = e.filter(x => String(x[0]).startsWith('🔁')).length === 1 && !e.some(x => /^Saliste a correr/.test(x[0]));
+    Lecciones.aprender('piramide', 1000); const leccion = Lecciones.aviso('piramide').includes('🧠');
+    const d = TRABAJOS[0]; p.trabajo = { id: d.id, nivel: 0, anios: 1, total: 1, desempeno: 60 }; const s0 = Trabajo.salario(); p.trabajo.infl = 1.2; const sube = Trabajo.salario() > s0;
+    p.enf = [{ n: 'Hernia discal', anios: 1 }].filter(x => ENFERMEDADES[x.n]); const antes = p.vivo; p.st.salud = 0; let causa = '';
+    const m = Vida.morir; Vida.morir = c => { causa = c; }; Vida.chequeoMuerte(); Vida.morir = m; p.st.salud = 60; p.trabajo = null;
+    return { rutina, leccion, sube, causa, hernia: p.enf.length, antes };
+  });
+  ok(vp.rutina && vp.leccion && vp.sube, 'hábitos y rutina en una línea, lecciones de estafas y aumentos de sueldo');
+  ok(!/hernia/.test(vp.causa), `la causa de muerte es una enfermedad mortal o el desgaste (salió: ${vp.causa || 'nada'})`);
   ok(!errores.length, `sin errores de JavaScript${errores.length ? ':\n   ' + [...new Set(errores)].slice(0, 10).join('\n   ') : ''}`);
 
   await navegador.close(); srv.close();

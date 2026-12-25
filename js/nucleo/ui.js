@@ -5,9 +5,20 @@
 let S = null;                 // estado global de la partida
 const $ = sel => document.querySelector(sel);
 
+/* Acciones de rutina: se juntan en una sola línea por año */
+const RUTINA = [[/^Fuiste al gimnasio/, '🏋️ gimnasio'], [/^Saliste a correr/, '🏃 correr'], [/^Meditaste/, '🧘 meditar'], [/^Pasaste la tarde en la biblioteca/, '📚 biblioteca'], [/^Estudiaste duro/, '📖 estudiar'], [/^Seguiste una dieta saludable/, '🥗 dieta sana']];
 function log(t, tipo = '') {
   const p = S.p; if (!p.log.length) p.log.push({ edad: p.edad, anio: S.anio, l: [] });
-  p.log[p.log.length - 1].l.push([t, tipo]);
+  const e = p.log[p.log.length - 1];
+  const r = !tipo && typeof t === 'string' && RUTINA.find(([re]) => re.test(t));
+  if (r) {
+    e.rut = e.rut || {}; e.rut[r[1]] = (e.rut[r[1]] || 0) + 1;
+    const txt = '🔁 Tu rutina: ' + Object.entries(e.rut).map(([k, n]) => n > 1 ? `${k} ×${n}` : k).join(' · ');
+    const i = e.l.findIndex(x => x[1] === 'gris' && String(x[0]).startsWith('🔁 Tu rutina'));
+    if (i >= 0) e.l[i][0] = txt; else e.l.push([txt, 'gris']);
+    return;
+  }
+  e.l.push([t, tipo]);
 }
 /* Modifica estadísticas con límites 0..100 */
 function mod(c) {

@@ -17,9 +17,12 @@ const Inicio = {
     el.innerHTML = `<div class="inicio-caja">
       <div class="logo"><div id="logo-escena"></div><h1><span>Otra</span> Vida</h1><p>Un simulador de vida real: cada decisión cuenta.</p></div>
       ${typeof Creditos !== 'undefined' && Creditos.vidas().length ? `<div class="seccion">Tus últimas vidas</div><div class="ultimas-vidas">${Creditos.vidas().map(v => `<div class="vida-mini"><em>${v.e >= 80 ? '🌳' : v.e >= 50 ? '🕊️' : '🥀'}</em><b>${esc(v.n)}</b><span>${v.e} años · ${v.a - v.e}–${v.a}</span><span>${esc(v.c)}</span></div>`).join('')}</div>` : ''}
+      <div class="inicio-rapido">${(() => { const v = ranuras.find(r => r.s && r.s.p.vivo); return v ? `<button class="btn ok grande" id="btn-seguir" data-cont="${v.n}">▶ Seguir con ${esc(v.s.p.nombre)} (${v.s.p.edad} años)</button>` : ''; })()}
+        <button class="btn ${ranuras.some(r => r.s && r.s.p.vivo) ? 'sec' : 'ok grande'}" id="btn-rapido">👶 Nacer ya (vida al azar)</button>
+        <button class="btn sec" id="btn-ir-crear">✏️ Crear mi personaje</button></div>
       <div class="tarjeta"><h3>💾 Tus partidas</h3>${ranuras.map(({ n, s }) => s ? `<div class="ranura"><button class="btn ${s.p.vivo ? 'ok' : 'sec'}" data-cont="${n}" ${s.p.vivo ? '' : 'disabled'}>${s.p.vivo ? '▶️' : '🪦'} ${esc(s.p.nombre)} ${esc(s.p.apellido)} · ${s.p.edad} años ${PAISES[s.p.pais] ? PAISES[s.p.pais].bandera : ''}${s.p.generacion > 1 ? ` · gen. ${s.p.generacion}` : ''}${s.p.vivo ? '' : ' (terminada)'}</button><button class="btn sec" data-del="${n}" aria-label="Borrar ranura ${n}">🗑️</button></div>` : `<p class="nota">Ranura ${n}: vacía</p>`).join('')}<button class="btn sec" id="btn-importar">📥 Importar una partida</button></div>
       ${Semanal.tarjeta()}
-      <div class="tarjeta"><h3>1. ¿Quién serás?</h3>
+      <div class="tarjeta" id="t-crear"><h3>1. ¿Quién serás?</h3>
         <div class="fila2"><label class="campo">Nombre<input id="i-nombre" maxlength="20" placeholder="Al azar"></label><label class="campo">Apellido<input id="i-apellido" maxlength="24" placeholder="Al azar"></label></div>
         <div class="fila2"><label class="campo">Género<select id="i-genero"><option value="M" ${g === 'M' ? 'selected' : ''}>Masculino</option><option value="F" ${g === 'F' ? 'selected' : ''}>Femenino</option></select></label>
         <label class="campo">País<select id="i-pais">${Object.keys(PAISES).map(k => `<option ${k === 'Perú' ? 'selected' : ''}>${k}</option>`).join('')}</select></label></div>
@@ -61,6 +64,8 @@ const Inicio = {
       Estado.nuevaVida({ nombre: $('#i-nombre').value.trim() || null, apellido: $('#i-apellido').value.trim() || null, genero, pais: paisN, real: $('#i-real').checked, clase: origen === 'azar' ? null : origen, objetivo: this.sel.objetivo, reto: $('#i-reto').value, genes: $('#i-genes') ? $('#i-genes').value : null, rasgo: $('#i-rasgo') ? $('#i-rasgo').value : null, era: $('#i-era').value, dif: $('#i-dif').value, slot: +$('#i-slot').value });
       this.entrarJuego();
     };
+    $('#btn-rapido').onclick = () => $('#btn-azar').click();
+    $('#btn-ir-crear').onclick = () => $('#t-crear').scrollIntoView({ behavior: Ajustes.reducido() ? 'auto' : 'smooth', block: 'start' });
     $('#btn-azar').onclick = () => {
       const paisN = R.pick(Object.keys(PAISES));
       Estado.nuevaVida({ genero: R.chance(0.5) ? 'M' : 'F', pais: paisN, real: PAISES[paisN].monarquia && R.chance(0.04), objetivo: R.pick(OBJETIVOS).id, dif: $('#i-dif').value, slot: +$('#i-slot').value });

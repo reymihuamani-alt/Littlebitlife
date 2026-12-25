@@ -56,8 +56,9 @@ EVENTOS.push(
     op('Remar hacia la ola', () => { if (R.chance(0.4 + p.st.salud / 300)) { mod({ felicidad: 12, fama: 1 }); log('🌊 ¡Surfeaste la ola más grande de tu vida! Alguien lo grabó desde la orilla.', 'raro'); } else { mod({ salud: -10 }); log('🌊 La ola te revolcó y saliste con raspones y arena hasta en las orejas.', 'malo'); } }),
     op('Mirar desde la orilla', () => mod({ felicidad: 2 })),
   ]) },
-  { id: 'g_callejera', edad: [17, 35], p: 0.02, fn: p => _m('🏁', 'Carrera clandestina', 'Unos conocidos organizan una carrera ilegal de autos a medianoche y te invitan a correr.', [
-    op('Correr', () => { if (R.chance(0.25)) { mod({ salud: -20, karma: -4 }); log('💥 Perdiste el control y chocaste. Terminaste en el hospital.', 'malo'); } else if (R.chance(0.3)) { p.dinero -= _plata(800); mod({ estres: 10 }); log('🚓 Llegó la policía. Te pusieron una multa enorme.', 'malo'); } else { mod({ felicidad: 6, karma: -2 }); log('🏁 Ganaste la carrera, pero el corazón te latía a mil.'); } }),
+  { id: 'g_callejera', edad: [17, 35], p: 0.02, fn: p => _m('🏁', 'Carrera clandestina', `Unos conocidos organizan una carrera ilegal de autos a medianoche y te invitan a correr.${Lecciones.aviso('callejera')}`, [
+    ...Lecciones.opcion('callejera'),
+    op('Correr', () => { if (R.chance(0.25)) { mod({ salud: -20, karma: -4 }); log('💥 Perdiste el control y chocaste. Terminaste en el hospital.', 'malo'); Lecciones.aprender('callejera'); } else if (R.chance(0.3)) { p.dinero -= _plata(800); mod({ estres: 10 }); log('🚓 Llegó la policía. Te pusieron una multa enorme.', 'malo'); } else { mod({ felicidad: 6, karma: -2 }); log('🏁 Ganaste la carrera, pero el corazón te latía a mil.'); } }),
     op('Mejor voy al karting', () => { p.dinero -= _plata(70); mod({ felicidad: 5 }); log('🏎️ Fuiste al karting legal y le ganaste a todos.'); }),
     op('No', () => mod({ karma: 1 })),
   ]) },

@@ -78,8 +78,9 @@ const EVENTOS = [
     op('Prestárselo', () => { p.dinero -= m; if (R.chance(0.55)) { p.dinero += m; a.cercania = clamp(a.cercania + 10); log(`${a.nombre} te devolvió el préstamo. Su amistad es más fuerte.`, 'bueno'); } else { a.cercania = clamp(a.cercania - 15); log(`${a.nombre} nunca te devolvió los ${fmt$(m)}.`, 'malo'); Historias.sembrar('amigo_deudor', { n: a.nombre, g: a.genero }, R.int(5, 15)); } }),
     op('Decirle que no', () => { a.cercania = clamp(a.cercania - 8); }),
   ] }); } },
-  { id: 'piramide', edad: [20, 75], p: 0.04, cond: () => S.p.dinero > 3000, fn: p => Modal.mostrar({ ic: '📈', titulo: '¡Inversión garantizada!', texto: '<p>Un conocido te ofrece entrar a un "club de inversión" que paga 50% mensual. Solo necesitas traer a dos amigos más.</p>', opciones: [
-    op('Invertir la mitad de mis ahorros', () => { const m = Math.round(p.dinero / 2); p.dinero -= m; if (R.chance(0.1)) { p.dinero += m * 3; log(`Entraste temprano al esquema y sacaste ${fmt$(m * 2)} de ganancia antes de que colapsara.`, 'raro'); mod({ karma: -5 }); } else { log(`💸 Era una estafa piramidal. Perdiste ${fmt$(m)}.`, 'malo'); mod({ felicidad: -12 }); } }),
+  { id: 'piramide', edad: [20, 75], p: 0.04, cond: () => S.p.dinero > 3000, fn: p => Modal.mostrar({ ic: '📈', titulo: '¡Inversión garantizada!', texto: `<p>Un conocido te ofrece entrar a un "club de inversión" que paga 50% mensual. Solo necesitas traer a dos amigos más.</p>${Lecciones.aviso('piramide')}`, opciones: [
+    ...Lecciones.opcion('piramide'),
+    op('Invertir la mitad de mis ahorros', () => { const m = Math.round(p.dinero / 2); p.dinero -= m; if (R.chance(0.1)) { p.dinero += m * 3; log(`Entraste temprano al esquema y sacaste ${fmt$(m * 2)} de ganancia antes de que colapsara.`, 'raro'); mod({ karma: -5 }); } else { log(`💸 Era una estafa piramidal. Perdiste ${fmt$(m)}.`, 'malo'); Lecciones.aprender('piramide', m); mod({ felicidad: -12 }); } }),
     op('Rechazarlo', () => log('Rechazaste una oferta que parecía demasiado buena para ser verdad.')),
     op('Denunciarlo a la policía', () => { mod({ karma: 4 }); log('Denunciaste una estafa piramidal.', 'bueno'); Historias.sembrar('testigo', {}, R.int(1, 3)); }),
   ] }) },
@@ -190,6 +191,15 @@ const EVENTOS = [
   ] }); } },
 ];
 
+/* Lecciones: el juego recuerda las veces que caíste en una trampa */
+const Lecciones = {
+  TXT: { piramide: 'una estafa piramidal', estafa: 'una estafa por mensaje', callejera: 'una carrera clandestina' },
+  aprender(k, monto) { const p = S.p; p.lecciones = p.lecciones || {}; p.lecciones[k] = { edad: p.edad, monto: Math.round(monto || 0), veces: ((p.lecciones[k] || {}).veces || 0) + 1 }; },
+  sabe(k) { return S.p.lecciones && S.p.lecciones[k]; },
+  aviso(k) { const l = this.sabe(k); return l ? `<span class="leccion">🧠 Ya te pasó: a los ${l.edad} años caíste en ${this.TXT[k]}${l.monto ? ` y perdiste ${fmt$(l.monto)}` : ''}.</span>` : ''; },
+  opcion(k) { return this.sabe(k) ? [op('🧠 "Esta ya me la sé"', () => { mod({ inteligencia: 2, felicidad: 2 }); log(`🧠 Reconociste la trampa al instante: no vuelves a caer en ${this.TXT[k]}.`, 'bueno'); })] : []; },
+};
+
 const Eventos = {
   anual() {
     const p = S.p;
@@ -199,9 +209,12 @@ const Eventos = {
       if (n >= 2) break;
       if (p.edad < ev.edad[0] || p.edad > ev.edad[1]) continue;
       if (ev.once && p.vistos[ev.id]) continue;
+      // Enfriamiento: el mismo evento no vuelve hasta pasados unos años
+      p.evUlt = p.evUlt || {};
+      if (p.evUlt[ev.id] != null && p.edad - p.evUlt[ev.id] < (ev.cd ?? 8)) continue;
       if (ev.cond && !ev.cond()) continue;
       if (!R.chance(ev.p)) continue;
-      p.vistos[ev.id] = (p.vistos[ev.id] || 0) + 1;
+      p.vistos[ev.id] = (p.vistos[ev.id] || 0) + 1; p.evUlt[ev.id] = p.edad;
       if (typeof Pixel !== 'undefined') Pixel.evento = ev;
       ev.fn(p); n++;
       if (typeof Pixel !== 'undefined') Pixel.evento = null;

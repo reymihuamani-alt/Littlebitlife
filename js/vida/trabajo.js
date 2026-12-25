@@ -10,7 +10,7 @@ const Trabajo = {
   tituloActual() { const t = S.p.trabajo; return t ? this.def(t.id).niveles[t.nivel] : ''; },
   salario(t = S.p.trabajo) {
     const d = this.def(t.id);
-    return Math.round(d.salarios[t.nivel] * eco() * (1 + 0.025 * Math.min(t.anios, 10)) * (t.bono || 1) * dif(1.2, 1, 0.85) * Mundo.factorSueldo());
+    return Math.round(d.salarios[t.nivel] * eco() * (1 + 0.025 * Math.min(t.anios, 10)) * (t.bono || 1) * (t.infl || 1) * dif(1.2, 1, 0.85) * Mundo.factorSueldo());
   },
   cumple(d, nivel = 0) {
     const p = S.p, r = d.req, m = [];
@@ -92,6 +92,7 @@ const Trabajo = {
     return '';
   },
   ascender(motivo) {
+    if (S.p.trabajo) S.p.trabajo.sinAscenso = 0;
     const p = S.p, t = p.trabajo, d = this.def(t.id);
     t.nivel++; t.anios = 0; t.desempeno = clamp(t.desempeno - 15);
     log(`📈 ${motivo || '¡Te ascendieron!'} Ahora eres <b>${d.niveles[t.nivel]}</b> (${fmt$(this.salario())}/año).`, 'bueno');
@@ -193,6 +194,7 @@ const Ocupacion = {
       const its = [...Trabajo.items(), ...Educacion.items()];
       const ec = p.edu.enCurso;
       if (ec) { const pct = clamp(((ec.anio - 1) / Math.max(1, ec.dur)) * 100 + 100 / Math.max(1, ec.dur) / 2); its.unshift({ h: 30, hero: `<div class="hero-top"><span class="hero-ic">🎓</span><div><small>Estudias</small><b>${esc(ec.nombre)}</b><span>Año ${ec.anio} de ${ec.dur}${ec.costo ? ` · ${fmt$(ec.costo)} al año` : ''}</span></div></div><div class="hero-prog"><i style="width:${pct}%"></i></div><small class="hero-nota">Notas: <b>${Math.round(p.edu.notas ?? 0)}</b>/100</small>` }); }
+      if (typeof Adolescencia !== 'undefined') Adolescencia.items(its);
       const esp = Carreras.resumenItems();
       if (esp.length) its.push({ sec: 'Carreras especiales' }, ...esp);
       return its;

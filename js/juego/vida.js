@@ -44,6 +44,7 @@ const Vida = {
     if (p.vivo) Errores.seguro('Sombra.anual', () => Sombra.anual());
     p.cont.sumaFel += p.st.felicidad; p.cont.anios++;
     p.usos = {};
+    if (p.vivo && typeof Habitos !== 'undefined') { Errores.seguro('Habitos', () => Habitos.aplicar()); Errores.seguro('Presion', () => Presion.anual()); Errores.seguro('CarreraViva', () => CarreraViva.anual()); Errores.seguro('Momentos', () => Momentos.anual()); Errores.seguro('Mesada', () => Adolescencia.mesada()); Errores.seguro('Ecos', () => Ecos.anual()); }
     if (p.vivo) Errores.seguro('Noticias.anual', () => Noticias.anual());
     if (p.vivo) Errores.seguro('Apocalipsis.anual', () => Apocalipsis.anual());
     if (p.vivo) Errores.seguro('Asesino.anual', () => Asesino.anual());
@@ -96,8 +97,9 @@ const Vida = {
   chequeoMuerte() {
     const p = S.p, st = p.st;
     if (st.salud <= 0) {
-      const enf = p.enf.sort((a, b) => ENFERMEDADES[b.n].grav - ENFERMEDADES[a.n].grav)[0];
-      return this.morir(enf ? enf.n.toLowerCase() : 'el deterioro de su salud');
+      // La causa es la enfermedad mortal más grave; si ninguna lo es, el desgaste general
+      const enf = p.enf.filter(e => ENFERMEDADES[e.n] && ENFERMEDADES[e.n].muerte >= 0.01).sort((a, b) => ENFERMEDADES[b.n].grav - ENFERMEDADES[a.n].grav)[0];
+      return this.morir(enf ? enf.n.toLowerCase() : p.edad > 70 ? 'causas naturales' : 'el deterioro de su salud');
     }
     const ajuste = 78 - pais().esperanza - Eras.esperanza();
     const factor = st.salud < 20 ? 4 : st.salud < 40 ? 2 : st.salud < 60 ? 1.25 : st.salud > 85 ? 0.6 : 1;

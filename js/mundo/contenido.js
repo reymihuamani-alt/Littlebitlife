@@ -172,8 +172,9 @@ EVENTOS.push(
     op('Quedármelo', () => { mod({ felicidad: 5 }); log(`${o[1]} Heredaste ${o[0]} de un tío lejano.`, 'raro'); }),
     op('Venderlo', () => { const m = _plata(R.int(200, 9000)); p.dinero += m; log(`Vendiste ${o[0]} por ${fmt$(m)}.`); }),
   ]); } },
-  { id: 'c_estafa', edad: [20, 90], p: 0.04, fn: p => _m('📧', 'Un mensaje urgente', `"Su cuenta bancaria será bloqueada. Confirme sus datos aquí". El mensaje parece de tu banco.`, [
-    op('Poner mis datos', () => { const m = Math.min(Math.max(0, p.dinero), _plata(R.int(300, 4000))); p.dinero -= m; mod({ estres: 10 }); log(`🎣 Era una estafa. Te vaciaron ${fmt$(m)} de la cuenta.`, 'malo'); }),
+  { id: 'c_estafa', edad: [20, 90], p: 0.04, fn: p => _m('📧', 'Un mensaje urgente', `"Su cuenta bancaria será bloqueada. Confirme sus datos aquí". El mensaje parece de tu banco.${Lecciones.aviso('estafa')}`, [
+    ...Lecciones.opcion('estafa'),
+    op('Poner mis datos', () => { const m = Math.min(Math.max(0, p.dinero), _plata(R.int(300, 4000))); p.dinero -= m; mod({ estres: 10 }); Lecciones.aprender('estafa', m); log(`🎣 Era una estafa. Te vaciaron ${fmt$(m)} de la cuenta.`, 'malo'); }),
     op('Llamar al banco', () => { mod({ inteligencia: 1 }); log('Llamaste al banco: era una estafa. Bien hecho.', 'bueno'); }),
     op('Borrarlo', () => {}),
   ]) },
